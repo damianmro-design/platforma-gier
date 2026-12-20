@@ -50,3 +50,7 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+      - name: Existing beta regression suite
+        run: npm run test:beta
