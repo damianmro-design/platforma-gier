@@ -50,6 +50,11 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-replies-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reply-tests.sql
+      - name: Apply and test level-gated rewards
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reactions-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-sync-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-tests.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'
