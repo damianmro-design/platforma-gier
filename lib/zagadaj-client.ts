@@ -3,6 +3,7 @@ import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 export type InboxItem = {
  conversation_id: string; other_id: string; display_name: string; avatar: string | null;
  last_message_id: number | null; last_body: string | null; last_at: string | null; unread_count: number;
+ frame_id?: string;
 };
 export type ChatMessage = { id: number; conversation_id: string; sender_id: string; body: string; created_at: string; reply_to_id?: number | null };
 export type ChatPlayer = { user_id: string; display_name: string; avatar: string | null };
@@ -12,7 +13,19 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
  if(error) throw new Error("Nie udało się wykonać operacji komunikatora.");
  return data as T;
 }
-export const getInbox = (offset=0) => rpc<InboxItem[]>("zagadaj_inbox",{p_limit:30,p_offset:offset});
+export async function getInbox(offset=0):Promise<InboxItem[]> {
+ const rows=await rpc<InboxItem[]>("zagadaj_inbox",{p_limit:30,p_offset:offset});
+ if(!rows.length)return rows;
+ const ids=[...new Set(rows.map(row=>row.other_id))];
+ const frames=new Map<string,string>();
+ // Only use server-authorized frame IDs; an unavailable cosmetic RPC
+ // must not prevent the inbox from loading.
+ try{
+  const visible=await rpc<{user_id:string;frame_id:string}[]>("zagraj_visible_profile_frames",{p_users:ids});
+  for(const frame of visible??[])frames.set(frame.user_id,frame.frame_id);
+ }catch{/* Fall back to the classic frame. */}
+ return rows.map(row=>({...row,frame_id:frames.get(row.other_id)??"classic"}));
+}
 export const searchPlayers = (query:string) => rpc<ChatPlayer[]>("zagadaj_search",{p_query:query.trim()});
 export const openChat = (recipient:string) => rpc<string>("zagadaj_open",{p_recipient:recipient});
 export const sendMessage = (conversation:string,body:string) => rpc<number>("zagadaj_send",{p_conversation:conversation,p_body:body});
