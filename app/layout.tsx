@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pl">
-      <body className={geist.variable}>{children}<GameHomeLink /><TestModeSwitcher /></body>
+      <body className={geist.variable}>{process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><TestModeSwitcher /></>}</body>
     </html>
   );
 }
