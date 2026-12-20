@@ -1,0 +1,38 @@
+name: zaGADAj isolated stack
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-stack:
+    if: github.ref == 'refs/heads/feature/zagadaj'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.39.2
+      - name: Start isolated local stack
+        run: |
+          mkdir -p /tmp/zagadaj-stack
+          cd /tmp/zagadaj-stack
+          supabase init
+          supabase start
+      - name: Apply review schema locally
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create table public.player_profiles(user_id uuid primary key references auth.users(id),display_name text,avatar text);'
+          for f in zagadaj-mvp-review-v2 zagadaj-rls-performance-review zagadaj-fk-indexes-review zagadaj-rate-primary-key-review zagadaj-replies-review zagadaj-reactions-review zagraj-reward-sync-review zagraj-reward-unlock-events-review zagraj-profile-frames-review zagraj-visible-frames-review zagraj-visible-frames-batch-review zagraj-ranking-frames-review zagadaj-realtime-review; do
+            psql -v ON_ERROR_STOP=1 -f "docs/sql/$f.sql"
+          done
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
+      - name: Stop local stack
+        if: always()
+        run: |
+          cd /tmp/zagadaj-stack
+          supabase stop --no-backup
