@@ -142,4 +142,24 @@ do $$ declare m bigint; n integer:=0; begin
  end loop;
  raise exception 'Insufficient report fixtures';
 end $$;
+-- Fresh users for hourly conversation quota.
+reset role;
+insert into auth.users(id) select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid from generate_series(1,31) i;
+insert into public.player_profiles(user_id,display_name) select id,'Quota fixture' from auth.users where id::text like '10000000-%';
+insert into public.zagadaj_settings(user_id,contact_mode) select id,'everyone' from auth.users where id::text like '10000000-%';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$ declare target uuid; begin
+ for i in 1..30 loop
+ target:=('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid;
+ perform public.zagadaj_open(target);
+ end loop;
+ begin
+ perform public.zagadaj_open('10000000-0000-0000-0000-000000000031');
+ exception when others then
+ if sqlerrm not ilike '%limit%' then raise; end if;
+ return;
+ end;
+ raise exception 'Conversation quota bypass';
+end $$;
 rollback;
