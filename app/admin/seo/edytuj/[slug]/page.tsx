@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ArticleGamePicker from "@/components/article-game-picker";
 import ArticleSeoPreview from "@/components/article-seo-preview";
 import {useParams} from "next/navigation";
 import {useEffect,useState,type FormEvent} from "react";
@@ -11,6 +12,7 @@ export default function EditArticle(){
  const [revision,setRevision]=useState(0);
  const [original,setOriginal]=useState<Record<string,unknown>>({});
  const [form,setForm]=useState(initial);
+ const [gameSlugs,setGameSlugs]=useState<string[]>([]);
  const [categories,setCategories]=useState<Category[]>([]);
  const [state,setState]=useState<"loading"|"ready"|"denied"|"error">("loading");
  const [saving,setSaving]=useState(false);
@@ -29,7 +31,7 @@ export default function EditArticle(){
  if(list.error)throw list.error;
  const article=(list.data??[]).find((a:{slug:string})=>a.slug===slug);
  if(!article)throw new Error("Missing article");
- if(active){setCategories(result.data??[]);setOriginal(article.draft);setRevision(article.revision);setForm({...initial,...Object.fromEntries(Object.keys(initial).filter(k=>k!=="slug").map(k=>[k,typeof article.draft[k]==="string"?article.draft[k]:""])),slug});setState("ready");}
+ if(active){setCategories(result.data??[]);setOriginal(article.draft);setGameSlugs(Array.isArray(article.draft.game_slugs)?article.draft.game_slugs.filter((v:unknown):v is string=>typeof v==="string"):[]);setRevision(article.revision);setForm({...initial,...Object.fromEntries(Object.keys(initial).filter(k=>k!=="slug").map(k=>[k,typeof article.draft[k]==="string"?article.draft[k]:""])),slug});setState("ready");}
  }catch{if(active)setState("error");}
  }
  void load();return()=>{active=false;};
@@ -39,7 +41,7 @@ export default function EditArticle(){
  setSaving(true);setMessage("");
  try{
  const {slug,...draft}=form;
- const {error}=await createPartyPlayAuthClient().rpc("zagraj_articles_save_draft",{p_slug:slug,p_expected_revision:revision,p_data:{...original,...draft}});
+ const {error}=await createPartyPlayAuthClient().rpc("zagraj_articles_save_draft",{p_slug:slug,p_expected_revision:revision,p_data:{...original,...draft,game_slugs:gameSlugs}});
  if(error)throw error;
  setSaved(true);setMessage("Zmiany zapisane jako szkic. Dotychczasowa publikacja pozostaje bez zmian.");
  }catch{setMessage("Nie udało się zapisać zmian. Możliwy konflikt wersji. Przed odświeżeniem skopiuj treść.");}
@@ -59,6 +61,7 @@ export default function EditArticle(){
  <label className="block">Tytuł SEO ({form.seo_title.length}/70)<input className={field} required maxLength={70} value={form.seo_title} onChange={e=>setForm(f=>({...f,seo_title:e.target.value}))}/></label>
  <label className="block">Opis ({form.description.length}/180)<textarea className={field} required maxLength={180} value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))}/></label>
  <label className="block">Treść artykułu (## nagłówek, ### podnagłówek)<textarea className={field} rows={18} required maxLength={100000} value={form.body_markdown} onChange={e=>setForm(f=>({...f,body_markdown:e.target.value}))}/></label>
+ <ArticleGamePicker value={gameSlugs} onChange={setGameSlugs}/>
  <ArticleSeoPreview {...form}/>
  <button type="submit" className="rounded-xl bg-violet-600 px-6 py-3 font-bold">{saving?"Zapisuję…":"Zapisz szkic"}</button>
  </fieldset></form>}
