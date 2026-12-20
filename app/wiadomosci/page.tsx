@@ -8,15 +8,18 @@ import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 
 export default function MessagesPage() {
   const [status, setStatus] = useState<"loading" | "guest" | "ready" | "error">("loading");
+  const [userId,setUserId]=useState<string|null>(null);
   useEffect(() => {
     const client = createPartyPlayAuthClient();
     let active = true;
+    let generation=0;
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      if (active) setStatus(session?.user && !session.user.is_anonymous ? "ready" : "guest");
+      if(active){generation++;const id=session?.user&&!session.user.is_anonymous?session.user.id:null;setUserId(id);setStatus(id?"ready":"guest");}
     });
+    const initial=generation;
     void client.auth.getUser().then(({ data, error }) => {
-      if (active) setStatus(data.user && !data.user.is_anonymous ? "ready" : error && error.name !== "AuthSessionMissingError" ? "error" : "guest");
-    }).catch(() => { if (active) setStatus("error"); });
+      if(active&&generation===initial){setUserId(data.user&&!data.user.is_anonymous?data.user.id:null);setStatus(data.user && !data.user.is_anonymous ? "ready" : error && error.name !== "AuthSessionMissingError" ? "error" : "guest");}
+    }).catch(() => { if (active&&generation===initial) {setUserId(null);setStatus("error");} });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
   return (
@@ -29,7 +32,7 @@ export default function MessagesPage() {
           {status === "loading" && "Sprawdzamy Twoje konto…"}
           {status === "error" && "Nie udało się sprawdzić konta. Odśwież stronę."}
           {status === "guest" && <><p>Zaloguj się, aby korzystać z komunikatora.</p><Link href="/login" className="mt-4 inline-block rounded-xl bg-violet-700 px-4 py-3 font-bold">Zaloguj się</Link></>}
-          {status === "ready" && <><Inbox /><Friends /></>}
+          {status === "ready" && userId && <div key={userId}><Inbox /><Friends /></div>}
         </div>
       </section>
     </main>
