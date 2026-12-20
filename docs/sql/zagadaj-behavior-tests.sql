@@ -125,4 +125,21 @@ do $$ begin
 end $$;
 select public.zagadaj_set_mute(current_setting('test.chat')::uuid,false);
 do $$ begin if public.zagadaj_unread_count()<>19 then raise exception 'Unmute mismatch'; end if; end $$;
+-- Report quota: ten distinct messages per hour.
+do $$ declare m bigint; n integer:=0; begin
+ for m in select id from public.zagadaj_messages order by id limit 11 loop
+ n:=n+1;
+ if n<=10 then perform public.zagadaj_report(m,'spam');
+ else
+ begin
+ perform public.zagadaj_report(m,'spam');
+ exception when others then
+ if sqlerrm not ilike '%limit%' then raise; end if;
+ return;
+ end;
+ raise exception 'Report quota bypass';
+ end if;
+ end loop;
+ raise exception 'Insufficient report fixtures';
+end $$;
 rollback;
