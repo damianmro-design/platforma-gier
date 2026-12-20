@@ -1,7 +1,8 @@
+import InspirationBreadcrumbs from "@/components/inspiration-breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublishedArticle } from "@/lib/zagraj-public-articles-server";
+import { getPublishedArticle, getArticleCategories } from "@/lib/zagraj-public-articles-server";
 import { getArticleRecommendations } from "@/lib/zagraj-article-recommendations";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{slug:string}> };
@@ -17,11 +18,12 @@ export default async function ArticlePage({params}:Props){
  const {slug}=await params;
  const a=await getPublishedArticle(slug);
  if(!a) notFound();
+ const category=(await getArticleCategories()).find(c=>c.slug===a.category_slug);
  const {games,related}=await getArticleRecommendations(a.slug,a.category_slug);
  const url=`https://zagraj.fun/inspiracje/artykul/${a.slug}`;
  const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:"https://zagraj.fun"}};
  return <main className="mx-auto max-w-3xl px-5 py-12">
- <nav aria-label="Ścieżka nawigacji"><Link href="/">zaGRAj</Link> / <Link href="/inspiracje">Inspiracje</Link></nav>
+ <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},...(category?[{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]:[]),{name:a.title,href:`/inspiracje/artykul/${a.slug}`}]} />
  <article className="mt-8">
  <h1 className="text-4xl font-bold">{a.title}</h1>
  <p className="mt-4 text-lg">{a.description}</p>
