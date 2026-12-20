@@ -61,6 +61,9 @@ const PERMISSIONS = [
   ["admin.manage", "Zarządzanie administratorami"],
   ["settings.manage", "Ustawienia platformy"],
   ["audit.read", "Dziennik zmian"],
+  ["articles.read", "Przeglądanie artykułów SEO"],
+  ["articles.edit", "Tworzenie i edycja szkiców SEO"],
+  ["articles.submit", "Przekazywanie artykułów do zatwierdzenia"],
 ] as const;
 
 const ROLE_LABELS: Record<string, string> = {
