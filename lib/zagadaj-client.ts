@@ -1,0 +1,40 @@
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+
+export type InboxItem = {
+ conversation_id: string; other_id: string; display_name: string; avatar: string | null;
+ last_message_id: number | null; last_body: string | null; last_at: string | null; unread_count: number;
+};
+export type ChatMessage = { id: number; conversation_id: string; sender_id: string; body: string; created_at: string };
+export type ChatPlayer = { user_id: string; display_name: string; avatar: string | null };
+
+async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+ const {data,error} = await createPartyPlayAuthClient().rpc(name,args);
+ if(error) throw new Error("Nie udało się wykonać operacji komunikatora.");
+ return data as T;
+}
+export const getInbox = (offset=0) => rpc<InboxItem[]>("zagadaj_inbox",{p_limit:30,p_offset:offset});
+export const searchPlayers = (query:string) => rpc<ChatPlayer[]>("zagadaj_search",{p_query:query.trim()});
+export const openChat = (recipient:string) => rpc<string>("zagadaj_open",{p_recipient:recipient});
+export const sendMessage = (conversation:string,body:string) => rpc<number>("zagadaj_send",{p_conversation:conversation,p_body:body});
+export const markRead = (conversation:string,message:number) => rpc<void>("zagadaj_mark_read",{p_conversation:conversation,p_message:message});
+export const setBlock = (other:string,block:boolean) => rpc<void>("zagadaj_set_block",{p_other:other,p_block:block});
+export const setPrivacy = (mode:"everyone"|"none") => rpc<void>("zagadaj_set_privacy",{p_mode:mode});
+export const reportMessage = (message:number,reason:"spam"|"harassment"|"threat"|"other") => rpc<void>("zagadaj_report",{p_message:message,p_reason:reason});
+
+export async function getMessages(conversation:string,before?:number):Promise<ChatMessage[]> {
+ let q=createPartyPlayAuthClient().from("zagadaj_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id",conversation).order("id",{ascending:false}).limit(50);
+ if(before!==undefined) q=q.lt("id",before);
+ const {data,error}=await q;
+ if(error) throw new Error("Nie udało się pobrać wiadomości.");
+ return ((data??[]) as ChatMessage[]).reverse();
+}
+
+// Subscribe only to the active conversation. Treat events as invalidations,
+// not trusted UI data. Caller must refetch and deduplicate on reconnect.
+export function subscribeToChat(conversation:string,onRefresh:()=>void,onStatus:(status:string)=>void) {
+ const client=createPartyPlayAuthClient();
+ const channel=client.channel("zagadaj:"+conversation+":"+crypto.randomUUID())
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"zagadaj_messages",filter:"conversation_id=eq."+conversation},()=>onRefresh())
+ .subscribe(status=>{onStatus(status);if(status==="SUBSCRIBED")onRefresh();});
+ return ()=>{void client.removeChannel(channel);};
+}
