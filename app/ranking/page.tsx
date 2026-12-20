@@ -179,6 +179,7 @@ export default function ZagrajRankingPage() {
                   <strong className="mt-5 block text-3xl font-black tracking-[-.04em] text-amber-200">
                     {entry.xp} XP
                   </strong>
+                  {!entry.isCurrentUser && <Link href={"/wiadomosci?q="+encodeURIComponent(entry.displayName)} className="mt-3 inline-block text-xs font-bold text-violet-300">Znajdź w zaGADAj</Link>}
 
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <div className="rounded-xl border border-white/8 bg-black/15 p-2 text-center">
@@ -240,6 +241,7 @@ export default function ZagrajRankingPage() {
                         <span className="text-[9px] text-zinc-600">
                           Poziom {entry.level} · {entry.levelTitle}
                         </span>
+                        {!entry.isCurrentUser && <Link href={"/wiadomosci?q="+encodeURIComponent(entry.displayName)} className="block text-xs text-violet-300">Znajdź w zaGADAj</Link>}
                       </div>
                     </div>
 
