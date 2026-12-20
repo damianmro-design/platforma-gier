@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import ChatControls from "../chat-controls";
+import Typing from "../typing";
 import { useEffect,useState,useRef } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { getMessages,sendMessage,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
@@ -55,6 +56,7 @@ export default function ChatPage(){
  {ready&&<><ChatControls key={me+":"+id} id={id} user={me}/><p className="text-xs text-zinc-400">{connection==="SUBSCRIBED"?"Połączono":"Tryb okresowego odświeżania"}</p>{more&&<button disabled={busy} onClick={()=>void older()} className="text-sm text-violet-300">Wczytaj starsze wiadomości</button>}
  <ul className="space-y-3">{messages.map(m=><li key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}><p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}</div></li>)}</ul>
  {report!==null&&<div className="space-y-2 rounded-xl border border-white/20 p-3"><label>Powód zgłoszenia<select value={reason} onChange={e=>setReason(e.target.value as typeof reason)} className="ml-2 bg-zinc-800"><option value="spam">Spam</option><option value="harassment">Nękanie</option><option value="threat">Groźby</option><option value="other">Inny</option></select></label><div className="flex gap-4"><button disabled={busy} onClick={()=>void submitReport()}>Zgłoś</button><button onClick={()=>setReport(null)}>Anuluj</button></div></div>}
+ <Typing key={me+":"+id} id={id} body={body}/>
  <form onSubmit={e=>{e.preventDefault();void send();}} className="flex items-end gap-2"><textarea aria-label="Wiadomość" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} rows={2} className="min-w-0 flex-1 rounded-xl bg-zinc-800 p-3" placeholder="Napisz wiadomość…"/><button disabled={busy||!body.trim()} className="rounded-xl bg-violet-700 p-3 disabled:opacity-50">Wyślij</button></form></>}
  </section></main>;
 }
