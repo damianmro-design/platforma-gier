@@ -46,6 +46,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
       - name: Exercise multi-user chat behavior
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-behavior-tests.sql
+      - name: Apply and test message replies
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-replies-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reply-tests.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'
