@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ArticleSeoPreview from "@/components/article-seo-preview";
 import {useEffect,useState,type FormEvent} from "react";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 type Category={slug:string;name:string};
@@ -50,6 +51,7 @@ export default function NewArticle(){
  <label className="block">Tytuł SEO ({form.seo_title.length}/70)<input className={field} required maxLength={70} value={form.seo_title} onChange={e=>setForm(f=>({...f,seo_title:e.target.value}))}/></label>
  <label className="block">Opis ({form.description.length}/180)<textarea className={field} required maxLength={180} value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))}/></label>
  <label className="block">Treść artykułu (## nagłówek, ### podnagłówek)<textarea className={field} rows={18} required maxLength={100000} value={form.body_markdown} onChange={e=>setForm(f=>({...f,body_markdown:e.target.value}))}/></label>
+ <ArticleSeoPreview {...form}/>
  <button type="submit" className="rounded-xl bg-violet-600 px-6 py-3 font-bold">{saving?"Zapisuję…":"Zapisz szkic"}</button>
  </fieldset></form>}
  {message&&<p role="status" className="mt-5">{message}</p>}
