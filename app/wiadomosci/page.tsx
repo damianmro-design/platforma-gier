@@ -31,7 +31,7 @@ export default function MessagesPage() {
         <div className="mt-6 rounded-2xl border border-white/10 p-5" role="status">
           {status === "loading" && "Sprawdzamy Twoje konto…"}
           {status === "error" && "Nie udało się sprawdzić konta. Odśwież stronę."}
-          {status === "guest" && <><p>Zaloguj się, aby korzystać z komunikatora.</p><Link href="/login" className="mt-4 inline-block rounded-xl bg-violet-700 px-4 py-3 font-bold">Zaloguj się</Link></>}
+          {status === "guest" && <><p>Zaloguj się, aby korzystać z komunikatora.</p><Link href={process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? "/demo-login" : "/login"} className="mt-4 inline-block rounded-xl bg-violet-700 px-4 py-3 font-bold">Zaloguj się</Link></>}
           {status === "ready" && userId && <div key={userId}><Inbox /><Friends /></div>}
         </div>
       </section>
