@@ -15,7 +15,7 @@ const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }]
 const nextConfig: NextConfig = {
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? [...securityHeaders, ...noIndex, ...noStore] : securityHeaders },
       { source: "/api/:path*", headers: noStore },
       { source: "/pokoj/:path*", headers: [...noStore, ...noIndex] },
       { source: "/gra/:path*", headers: [...noStore, ...noIndex] },
