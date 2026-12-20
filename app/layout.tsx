@@ -11,9 +11,13 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zagraj.fun"),
-  title: "zaGRAj — gry imprezowe",
-  description:
-    "Nowoczesna platforma z grami imprezowymi, teleturniejami i grami społecznymi dla znajomych.",
+  title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
+  description: "Gry imprezowe online po polsku. Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie na telefonie, komputerze lub telewizorze.",
+  openGraph: {
+    title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
+    description: "Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie online.",
+    siteName: "zaGRAj", locale: "pl_PL", type: "website",
+  },
 };
 
 export default function RootLayout({
