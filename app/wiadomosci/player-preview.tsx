@@ -1,11 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
-import {PartyPlayAvatar} from "@/components/partyplay-avatar";
+import FramedAvatar from "@/components/framed-avatar";
 import MessagePlayerButton from "./message-player-button";
 import type {ChatPlayer} from "@/lib/zagadaj-client";
 export default function PlayerPreview({player}:{player:ChatPlayer}){
  const [expanded,setExpanded]=useState(false);
+ const [frame,setFrame]=useState("classic");
+ useEffect(()=>{let active=true;setFrame("classic");if(!expanded)return;void(async()=>{try{const client=createPartyPlayAuthClient();const {data,error}=await client.rpc("zagraj_visible_profile_frame",{p_other:player.user_id});if(active&&!error&&typeof data==="string")setFrame(data);}catch{/* default frame */}})();return()=>{active=false;};},[expanded,player.user_id]);
  const [busy,setBusy]=useState(false);
  const [feedback,setFeedback]=useState("");
  const [status,setStatus]=useState("loading");
@@ -15,7 +17,7 @@ export default function PlayerPreview({player}:{player:ChatPlayer}){
  async function request(action:"request"|"accept"|"remove"){if(busy)return;setBusy(true);setFeedback("");try{const {error}=await createPartyPlayAuthClient().rpc("zagraj_friend_action",{p_other:player.user_id,p_action:action});if(error)throw error;setFeedback("Status znajomości zaktualizowany.");window.dispatchEvent(new Event("zagraj-friends-changed"));}catch{setFeedback("Nie udało się zmienić znajomości.");}finally{setBusy(false);}}
  return <div className="rounded-xl border border-white/10 p-3">
  <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="flex w-full items-center gap-3 text-left">
- <PartyPlayAvatar id={player.avatar??"avatar-01"} size={40}/>
+ <FramedAvatar id={player.avatar??"avatar-01"} size={40} frameId={frame} verifiedLevel={15}/>
  <span className="min-w-0 flex-1 truncate font-bold">{player.display_name}</span>
  <span className="text-xs text-violet-300">{expanded?"Zwiń":"Pokaż profil"}</span>
  </button>
