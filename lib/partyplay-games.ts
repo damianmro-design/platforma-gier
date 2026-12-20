@@ -51,8 +51,8 @@ export const PARTYPLAY_GAMES: PartyPlayGameMeta[] = [
   },
   {
     slug: "floor-party",
-    label: "Floor Party",
-    shortLabel: "Floor Party",
+    label: "ZASIĘG",
+    shortLabel: "ZASIĘG",
     icon: "⚡",
     connectedToProgress: false,
   },
