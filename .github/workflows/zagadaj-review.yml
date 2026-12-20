@@ -1,0 +1,50 @@
+name: zaGADAj review
+on:
+  push:
+    branches: [feature/zagadaj]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sql-review:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_test_only
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: local_test_only
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap minimal Supabase-compatible test schema
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+          create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+          grant usage on schema auth to anon,authenticated;
+          create table public.player_profiles(user_id uuid primary key references auth.users(id),display_name text,avatar text);
+          SQL
+      - name: Apply review migration
+        run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-mvp-review-v2.sql
+      - name: Assert privileges
+        run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
+  typescript-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx tsc --noEmit
