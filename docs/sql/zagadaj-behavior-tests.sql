@@ -162,4 +162,30 @@ do $$ declare target uuid; begin
  end;
  raise exception 'Conversation quota bypass';
 end $$;
+-- Friends-only contact: pending requests are not sufficient.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select public.zagadaj_set_privacy('friends');
+select public.zagraj_set_friend_discovery(true);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select public.zagraj_friend_action('10000000-0000-0000-0000-000000000001','request');
+do $$ begin
+ begin
+ perform public.zagadaj_open('10000000-0000-0000-0000-000000000001');
+ exception when others then return;
+ end;
+ raise exception 'Pending friendship bypassed privacy';
+end $$;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select public.zagraj_friend_action('10000000-0000-0000-0000-000000000002','accept');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select set_config('test.friendchat',public.zagadaj_open('10000000-0000-0000-0000-000000000001')::text,true);
+select public.zagadaj_send(current_setting('test.friendchat')::uuid,'Accepted friend');
+select public.zagraj_friend_action('10000000-0000-0000-0000-000000000001','remove');
+do $$ begin
+ begin
+ perform public.zagadaj_send(current_setting('test.friendchat')::uuid,'Former friend');
+ exception when others then return;
+ end;
+ raise exception 'Former friendship bypassed privacy';
+end $$;
 rollback;
