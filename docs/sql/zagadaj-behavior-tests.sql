@@ -106,4 +106,23 @@ do $$ begin
  end;
  raise exception 'Opt-out ignored for new conversation';
 end $$;
+-- Anonymous authenticated sessions must not see private history.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"is_anonymous":true}',true);
+do $$ begin
+ if exists(select 1 from public.zagadaj_messages) or exists(select 1 from public.zagadaj_conversations) then raise exception 'Anonymous history leak'; end if;
+end $$;
+select set_config('request.jwt.claims','{"is_anonymous":false}',true);
+-- Muting suppresses the navigation badge, not message history.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if public.zagadaj_unread_count()<>19 then raise exception 'Unread before mute mismatch'; end if;
+end $$;
+select public.zagadaj_set_mute(current_setting('test.chat')::uuid,true);
+do $$ begin
+ if public.zagadaj_unread_count()<>0 then raise exception 'Muted badge mismatch'; end if;
+ if (select count(*) from public.zagadaj_messages)<>20 then raise exception 'Mute hid history'; end if;
+end $$;
+select public.zagadaj_set_mute(current_setting('test.chat')::uuid,false);
+do $$ begin if public.zagadaj_unread_count()<>19 then raise exception 'Unmute mismatch'; end if; end $$;
 rollback;
