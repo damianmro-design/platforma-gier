@@ -8,6 +8,13 @@ import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { getMessages,sendMessage,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
 export default function ChatPage(){
  const {id}=useParams<{id:string}>();
+ const [identity,setIdentity]=useState<string|null|undefined>(undefined);
+ useEffect(()=>{const client=createPartyPlayAuthClient();let active=true;let seq=0;const apply=(u:{id:string;is_anonymous?:boolean}|null)=>{if(active)setIdentity(u&&!u.is_anonymous?u.id:null);};const {data:{subscription}}=client.auth.onAuthStateChange((_e,s)=>{seq++;apply(s?.user??null);});const initial=seq;void client.auth.getUser().then(({data})=>{if(seq===initial)apply(data.user);}).catch(()=>{if(seq===initial)apply(null);});return()=>{active=false;subscription.unsubscribe();};},[]);
+ if(identity===undefined)return <p>Sprawdzamy konto…</p>;
+ if(!identity)return <Link href="/login">Zaloguj się ponownie</Link>;
+ return <ChatSession key={identity+":"+id} id={id} identity={identity}/>;
+}
+function ChatSession({id,identity}:{id:string;identity:string}){
  const [me,setMe]=useState("");
  const [other,setOther]=useState("");
  const [messages,setMessages]=useState<ChatMessage[]>([]);
@@ -31,13 +38,14 @@ export default function ChatPage(){
    }catch{if(active)setError("Nie udało się odświeżyć rozmowy.");}
   };
   setReady(false);setMessages([]);setMe("");setOther("");setError("");setReport(null);setBody("");
-  const {data:authListener}=client.auth.onAuthStateChange((_event,session)=>{if(!session?.user||session.user.is_anonymous){active=false;stop();if(timer)clearInterval(timer);setReady(false);setMessages([]);setError("Zaloguj się ponownie.");}});
+  const {data:authListener}=client.auth.onAuthStateChange((_event,session)=>{if(!session?.user||session.user.is_anonymous||session.user.id!==identity){active=false;stop();if(timer)clearInterval(timer);setReady(false);setMessages([]);setError("Zaloguj się ponownie.");}});
   void (async()=>{
    try{
     const {data}=await client.auth.getUser();if(!active)return;
-    if(!data.user||data.user.is_anonymous)throw new Error();
+    if(!data.user||data.user.is_anonymous||data.user.id!==identity)throw new Error();
     const user=data.user.id;
     const {data:c,error:e}=await client.from("zagadaj_conversations").select("user_a,user_b").eq("id",id).single();
+    if(!active)return;
     if(e||!c||![c.user_a,c.user_b].includes(user))throw new Error();
     const rows=await getMessages(id);if(!active)return;
     setMe(user);setOther(c.user_a===user?c.user_b:c.user_a);setMessages(rows);setMore(rows.length===50);setReady(true);
@@ -46,7 +54,7 @@ export default function ChatPage(){
    }catch{if(active)setError("Rozmowa niedostępna. Sprawdź logowanie i uprawnienia.");}
   })();
   return()=>{active=false;generation.current++;stop();if(timer)clearInterval(timer);authListener.subscription.unsubscribe();};
- },[id]);
+ },[id,identity]);
  async function send(){if(!ready||busy||!body.trim())return;setBusy(true);setError("");try{await sendMessage(id,body);setBody("");const rows=await getMessages(id);setMessages(old=>Array.from(new Map([...old,...rows].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));}catch{setError("Nie udało się wysłać lub odświeżyć wiadomości. Sprawdź historię przed ponowieniem.");}finally{setBusy(false);}}
  async function older(){if(!messages.length||busy)return;setBusy(true);try{const rows=await getMessages(id,messages[0].id);setMessages(old=>Array.from(new Map([...rows,...old].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));setMore(rows.length===50);}catch{setError("Nie udało się pobrać historii.");}finally{setBusy(false);}}
  async function block(){if(!other||busy||!window.confirm("Zablokować gracza?"))return;setBusy(true);try{await setBlock(other,true);setError("Gracz został zablokowany.");}catch{setError("Nie udało się zablokować gracza.");}finally{setBusy(false);}}
