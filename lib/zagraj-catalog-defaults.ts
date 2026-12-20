@@ -61,9 +61,9 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "Floor Party",
-    "eyebrow": "Obroń swoją podłogę",
-    "description": "Zgaduj obrazy i hasła w pojedynkach, broń swojego pola i przejmuj terytorium rywali, aż cały Floor będzie należał do 1 gracza.",
+    "title": "ZASIĘG",
+    "eyebrow": "Rozszerz swój zasięg",
+    "description": "Pojedynkuj się w kategoriach, przejmuj sąsiednie terytoria i rozszerzaj wpływy, aż cała mapa będzie należała do Ciebie.",
     "players": "6–20 graczy",
     "time": "25–60 min",
     "accent": "pink",
