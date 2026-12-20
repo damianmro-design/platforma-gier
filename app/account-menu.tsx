@@ -10,8 +10,9 @@ export default function AccountMenu() {
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [notifications,setNotifications]=useState(0);
   useEffect(() => {
-    setUnread(0);
+    setUnread(0); setNotifications(0);
     if (!signedIn) return;
     let active = true;
     let seq = 0;
@@ -19,17 +20,19 @@ export default function AccountMenu() {
     const refresh = async () => {
       const current = ++seq;
       try {
-        const { data, error } = await client.rpc("zagadaj_unread_count");
+        const [{data,error}, notice] = await Promise.all([client.rpc("zagadaj_unread_count"),client.rpc("zagraj_notification_count")]);
+        if(active && current===seq)setNotifications(notice.error?0:Math.max(0,Number(notice.data)||0));
         if (active && current === seq) setUnread(error ? 0 : Math.max(0, Number(data) || 0));
-      } catch { if (active && current === seq) setUnread(0); }
+      } catch { if (active && current === seq) {setUnread(0);setNotifications(0);} }
     };
-    const { data: listener } = client.auth.onAuthStateChange(() => { seq++; setUnread(0); });
+    const { data: listener } = client.auth.onAuthStateChange(() => { seq++; setUnread(0); setNotifications(0); });
     void refresh();
     const timer = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 30000);
     const focus = () => { if (document.visibilityState === "visible") void refresh(); };
     window.addEventListener("focus", focus);
+    window.addEventListener("zagraj-notifications-changed",focus);
     document.addEventListener("visibilitychange", focus);
-    return () => { active = false; clearInterval(timer); listener.subscription.unsubscribe(); window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", focus); };
+    return () => { active = false; clearInterval(timer); listener.subscription.unsubscribe(); window.removeEventListener("focus", focus); window.removeEventListener("zagraj-notifications-changed",focus); document.removeEventListener("visibilitychange", focus); };
   }, [signedIn]);
 
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function AccountMenu() {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/wiadomosci" className="rounded-xl border border-violet-300/25 bg-violet-400/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-400/15">💬 zaGADAj {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-white">{unread > 99 ? "99+" : unread}</span>}</Link>
+        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+notifications} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-black text-white">🔔 {notifications>0&&<span className="rounded-full bg-violet-600 px-2 py-0.5">{notifications>99?"99+":notifications}</span>}</Link>
         <Link
           href="/ranking"
           className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-2.5 text-xs font-black text-amber-200 transition hover:bg-amber-300/[.1]"
