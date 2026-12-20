@@ -8,6 +8,7 @@ const SAFE_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4
 
 const BUILTIN_MEDIA: Record<string, string> = {
   "builtin:floor-party": "/game-art/floor-party-logo.svg",
+  "builtin:zasieg": "/game-art/zasieg.svg",
   "builtin:polowanie-na-milionera": "/game-art/polowanie-na-milionera.svg",
 };
 
