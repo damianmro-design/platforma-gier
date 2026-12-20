@@ -1,0 +1,59 @@
+"use client";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useEffect,useState,useRef } from "react";
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { getMessages,sendMessage,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
+export default function ChatPage(){
+ const {id}=useParams<{id:string}>();
+ const [me,setMe]=useState("");
+ const [other,setOther]=useState("");
+ const [messages,setMessages]=useState<ChatMessage[]>([]);
+ const [body,setBody]=useState("");
+ const [error,setError]=useState("");
+ const [ready,setReady]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [more,setMore]=useState(false);
+ const [connection,setConnection]=useState("");
+ const [report,setReport]=useState<number|null>(null);
+ const [reason,setReason]=useState<"spam"|"harassment"|"threat"|"other">("spam");
+ const generation=useRef(0);
+ useEffect(()=>{
+  let active=true; let stop=()=>{}; let timer:ReturnType<typeof setInterval>|undefined;
+  const client=createPartyPlayAuthClient();
+  const refresh=async()=>{
+   const seq=++generation.current;
+   try{const rows=await getMessages(id);if(!active||seq!==generation.current)return;
+    setMessages(old=>Array.from(new Map([...old,...rows].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));
+    if(rows.length&&document.visibilityState==="visible")void markRead(id,rows[rows.length-1].id).catch(()=>{});
+   }catch{if(active)setError("Nie udało się odświeżyć rozmowy.");}
+  };
+  setReady(false);setMessages([]);setMe("");setOther("");setError("");setReport(null);setBody("");
+  const {data:authListener}=client.auth.onAuthStateChange((_event,session)=>{if(!session?.user||session.user.is_anonymous){active=false;stop();if(timer)clearInterval(timer);setReady(false);setMessages([]);setError("Zaloguj się ponownie.");}});
+  void (async()=>{
+   try{
+    const {data}=await client.auth.getUser();if(!active)return;
+    if(!data.user||data.user.is_anonymous)throw new Error();
+    const user=data.user.id;
+    const {data:c,error:e}=await client.from("zagadaj_conversations").select("user_a,user_b").eq("id",id).single();
+    if(e||!c||![c.user_a,c.user_b].includes(user))throw new Error();
+    const rows=await getMessages(id);if(!active)return;
+    setMe(user);setOther(c.user_a===user?c.user_b:c.user_a);setMessages(rows);setMore(rows.length===50);setReady(true);
+    stop=subscribeToChat(id,()=>void refresh(),s=>{if(active)setConnection(s);});
+    timer=setInterval(()=>void refresh(),15000);
+   }catch{if(active)setError("Rozmowa niedostępna. Sprawdź logowanie i uprawnienia.");}
+  })();
+  return()=>{active=false;generation.current++;stop();if(timer)clearInterval(timer);authListener.subscription.unsubscribe();};
+ },[id]);
+ async function send(){if(!ready||busy||!body.trim())return;setBusy(true);setError("");try{await sendMessage(id,body);setBody("");const rows=await getMessages(id);setMessages(old=>Array.from(new Map([...old,...rows].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));}catch{setError("Nie udało się wysłać lub odświeżyć wiadomości. Sprawdź historię przed ponowieniem.");}finally{setBusy(false);}}
+ async function older(){if(!messages.length||busy)return;setBusy(true);try{const rows=await getMessages(id,messages[0].id);setMessages(old=>Array.from(new Map([...rows,...old].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));setMore(rows.length===50);}catch{setError("Nie udało się pobrać historii.");}finally{setBusy(false);}}
+ async function block(){if(!other||busy||!window.confirm("Zablokować gracza?"))return;setBusy(true);try{await setBlock(other,true);setError("Gracz został zablokowany.");}catch{setError("Nie udało się zablokować gracza.");}finally{setBusy(false);}}
+ async function submitReport(){if(report===null||busy)return;setBusy(true);try{await reportMessage(report,reason);setReport(null);setError("Zgłoszenie zapisane.");}catch{setError("Nie udało się zgłosić wiadomości.");}finally{setBusy(false);}}
+ return <main className="min-h-screen bg-zinc-950 p-4 text-white"><section className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-white/10 bg-zinc-900 p-4"><header className="flex flex-wrap items-center justify-between gap-3"><Link href="/wiadomosci" className="text-violet-300">← Wiadomości</Link><h1 className="font-bold">Rozmowa prywatna</h1>{ready&&<button disabled={busy} onClick={()=>void block()} className="text-sm text-red-300">Zablokuj</button>}</header>
+ {error&&<p role="status" className="text-amber-200">{error}</p>}
+ {ready&&<><p className="text-xs text-zinc-400">{connection==="SUBSCRIBED"?"Połączono":"Tryb okresowego odświeżania"}</p>{more&&<button disabled={busy} onClick={()=>void older()} className="text-sm text-violet-300">Wczytaj starsze wiadomości</button>}
+ <ul className="space-y-3">{messages.map(m=><li key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}><p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}</div></li>)}</ul>
+ {report!==null&&<div className="space-y-2 rounded-xl border border-white/20 p-3"><label>Powód zgłoszenia<select value={reason} onChange={e=>setReason(e.target.value as typeof reason)} className="ml-2 bg-zinc-800"><option value="spam">Spam</option><option value="harassment">Nękanie</option><option value="threat">Groźby</option><option value="other">Inny</option></select></label><div className="flex gap-4"><button disabled={busy} onClick={()=>void submitReport()}>Zgłoś</button><button onClick={()=>setReport(null)}>Anuluj</button></div></div>}
+ <form onSubmit={e=>{e.preventDefault();void send();}} className="flex items-end gap-2"><textarea aria-label="Wiadomość" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} rows={2} className="min-w-0 flex-1 rounded-xl bg-zinc-800 p-3" placeholder="Napisz wiadomość…"/><button disabled={busy||!body.trim()} className="rounded-xl bg-violet-700 p-3 disabled:opacity-50">Wyślij</button></form></>}
+ </section></main>;
+}
