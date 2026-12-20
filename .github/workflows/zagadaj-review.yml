@@ -55,6 +55,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reactions-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-sync-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-tests.sql
+      - name: Test reward notification lifecycle
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-unlock-events-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-events-tests.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'
