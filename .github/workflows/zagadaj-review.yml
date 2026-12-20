@@ -39,6 +39,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-mvp-review-v2.sql
       - name: Assert privileges
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
+      - name: Exercise multi-user chat behavior
+        run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-behavior-tests.sql
   typescript-review:
     runs-on: ubuntu-latest
     steps:
