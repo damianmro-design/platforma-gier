@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import FramedAvatar from "@/components/framed-avatar";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 import Activity from "./activity";
 import BlockedPlayers from "./blocked";
@@ -63,7 +64,7 @@ export default function Inbox() {
   {query.trim().length>=3&&<ul className="space-y-2">{players.map(p=><li key={p.user_id}><PlayerPreview player={p}/></li>)}</ul>}
   <div className="flex flex-wrap gap-2">{[false,true].map(v=><button key={String(v)} aria-pressed={unread===v} onClick={()=>setUnread(v)} className={"rounded-full px-4 py-2 text-sm "+(unread===v?"bg-violet-700":"bg-zinc-800")}>{v?"Nieprzeczytane":"Wszystkie"}</button>)}</div>
   {error&&<p role="status" className="text-sm text-amber-200">{error}</p>}
-  {loading?<p>Ładowanie rozmów…</p>:visible.length===0?<p className="text-zinc-400">Brak rozmów na tej stronie.</p>:<ul className="divide-y divide-white/10">{visible.map(item=><li key={item.conversation_id}><Link href={"/wiadomosci/"+encodeURIComponent(item.conversation_id)} className="flex items-center gap-3 py-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-violet-900 font-bold">{item.display_name.slice(0,1).toUpperCase()}</span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{item.display_name}</span><span className="block truncate text-sm text-zinc-400">{item.last_body??"Rozpocznij rozmowę"}</span></span>{item.unread_count>0&&<span className="rounded-full bg-violet-700 px-2 py-1 text-xs">{item.unread_count}</span>}</Link></li>)}</ul>}
+  {loading?<p>Ładowanie rozmów…</p>:visible.length===0?<p className="text-zinc-400">Brak rozmów na tej stronie.</p>:<ul className="divide-y divide-white/10">{visible.map(item=><li key={item.conversation_id}><Link href={"/wiadomosci/"+encodeURIComponent(item.conversation_id)} className="flex items-center gap-3 py-4"><FramedAvatar id={item.avatar??"avatar-01"} size={36} frameId={item.frame_id} verifiedLevel={15}/><span className="min-w-0 flex-1"><span className="block truncate font-bold">{item.display_name}</span><span className="block truncate text-sm text-zinc-400">{item.last_body??"Rozpocznij rozmowę"}</span></span>{item.unread_count>0&&<span className="rounded-full bg-violet-700 px-2 py-1 text-xs">{item.unread_count}</span>}</Link></li>)}</ul>}
   <div className="flex justify-between"><button disabled={offset===0||loading} onClick={()=>{setLoading(true);setOffset(x=>Math.max(0,x-30));}}>Poprzednia</button><button disabled={!more||loading} onClick={()=>{setLoading(true);setOffset(x=>x+30);}}>Następna</button></div>
  </section>;
 }
