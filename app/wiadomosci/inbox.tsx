@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 import Activity from "./activity";
 import PlayerPreview from "./player-preview";
-import { getInbox, searchPlayers, setPrivacy, type InboxItem, type ChatPlayer } from "@/lib/zagadaj-client";
+import { getInbox, searchPlayers, type InboxItem, type ChatPlayer } from "@/lib/zagadaj-client";
 
 export default function Inbox() {
  const [items,setItems]=useState<InboxItem[]>([]);
@@ -14,6 +15,9 @@ export default function Inbox() {
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+ const [mode,setMode]=useState<"everyone"|"friends"|"none"|null>(null);
+ const [privacyFeedback,setPrivacyFeedback]=useState("");
+ useEffect(()=>{let active=true;void (async()=>{try{const client=createPartyPlayAuthClient();const {data:user}=await client.auth.getUser();if(!user.user)throw Error();const {data,error}=await client.from("zagadaj_settings").select("contact_mode").eq("user_id",user.user.id).maybeSingle();if(error)throw error;const value=data?.contact_mode??"none";if(active)setMode(value==="everyone"||value==="friends"?value:"none");}catch{if(active)setPrivacyFeedback("Nie udało się odczytać ustawień.");}})();return()=>{active=false;};},[]);
  const [more,setMore]=useState(false);
  const [offset,setOffset]=useState(0);
  useEffect(()=>{
@@ -27,15 +31,16 @@ export default function Inbox() {
   const timer=setTimeout(()=>{searchPlayers(query).then(rows=>{if(active)setPlayers(rows);}).catch(()=>{if(active){setPlayers([]);setError("Nie udało się wyszukać graczy.");}});},400);
   return()=>{active=false;clearTimeout(timer);};
  },[query]);
- async function privacy(mode:"everyone"|"none"){
-  setBusy(true);setError("");
-  try{await setPrivacy(mode);setError(mode==="everyone"?"Przyjmowanie wiadomości włączone.":"Przyjmowanie wiadomości wyłączone.");}
-  catch{setError("Nie udało się zapisać ustawienia.");}finally{setBusy(false);}
+ async function privacy(next:"everyone"|"friends"|"none"){
+  if(busy||mode===null)return;
+  setBusy(true);setPrivacyFeedback("");
+  try{const {error}=await createPartyPlayAuthClient().rpc("zagadaj_set_privacy",{p_mode:next});if(error)throw error;setMode(next);setPrivacyFeedback("Ustawienie zapisane.");}
+  catch{setPrivacyFeedback("Nie udało się zapisać ustawienia.");}finally{setBusy(false);}
  }
  const visible=items.filter(x=>!unread||x.unread_count>0);
  return <section className="space-y-5">
   <Activity />
-  <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-bold">Prywatność</summary><p className="my-3 text-sm text-zinc-300">Domyślnie przyjmowanie wiadomości jest wyłączone. Możesz zmienić to ustawienie.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={()=>void privacy("everyone")} className="rounded-lg bg-violet-700 px-3 py-2">Włącz kontakt</button><button disabled={busy} onClick={()=>void privacy("none")} className="rounded-lg border border-white/20 px-3 py-2">Wyłącz kontakt</button></div></details>
+  <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-bold">Prywatność</summary><fieldset disabled={busy||mode===null} className="my-3 space-y-3"><legend className="mb-2 text-sm">Kto może wysyłać Ci wiadomości?</legend>{([["everyone","Wszyscy gracze"],["friends","Tylko znajomi"],["none","Nikt"]] as const).map(([value,label])=><label key={value} className="flex items-center gap-2"><input type="radio" name="contact-mode" checked={mode===value} onChange={()=>void privacy(value)}/>{label}</label>)}</fieldset>{privacyFeedback&&<p role="status" className="text-sm text-zinc-300">{privacyFeedback}</p>}</details>
   <label className="block text-sm font-bold">Znajdź gracza<input value={query} onChange={e=>{setQuery(e.target.value);setPlayers([]);}} maxLength={80} placeholder="Wpisz co najmniej 3 znaki" className="mt-2 w-full rounded-xl border border-white/10 bg-zinc-950 p-3 font-normal"/></label>
   {query.trim().length>=3&&<ul className="space-y-2">{players.map(p=><li key={p.user_id}><PlayerPreview player={p}/></li>)}</ul>}
   <div className="flex flex-wrap gap-2">{[false,true].map(v=><button key={String(v)} aria-pressed={unread===v} onClick={()=>setUnread(v)} className={"rounded-full px-4 py-2 text-sm "+(unread===v?"bg-violet-700":"bg-zinc-800")}>{v?"Nieprzeczytane":"Wszystkie"}</button>)}</div>
