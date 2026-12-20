@@ -39,3 +39,16 @@ export function subscribeToChat(conversation:string,onRefresh:()=>void,onStatus:
  .subscribe(status=>{onStatus(status);if(status==="SUBSCRIBED")onRefresh();});
  return ()=>{void client.removeChannel(channel);};
 }
+
+export type ChatReaction={message_id:number;user_id:string;emoji:string};
+export const getMyRewardLevel=()=>rpc<number>("zagraj_my_reward_level");
+export const setReaction=(message:number,emoji:string|null)=>rpc<void>("zagadaj_set_reaction",{p_message:message,p_emoji:emoji});
+export async function getReactions(ids:number[]):Promise<ChatReaction[]>{
+ const rows:ChatReaction[]=[];
+ for(let i=0;i<ids.length;i+=50){
+  const {data,error}=await createPartyPlayAuthClient().from("zagadaj_reactions").select("message_id,user_id,emoji").in("message_id",ids.slice(i,i+50));
+  if(error)throw new Error("Nie udało się pobrać reakcji.");
+  rows.push(...((data??[]) as ChatReaction[]));
+ }
+ return rows;
+}
