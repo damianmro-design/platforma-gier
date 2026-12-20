@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 
 const OWNER_EMAIL = "damian.mro@wp.pl";
-const FLOOR_ORIGIN = "https://floor-party.vercel.app";
+const FLOOR_ORIGIN = "https://zasieg.zagraj.fun";
 
 export default function FloorOwnerTestButton() {
   const [allowed, setAllowed] = useState(false);
@@ -36,7 +36,7 @@ export default function FloorOwnerTestButton() {
         },
         FLOOR_ORIGIN,
       );
-      setMessage("Tryb testowy Floor Party został odblokowany.");
+      setMessage("Tryb testowy ZASIĘGU został odblokowany.");
       setBusy(false);
     };
 
@@ -82,7 +82,7 @@ export default function FloorOwnerTestButton() {
           NARZĘDZIA WŁAŚCICIELA
         </span>
         <p className="mt-1 text-xs text-zinc-500">
-          Test Floor Party bez innych uczestników, dostępny tylko na Twoim koncie.
+          Test ZASIĘGU bez innych uczestników, dostępny tylko na Twoim koncie.
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -93,7 +93,7 @@ export default function FloorOwnerTestButton() {
           onClick={() => void openFloorTest()}
           className="rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/15 disabled:opacity-50"
         >
-          {busy ? "Łączenie…" : "🧪 Test Floor Party"}
+          {busy ? "Łączenie…" : "🧪 Test ZASIĘGU"}
         </button>
       </div>
     </div>
