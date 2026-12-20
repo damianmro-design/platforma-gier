@@ -21,8 +21,8 @@ end $$;
 revoke all on function zagraj_seo_bot_private.insert_draft(text,jsonb) from public,anon,authenticated,service_role;
 grant execute on function zagraj_seo_bot_private.insert_draft(text,jsonb) to authenticated;
 create function public.zagraj_seo_bot_insert(p_slug text,p_data jsonb)
-returns integer language sql security invoker set search_path='' as $
+returns integer language sql security invoker set search_path='' as $bot$
  select zagraj_seo_bot_private.insert_draft(p_slug,p_data);
-$;
+$bot$;
 revoke all on function public.zagraj_seo_bot_insert(text,jsonb) from public,anon,authenticated,service_role;
 grant execute on function public.zagraj_seo_bot_insert(text,jsonb) to authenticated;
