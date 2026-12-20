@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 const demo = process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1";
 const demoUrl = process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL;
 const demoKey = process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY;
-if (demo && (demoUrl !== "https://glcjetxskjnlbeegirln.supabase.co" || !demoKey)) {
+if (demo && (demoUrl !== "https://example.invalid" || demoKey !== "ci-placeholder-not-a-real-key")) {
   throw new Error("Invalid isolated zaGADAj demo configuration");
 }
 export const PARTYPLAY_AUTH_URL = demo ? demoUrl! : "https://ggxfccvrswbnxfuavnht.supabase.co";
