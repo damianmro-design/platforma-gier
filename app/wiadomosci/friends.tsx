@@ -13,6 +13,7 @@ export default function Friends(){
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
+ useEffect(()=>{const refresh=()=>{setOffset(0);setRevision(v=>v+1);};window.addEventListener("zagraj-friends-changed",refresh);return()=>window.removeEventListener("zagraj-friends-changed",refresh);},[]);
  useEffect(()=>{let active=true;setLoading(true);setRows([]);setError("");
  void (async()=>{try{const {data,error}=await createPartyPlayAuthClient().rpc("zagraj_friend_list",{p_limit:50,p_offset:offset});if(error)throw error;if(active)setRows((data??[]) as Contact[]);}catch{if(active)setError("Nie udało się pobrać kontaktów.");}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[offset,revision]);
  async function action(id:string,kind:"accept"|"remove"){
