@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 import Activity from "./activity";
+import BlockedPlayers from "./blocked";
 import PlayerPreview from "./player-preview";
 import { getInbox, searchPlayers, type InboxItem, type ChatPlayer } from "@/lib/zagadaj-client";
 
@@ -42,6 +43,7 @@ export default function Inbox() {
  const visible=items.filter(x=>!unread||x.unread_count>0);
  return <section className="space-y-5">
   <Activity />
+  <BlockedPlayers />
   <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-bold">Prywatność</summary><fieldset disabled={busy||mode===null} className="my-3 space-y-3"><legend className="mb-2 text-sm">Kto może wysyłać Ci wiadomości?</legend>{([["everyone","Wszyscy gracze"],["friends","Tylko znajomi"],["none","Nikt"]] as const).map(([value,label])=><label key={value} className="flex items-center gap-2"><input type="radio" name="contact-mode" checked={mode===value} onChange={()=>void privacy(value)}/>{label}</label>)}</fieldset><label className="flex items-start gap-3 border-t border-white/10 py-3"><input type="checkbox" checked={discovery===true} disabled={busy||discovery===null} onChange={e=>void changeDiscovery(e.target.checked)}/><span><strong className="block text-sm">Zezwalaj na zaproszenia do znajomych</strong><span className="text-xs text-zinc-400">Inni gracze mogą znaleźć Twój profil w komunikatorze i wysłać zaproszenie niezależnie od ustawień wiadomości.</span></span></label>{privacyFeedback&&<p role="status" className="text-sm text-zinc-300">{privacyFeedback}</p>}</details>
   <label className="block text-sm font-bold">Znajdź gracza<input value={query} onChange={e=>{setQuery(e.target.value);setPlayers([]);}} maxLength={80} placeholder="Wpisz co najmniej 3 znaki" className="mt-2 w-full rounded-xl border border-white/10 bg-zinc-950 p-3 font-normal"/></label>
   {query.trim().length>=3&&<ul className="space-y-2">{players.map(p=><li key={p.user_id}><PlayerPreview player={p}/></li>)}</ul>}
