@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: noStore },
       { source: "/pokoj/:path*", headers: [...noStore, ...noIndex] },
       { source: "/gra/:path*", headers: [...noStore, ...noIndex] },
+      ...["admin", "ekran", "auth", "login", "rejestracja", "profil"].map((path) => ({
+        source: `/${path}/:path*`, headers: [...noStore, ...noIndex],
+      })),
     ];
   },
 };
