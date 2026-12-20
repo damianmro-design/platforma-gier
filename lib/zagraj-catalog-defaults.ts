@@ -89,6 +89,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
       "z prowadzącym lub bez"
     ],
     "external": true,
+    "coverPath": "builtin:zasieg",
     "slug": "floor-party",
     "sortOrder": 1,
     "isVisible": true
