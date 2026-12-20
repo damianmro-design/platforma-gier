@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ProfileFramePicker from "@/components/profile-frame-picker";
 import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -484,6 +485,7 @@ export default function ProfilePage() {
               </div>
             </section>
           )}
+          {platformStats && <ProfileFramePicker verifiedLevel={platformStats.verifiedRewardLevel??null}/>}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
               <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
