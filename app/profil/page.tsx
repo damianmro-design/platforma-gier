@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -127,6 +128,7 @@ type PodPrzykrywkaStats = {
 };
 
 type PlatformStatsResponse = {
+  verifiedRewardLevel?: number | null;
   summary: PlatformSummary;
   history: HistoryItem[];
   polowanie: PolowanieCareer | null;
@@ -178,6 +180,8 @@ export default function ProfilePage() {
     Number(platformStats?.summary.wins ?? 0);
 
   const currentLevel = platformStats?.progression.level.level ?? 1;
+  const reactionRewards = getReactionRewards(platformStats?.verifiedRewardLevel ?? 1);
+  const unlockedReactions = reactionRewards.filter(item => item.unlocked).length;
 
   useEffect(() => {
     let mounted = true;
@@ -461,6 +465,25 @@ export default function ProfilePage() {
             </div>
           )}
 
+          {platformStats?.progression && (
+            <section className="mt-7 rounded-2xl border border-white/10 bg-white/[.025] p-4" aria-label="Kolekcja reakcji">
+              <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>
+              <p className="mt-1 text-sm text-zinc-400">{unlockedReactions}/{reactionRewards.length} odblokowanych</p>
+              {platformStats.verifiedRewardLevel == null && <p className="mt-2 text-xs text-zinc-400">Podgląd kolekcji. Synchronizacja nagród nie została potwierdzona.</p>}
+              <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-label="Odblokowane reakcje" aria-valuenow={unlockedReactions} aria-valuemax={reactionRewards.length} aria-valuemin={0}>
+                <div className="h-full rounded-full bg-violet-500" style={{width: `${100*unlockedReactions/reactionRewards.length}%`}} />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {reactionRewards.map(item => (
+                  <div key={item.emoji} className={`rounded-xl border p-2 text-center ${item.unlocked?"border-violet-400/40 bg-violet-500/10":"border-white/10 bg-black/20"}`}>
+                    <span className={`block text-2xl ${item.unlocked?"":"opacity-50"}`}>{item.emoji}</span>
+                    <span className="block text-xs font-bold">{item.label}</span>
+                    <span className="block text-[10px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
               <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
