@@ -29,7 +29,7 @@ jobs:
           create role authenticated nologin;
           create role service_role nologin;
           create schema auth;
-          create table auth.users(id uuid primary key);
+          create table auth.users(id uuid primary key, is_anonymous boolean default false, deleted_at timestamptz);
           create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
           create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
           grant usage on schema auth to anon,authenticated;
@@ -59,6 +59,12 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-unlock-events-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-reward-events-tests.sql
+      - name: Apply frame and ranking privacy migrations
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-profile-frames-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-visible-frames-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-visible-frames-batch-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-ranking-frames-review.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'
@@ -87,13 +93,13 @@ jobs:
       - name: Demo build with nonfunctional test key
         env:
           NEXT_PUBLIC_ZAGADAJ_DEMO: '1'
-          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://glcjetxskjnlbeegirln.supabase.co
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://example.invalid
           NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY: ci-placeholder-not-a-real-key
         run: npm run build
       - name: Demo route isolation smoke test
         env:
           NEXT_PUBLIC_ZAGADAJ_DEMO: '1'
-          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://glcjetxskjnlbeegirln.supabase.co
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://example.invalid
           NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY: ci-placeholder-not-a-real-key
         run: |
           npm run start -- --port 3100 > /tmp/zagadaj-demo.log 2>&1 &
