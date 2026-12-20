@@ -80,4 +80,19 @@ do $$ begin
  end;
  raise exception 'Message quota bypass';
 end $$;
+-- A has created three successful requests; remove pending and repeat 17 times.
+select public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','remove');
+do $$ begin
+ for i in 1..17 loop
+ perform public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','request');
+ perform public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','remove');
+ end loop;
+ begin
+ perform public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','request');
+ exception when others then
+ if sqlerrm not ilike '%limit%' then raise; end if;
+ return;
+ end;
+ raise exception 'Friend request quota bypass';
+end $$;
 rollback;
