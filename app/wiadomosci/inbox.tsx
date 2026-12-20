@@ -8,6 +8,7 @@ export default function Inbox() {
  const [items,setItems]=useState<InboxItem[]>([]);
  const [players,setPlayers]=useState<ChatPlayer[]>([]);
  const [query,setQuery]=useState("");
+ useEffect(()=>{setQuery((new URLSearchParams(window.location.search).get("q")??"").slice(0,80));},[]);
  const [unread,setUnread]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
