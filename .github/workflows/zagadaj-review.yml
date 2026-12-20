@@ -37,6 +37,11 @@ jobs:
           SQL
       - name: Apply review migration
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-mvp-review-v2.sql
+      - name: Apply performance migrations
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-rls-performance-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-fk-indexes-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-rate-primary-key-review.sql
       - name: Assert privileges
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
       - name: Exercise multi-user chat behavior
@@ -66,3 +71,9 @@ jobs:
         run: npm run build
       - name: Existing beta regression suite
         run: npm run test:beta
+      - name: Demo build with nonfunctional test key
+        env:
+          NEXT_PUBLIC_ZAGADAJ_DEMO: '1'
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://glcjetxskjnlbeegirln.supabase.co
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY: ci-placeholder-not-a-real-key
+        run: npm run build
