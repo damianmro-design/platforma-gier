@@ -57,6 +57,7 @@ export default function SeoAdmin(){
  <div className="mt-4 space-y-3">{articles.map(a=><div key={a.slug} className="rounded-xl border border-white/10 p-4"><h3 className="font-bold">{typeof a.draft.title==="string"?a.draft.title:a.slug}</h3><p className="text-sm text-zinc-400">{labels[a.draft_state]??a.draft_state} · wersja {a.revision} · {new Date(a.updated_at).toLocaleString("pl-PL")}</p><p className="text-xs text-zinc-400">{published.includes(a.slug)?"Wersja publiczna dostępna":"Brak wersji publicznej"}</p>
  <div className="mt-3 flex flex-wrap gap-3 text-sm">
  <Link className="underline" href={`/admin/seo/edytuj/${a.slug}`}>Edytuj</Link>
+ <Link className="underline" href={`/admin/seo/historia/${a.slug}`}>Historia publikacji</Link>
  {a.draft_state==="draft"&&<button disabled={busy} onClick={()=>void change(a,"submit")} className="rounded-lg bg-violet-600 px-3 py-2">Do zatwierdzenia</button>}
  {a.draft_state==="submitted"&&<button disabled={busy} onClick={()=>void change(a,"publish")} className="rounded-lg bg-emerald-700 px-3 py-2">Zatwierdź i opublikuj</button>}
  {published.includes(a.slug)&&<><Link className="underline" href={`/inspiracje/artykul/${a.slug}`}>Zobacz publikację</Link><button disabled={busy} onClick={()=>void change(a,"unpublish")} className="rounded-lg border border-red-400 px-3 py-2">Wycofaj</button></>}
