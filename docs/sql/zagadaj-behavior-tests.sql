@@ -1,0 +1,41 @@
+-- Isolated CI database only.
+begin;
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
+insert into public.player_profiles(user_id,display_name) select id,'Test '||right(id::text,1) from auth.users;
+set local role authenticated;
+select set_config('request.jwt.claims','{"is_anonymous":false}',true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+select public.zagadaj_set_privacy('everyone');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.zagadaj_set_privacy('everyone');
+select set_config('test.chat',public.zagadaj_open('00000000-0000-0000-0000-000000000002')::text,true);
+select public.zagadaj_send(current_setting('test.chat')::uuid,'Test private message');
+do $$ begin
+ if (select count(*) from public.zagadaj_messages)<>1 then raise exception 'Sender cannot read message'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ if exists(select 1 from public.zagadaj_messages) or exists(select 1 from public.zagadaj_conversations) then raise exception 'Private data leak'; end if;
+ begin
+ perform public.zagadaj_send(current_setting('test.chat')::uuid,'Intruder');
+ exception when others then return;
+ end;
+ raise exception 'Intruder send allowed';
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if (select count(*) from public.zagadaj_messages)<>1 then raise exception 'Recipient cannot read message'; end if;
+ if public.zagadaj_unread_count()<>1 then raise exception 'Unread mismatch'; end if;
+end $$;
+select public.zagadaj_mark_read(current_setting('test.chat')::uuid,(select max(id) from public.zagadaj_messages));
+do $$ begin if public.zagadaj_unread_count()<>0 then raise exception 'Read state mismatch'; end if; end $$;
+select public.zagadaj_set_block('00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ begin
+ perform public.zagadaj_send(current_setting('test.chat')::uuid,'Blocked');
+ exception when others then return;
+ end;
+ raise exception 'Blocked send allowed';
+end $$;
+rollback;
