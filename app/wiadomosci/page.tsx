@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Inbox from "./inbox";
+import Friends from "./friends";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 
@@ -28,7 +29,7 @@ export default function MessagesPage() {
           {status === "loading" && "Sprawdzamy Twoje konto…"}
           {status === "error" && "Nie udało się sprawdzić konta. Odśwież stronę."}
           {status === "guest" && <><p>Zaloguj się, aby korzystać z komunikatora.</p><Link href="/login" className="mt-4 inline-block rounded-xl bg-violet-700 px-4 py-3 font-bold">Zaloguj się</Link></>}
-          {status === "ready" && <Inbox />}
+          {status === "ready" && <><Inbox /><Friends /></>}
         </div>
       </section>
     </main>
