@@ -1,0 +1,21 @@
+begin;
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
+set local role service_role;
+select public.zagraj_sync_reward_level('00000000-0000-0000-0000-000000000001',5);
+select public.zagraj_sync_reward_level('00000000-0000-0000-0000-000000000001',5);
+select public.zagraj_sync_reward_level('00000000-0000-0000-0000-000000000001',3);
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims','{"is_anonymous":false}',true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ if (select count(*) from public.zagraj_reward_unlock_events)<>4 then raise exception 'Missing or duplicate reward events'; end if;
+end $$;
+select public.zagraj_read_reward_unlock(3);
+do $$ begin if (select count(*) from public.zagraj_reward_unlock_events where read_at is not null)<>1 then raise exception 'Read state incorrect'; end if; end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+select public.zagraj_read_reward_unlock(4);
+do $$ begin if exists(select 1 from public.zagraj_reward_unlock_events) then raise exception 'Cross-account reward disclosure'; end if; end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin if (select count(*) from public.zagraj_reward_unlock_events where read_at is null)<>3 then raise exception 'Cross-account read mutation'; end if; end $$;
+rollback;
