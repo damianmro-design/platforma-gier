@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { PartyPlayAvatar } from "@/components/partyplay-avatar";
+import FramedAvatar from "@/components/framed-avatar";
 
 type RankingEntry = {
   rankPosition: number;
   displayName: string;
   avatar: string;
+  frameId?: string;
   xp: number;
   level: number;
   levelTitle: string;
@@ -163,9 +164,7 @@ export default function ZagrajRankingPage() {
                   </div>
 
                   <div className="mt-4 flex items-center gap-3">
-                    <div className="grid h-14 w-14 place-items-center rounded-2xl border border-white/8 bg-black/20 text-3xl">
-                      <PartyPlayAvatar id={entry.avatar} size={52} />
-                    </div>
+                    <FramedAvatar id={entry.avatar} size={44} frameId={entry.frameId} verifiedLevel={15}/>
                     <div className="min-w-0">
                       <strong className="block truncate text-lg font-black">
                         {entry.displayName}
@@ -224,9 +223,7 @@ export default function ZagrajRankingPage() {
                     </strong>
 
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/8 bg-black/15 text-xl">
-                        <PartyPlayAvatar id={entry.avatar} size={52} />
-                      </span>
+                      <FramedAvatar id={entry.avatar} size={28} frameId={entry.frameId} verifiedLevel={15}/>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <strong className="truncate text-sm font-black">
@@ -276,7 +273,7 @@ export default function ZagrajRankingPage() {
                     #{data.currentOutsideTop.rankPosition}
                   </strong>
                   <span className="text-3xl">
-                    <PartyPlayAvatar id={data.currentOutsideTop.avatar} size={48} />
+                    <FramedAvatar id={data.currentOutsideTop.avatar} size={36} frameId={data.currentOutsideTop.frameId} verifiedLevel={15}/>
                   </span>
                   <div className="min-w-0 flex-1">
                     <strong className="block truncate text-lg font-black">
