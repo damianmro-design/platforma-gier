@@ -95,4 +95,15 @@ do $$ begin
  end;
  raise exception 'Friend request quota bypass';
 end $$;
+-- Recipient opts out; even an existing conversation cannot receive new messages.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+select public.zagadaj_set_privacy('none');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ begin
+ perform public.zagadaj_open('00000000-0000-0000-0000-000000000002');
+ exception when others then return;
+ end;
+ raise exception 'Opt-out ignored for new conversation';
+end $$;
 rollback;
