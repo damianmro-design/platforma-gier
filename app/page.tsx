@@ -144,14 +144,14 @@ function GameArt({ type }: { type: Art }) {
 
   if (type === "floor") {
     return (
-      <div className="relative flex h-56 items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_24%,rgba(244,114,182,.48),transparent_30%),linear-gradient(135deg,#37105f,#8b1678_47%,#075985)]">
-        <div className="absolute -left-10 top-4 h-40 w-40 rounded-full bg-cyan-300/25 blur-3xl" />
-        <div className="absolute -right-8 bottom-0 h-44 w-44 rounded-full bg-pink-300/30 blur-3xl" />
-        <div className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:34px_34px]" />
+      <div className="relative flex h-56 items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_22%_18%,rgba(143,85,216,.28),transparent_30%),radial-gradient(circle_at_82%_72%,rgba(80,209,179,.20),transparent_34%),linear-gradient(145deg,#0b0e1b,#151a31_58%,#0b1020)]">
+        <div className="absolute inset-0 opacity-30 [background-image:repeating-radial-gradient(ellipse_at_18%_40%,transparent_0_26px,rgba(143,85,216,.32)_27px_28px,transparent_29px_43px),repeating-radial-gradient(ellipse_at_82%_70%,transparent_0_32px,rgba(80,209,179,.24)_33px_34px,transparent_35px_51px)]" />
+        <div className="absolute left-[12%] top-[24%] h-2.5 w-2.5 rounded-full bg-[#8f55d8] shadow-[0_0_20px_rgba(143,85,216,.7)]" />
+        <div className="absolute right-[15%] bottom-[23%] h-2.5 w-2.5 rounded-full bg-[#50d1b3] shadow-[0_0_20px_rgba(80,209,179,.7)]" />
         <img
-          src="https://floor-party.vercel.app/assets/logo.png"
-          alt=""
-          className="relative z-10 max-h-[78%] max-w-[78%] object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,.5)] transition duration-500 group-hover:scale-[1.04]"
+          src="https://floor-party.vercel.app/assets/zasieg-logo.svg"
+          alt="ZASIĘG"
+          className="relative z-10 max-h-[74%] max-w-[82%] object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,.45)] transition duration-500 group-hover:scale-[1.035]"
         />
       </div>
     );
