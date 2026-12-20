@@ -7,13 +7,24 @@ import type {ChatPlayer} from "@/lib/zagadaj-client";
 export default function PlayerPreview({player}:{player:ChatPlayer}){
  const [expanded,setExpanded]=useState(false);
  const [frame,setFrame]=useState("classic");
- useEffect(()=>{let active=true;setFrame("classic");if(!expanded)return;void(async()=>{try{const client=createPartyPlayAuthClient();const {data,error}=await client.rpc("zagraj_visible_profile_frame",{p_other:player.user_id});if(active&&!error&&typeof data==="string")setFrame(data);}catch{/* default frame */}})();return()=>{active=false;};},[expanded,player.user_id]);
  const [busy,setBusy]=useState(false);
  const [feedback,setFeedback]=useState("");
  const [status,setStatus]=useState("loading");
  const [revision,setRevision]=useState(0);
+ useEffect(()=>{
+  let active=true;setFrame("classic");if(!expanded)return;
+  void(async()=>{try{
+   const client=createPartyPlayAuthClient();
+   const {data:before}=await client.auth.getUser();
+   if(!before.user||before.user.is_anonymous||!active)return;
+   const {data,error}=await client.rpc("zagraj_visible_profile_frame",{p_other:player.user_id});
+   const {data:after}=await client.auth.getUser();
+   if(active&&!error&&after.user?.id===before.user.id&&!after.user.is_anonymous&&typeof data==="string")setFrame(data);
+  }catch{/* default frame */}})();
+  return()=>{active=false;};
+ },[expanded,player.user_id,revision]);
  useEffect(()=>{if(!expanded)return;let active=true;setStatus("loading");void (async()=>{try{const client=createPartyPlayAuthClient();const {data}=await client.auth.getUser();if(!data.user||data.user.is_anonymous)throw Error();const me=data.user.id;const [a,b]=[me,player.user_id].sort();const {data:row,error}=await client.from("zagraj_friendships").select("status,requested_by").eq("user_a",a).eq("user_b",b).maybeSingle();if(error)throw error;if(active)setStatus(!row?"none":row.status==="accepted"?"friend":row.requested_by===me?"outgoing":"incoming");}catch{if(active)setStatus("error");}})();return()=>{active=false;};},[expanded,player.user_id,revision]);
- useEffect(()=>{const refresh=()=>setRevision(v=>v+1);window.addEventListener("zagraj-friends-changed",refresh);return()=>window.removeEventListener("zagraj-friends-changed",refresh);},[]);
+ useEffect(()=>{const refresh=()=>{setFrame("classic");setRevision(v=>v+1);};window.addEventListener("zagraj-friends-changed",refresh);const {data:listener}=createPartyPlayAuthClient().auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"||event==="SIGNED_IN")refresh();});return()=>{window.removeEventListener("zagraj-friends-changed",refresh);listener.subscription.unsubscribe();};},[]);
  async function request(action:"request"|"accept"|"remove"){if(busy)return;setBusy(true);setFeedback("");try{const {error}=await createPartyPlayAuthClient().rpc("zagraj_friend_action",{p_other:player.user_id,p_action:action});if(error)throw error;setFeedback("Status znajomości zaktualizowany.");window.dispatchEvent(new Event("zagraj-friends-changed"));}catch{setFeedback("Nie udało się zmienić znajomości.");}finally{setBusy(false);}}
  return <div className="rounded-xl border border-white/10 p-3">
  <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="flex w-full items-center gap-3 text-left">
