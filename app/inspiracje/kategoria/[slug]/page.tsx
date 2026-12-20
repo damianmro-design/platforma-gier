@@ -1,3 +1,4 @@
+import InspirationBreadcrumbs from "@/components/inspiration-breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export default async function CategoryPage({params}:Props){
  const {category,articles}=await categoryData(slug);
  if(!category || !articles.length) notFound();
  return <main className="mx-auto max-w-5xl px-5 py-12">
- <nav aria-label="Ścieżka nawigacji"><Link href="/">zaGRAj</Link> / <Link href="/inspiracje">Inspiracje</Link></nav>
+ <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]} />
  <h1 className="mt-8 text-4xl font-bold">{category.name}</h1>
  <section aria-label="Artykuły w kategorii" className="mt-8 grid gap-5 sm:grid-cols-2">
  {articles.map(a=><article key={a.slug} className="rounded-2xl border p-6">
