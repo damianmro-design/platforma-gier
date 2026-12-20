@@ -68,7 +68,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "time": "25–60 min",
     "accent": "pink",
     "art": "floor",
-    "href": "https://floor-party.vercel.app",
+    "href": "https://zasieg.zagraj.fun",
     "status": "hit",
     "minPlayers": 6,
     "maxPlayers": 20,
