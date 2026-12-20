@@ -12,14 +12,11 @@ const securityHeaders = [
 const noStore = [{ key: "Cache-Control", value: "private, no-store, max-age=0" }];
 const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
 
-// Fail closed for the dedicated demo branch on Vercel.
-if (process.env.VERCEL_GIT_COMMIT_REF === "feature/zagadaj") {
-  if (process.env.VERCEL_ENV !== "preview" ||
-      process.env.NEXT_PUBLIC_ZAGADAJ_DEMO !== "1" ||
-      process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL !== "https://glcjetxskjnlbeegirln.supabase.co" ||
-      !process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY?.startsWith("sb_publishable_")) {
-    throw new Error("zaGADAj branch requires isolated Preview configuration");
-  }
+// The former demo target is shared with live games. Suspend all Vercel
+// deployments of this feature branch until a separate target is audited.
+if (process.env.VERCEL_GIT_COMMIT_REF === "feature/zagadaj" ||
+    (process.env.VERCEL_ENV && process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1")) {
+  throw new Error("zaGADAj deployment suspended pending isolated database review");
 }
 const nextConfig: NextConfig = {
   async headers() {
