@@ -6,7 +6,7 @@ import Typing from "../typing";
 import MessageReactions from "../message-reactions";
 import { useEffect,useState,useRef,useLayoutEffect } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { getMessages,sendMessage,sendReply,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
+import { getReactions,getMyRewardLevel,type ChatReaction,getMessages,sendMessage,sendReply,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
 export default function ChatPage(){
  const {id}=useParams<{id:string}>();
  const [identity,setIdentity]=useState<string|null|undefined>(undefined);
@@ -19,12 +19,31 @@ function ChatSession({id,identity}:{id:string;identity:string}){
  const [me,setMe]=useState("");
  const [other,setOther]=useState("");
  const [messages,setMessages]=useState<ChatMessage[]>([]);
+ const [reactionRows,setReactionRows]=useState<ChatReaction[]>([]);
+ const [rewardLevel,setRewardLevel]=useState<number|null>(null);
+ const reactionSeq=useRef(0);
+ const reactionIds=messages.map(m=>m.id).join(",");
+ async function refreshReactions(){
+   const seq=++reactionSeq.current;
+   const ids=reactionIds?reactionIds.split(",").map(Number):[];
+   const [rows,level]=await Promise.all([getReactions(ids),getMyRewardLevel()]);
+   if(seq===reactionSeq.current){setReactionRows(rows);setRewardLevel(level);}
+ }
  const [body,setBody]=useState("");
  const [reply,setReply]=useState<number|null>(null);
  const composer=useRef<HTMLTextAreaElement>(null);
  const quoted=messages.find(m=>m.id===reply);
  const [error,setError]=useState("");
  const [ready,setReady]=useState(false);
+ useEffect(()=>{
+   if(!ready)return;
+   const refresh=()=>{if(document.visibilityState==="visible")void refreshReactions().catch(()=>{});};
+   refresh();
+   const timer=setInterval(refresh,15000);
+   document.addEventListener("visibilitychange",refresh);
+   return()=>{reactionSeq.current++;clearInterval(timer);document.removeEventListener("visibilitychange",refresh);};
+ },[ready,reactionIds,identity]);
+
  const [busy,setBusy]=useState(false);
  const [more,setMore]=useState(false);
  const [connection,setConnection]=useState("");
@@ -82,7 +101,7 @@ function ChatSession({id,identity}:{id:string;identity:string}){
  return <main className="min-h-screen bg-zinc-950 p-4 text-white"><section className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-white/10 bg-zinc-900 p-4"><header className="flex flex-wrap items-center justify-between gap-3"><Link href="/wiadomosci" className="text-violet-300">← Wiadomości</Link><h1 className="font-bold">Rozmowa prywatna</h1>{ready&&<button disabled={busy} onClick={()=>void block()} className="text-sm text-red-300">Zablokuj</button>}</header>
  {error&&<p role="status" className="text-amber-200">{error}</p>}
  {ready&&<><ChatControls key={me+":"+id} id={id} user={me}/><p className="text-xs text-zinc-400">{connection==="SUBSCRIBED"?"Połączono":"Tryb okresowego odświeżania"}</p>{more&&<button disabled={busy} onClick={()=>void older()} className="text-sm text-violet-300">Wczytaj starsze wiadomości</button>}
- <ul ref={viewport} onScroll={trackScroll} aria-label="Historia rozmowy" tabIndex={0} className="relative max-h-[55dvh] min-h-32 overflow-y-auto overscroll-contain space-y-3 pr-1">{messages.map(m=><li data-message-id={m.id} key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}>{m.reply_to_id!=null&&<div className="mb-2 rounded-lg border-l-2 border-violet-300 bg-black/20 p-2 text-xs"><span className="block font-semibold">Odpowiedź na wiadomość</span><span className="block truncate">{messages.find(x=>x.id===m.reply_to_id)?.body??"Wczytaj starszą historię, aby zobaczyć cytat."}</span></div>}<p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time><button type="button" disabled={busy} onClick={()=>{setReply(m.id);composer.current?.focus();}} className="ml-3 text-xs underline">Odpowiedz</button>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}<MessageReactions id={m.id} identity={identity}/></div></li>)}</ul>{newBelow&&<button type="button" onClick={jumpToLatest} className="rounded-full bg-violet-700 px-4 py-2 text-sm">↓ Nowe wiadomości</button>}
+ <ul ref={viewport} onScroll={trackScroll} aria-label="Historia rozmowy" tabIndex={0} className="relative max-h-[55dvh] min-h-32 overflow-y-auto overscroll-contain space-y-3 pr-1">{messages.map(m=><li data-message-id={m.id} key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}>{m.reply_to_id!=null&&<div className="mb-2 rounded-lg border-l-2 border-violet-300 bg-black/20 p-2 text-xs"><span className="block font-semibold">Odpowiedź na wiadomość</span><span className="block truncate">{messages.find(x=>x.id===m.reply_to_id)?.body??"Wczytaj starszą historię, aby zobaczyć cytat."}</span></div>}<p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time><button type="button" disabled={busy} onClick={()=>{setReply(m.id);composer.current?.focus();}} className="ml-3 text-xs underline">Odpowiedz</button>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}<MessageReactions id={m.id} identity={identity} rows={reactionRows.filter(r=>r.message_id===m.id)} level={rewardLevel} onRefresh={refreshReactions}/></div></li>)}</ul>{newBelow&&<button type="button" onClick={jumpToLatest} className="rounded-full bg-violet-700 px-4 py-2 text-sm">↓ Nowe wiadomości</button>}
  {report!==null&&<div className="space-y-2 rounded-xl border border-white/20 p-3"><label>Powód zgłoszenia<select value={reason} onChange={e=>setReason(e.target.value as typeof reason)} className="ml-2 bg-zinc-800"><option value="spam">Spam</option><option value="harassment">Nękanie</option><option value="threat">Groźby</option><option value="other">Inny</option></select></label><div className="flex gap-4"><button disabled={busy} onClick={()=>void submitReport()}>Zgłoś</button><button onClick={()=>setReport(null)}>Anuluj</button></div></div>}
  <Typing key={me+":"+id} id={id} body={body}/>
  {reply!==null&&<div className="flex items-center gap-3 rounded-xl border-l-4 border-violet-400 bg-zinc-800 p-3"><div className="min-w-0 flex-1"><p className="text-xs font-bold text-violet-300">Odpowiadasz na wiadomość</p><p className="truncate text-sm">{quoted?.body??"Wiadomość niedostępna"}</p></div><button type="button" disabled={busy} onClick={()=>setReply(null)} aria-label="Anuluj odpowiedź" className="px-3 py-2">×</button></div>}
