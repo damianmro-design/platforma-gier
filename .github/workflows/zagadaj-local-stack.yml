@@ -1,6 +1,9 @@
 name: zaGADAj isolated stack
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/zagadaj]
+    paths: ['.github/workflows/zagadaj-local-stack.yml']
 permissions:
   contents: read
 jobs:
