@@ -52,7 +52,7 @@ export default function SeoAdmin(){
  {state==="error"&&<p role="alert" className="mt-6">Nie udało się pobrać artykułów. Odśwież stronę.</p>}
  {message&&<p role="status" className="mt-4">{message} <Link href="/admin/bezpieczenstwo" className="underline">Bezpieczeństwo konta</Link></p>}
  {state==="ready"&&<>
- <nav className="mt-5 flex flex-wrap gap-3"><Link className="rounded-lg border px-3 py-2" href="/admin/seo/kolejka">Kolejka publikacji</Link>{rights.edit&&<Link className="rounded-lg border px-3 py-2" href="/admin/seo/import">Import artykułu</Link>}</nav>
+ <nav className="mt-5 flex flex-wrap gap-3"><Link className="rounded-lg border px-3 py-2" href="/admin/seo/kolejka">Kolejka publikacji</Link><Link className="rounded-lg border px-3 py-2" href="/admin/seo/ustawienia">Ustawienia automatyzacji</Link>{rights.edit&&<Link className="rounded-lg border px-3 py-2" href="/admin/seo/import">Import artykułu</Link>}</nav>
  <div className="mt-8 grid gap-3 sm:grid-cols-3">{Object.entries(labels).map(([key,label])=><div key={key} className="rounded-2xl border border-white/10 p-5"><p>{label}</p><strong className="mt-2 block text-3xl">{articles.filter(a=>a.draft_state===key).length}</strong></div>)}</div>
  <section className="mt-8"><h2 className="text-2xl font-bold">Artykuły</h2>{rights.edit&&<Link href="/admin/seo/nowy" className="mt-3 inline-block rounded-xl bg-violet-600 px-4 py-2">Nowy artykuł</Link>}
  {!articles.length&&<p className="mt-4 text-zinc-400">Nie ma jeszcze artykułów.</p>}
