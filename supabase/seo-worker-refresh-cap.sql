@@ -14,7 +14,7 @@ begin
  if (select count(*) from public.zagraj_seo_worker_log where created_at>=week_start and created_at<week_end and publication_kind='new')>=cap then cap:=0; end if;
  select q.article_slug,q.expected_revision,q.scheduled_at into candidate,candidate_revision,candidate_at from public.zagraj_seo_publication_queue q
  join public.zagraj_seo_articles a on a.slug=q.article_slug
- where (case when exists(select 1 from public.zagraj_seo_published p where p.slug=q.article_slug) then (select refresh_existing from public.zagraj_seo_automation_settings where singleton) and (select count(*) from public.zagraj_seo_worker_log where publication_kind='refresh' and created_at>=week_start and created_at<week_end)<1 else cap>0 end) and q.status='ready' and q.scheduled_at<=now() and coalesce(q.next_attempt_at,q.scheduled_at)<=now()
+ where (case when exists(select 1 from public.zagraj_seo_article_history h where h.article_slug=q.article_slug) then (select refresh_existing from public.zagraj_seo_automation_settings where singleton) and (select count(*) from public.zagraj_seo_worker_log where publication_kind='refresh' and created_at>=week_start and created_at<week_end)<1 else cap>0 end) and q.status='ready' and q.scheduled_at<=now() and coalesce(q.next_attempt_at,q.scheduled_at)<=now()
  and q.expected_revision=a.revision and a.draft_state='submitted' and q.attempts<3
  order by q.scheduled_at,q.article_slug limit 1;
  if not found then return 0; end if;
