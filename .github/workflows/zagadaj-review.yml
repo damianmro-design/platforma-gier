@@ -77,3 +77,24 @@ jobs:
           NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://glcjetxskjnlbeegirln.supabase.co
           NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY: ci-placeholder-not-a-real-key
         run: npm run build
+      - name: Demo route isolation smoke test
+        env:
+          NEXT_PUBLIC_ZAGADAJ_DEMO: '1'
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL: https://glcjetxskjnlbeegirln.supabase.co
+          NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY: ci-placeholder-not-a-real-key
+        run: |
+          npm run start -- --port 3100 > /tmp/zagadaj-demo.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3100/demo-login >/dev/null; then break; fi
+            sleep 1
+          done
+          for path in /ranking /profil /admin /login /api/test /gra/test; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3100$path")" = 404
+          done
+          for path in /demo-login /wiadomosci /powiadomienia; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3100$path")" = 200
+            curl -sI "http://localhost:3100$path" | grep -i 'x-robots-tag:.*noindex'
+          done
+          curl -sI http://localhost:3100/ | grep -i 'location:.*wiadomosci'
