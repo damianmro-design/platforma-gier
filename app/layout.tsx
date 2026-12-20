@@ -20,6 +20,16 @@ export const metadata: Metadata = {
   },
 };
 
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://zagraj.fun/#website",
+  name: "zaGRAj",
+  url: "https://zagraj.fun/",
+  inLanguage: "pl",
+  description: "Polska platforma gier imprezowych, quizów i teleturniejów online.",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,7 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pl">
-      <body className={geist.variable}>{children}<GameHomeLink /><TestModeSwitcher /></body>
+      <body className={geist.variable}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
+        {children}<GameHomeLink /><TestModeSwitcher /></body>
     </html>
   );
 }
