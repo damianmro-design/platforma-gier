@@ -1,0 +1,10 @@
+begin;
+create index if not exists zagadaj_blocks_blocked_id_fk_idx on public.zagadaj_blocks (blocked_id);
+create index if not exists zagadaj_mutes_conversation_id_fk_idx on public.zagadaj_mutes (conversation_id);
+create index if not exists zagadaj_read_state_user_id_fk_idx on public.zagadaj_read_state (user_id);
+create index if not exists zagadaj_reports_message_id_fk_idx on public.zagadaj_reports (message_id);
+create index if not exists zagadaj_reports_reported_sender_fk_idx on public.zagadaj_reports (reported_sender);
+create index if not exists zagadaj_typing_user_id_fk_idx on public.zagadaj_typing (user_id);
+create index if not exists zagraj_friendships_user_b_fk_idx on public.zagraj_friendships (user_b);
+create index if not exists zagraj_notifications_actor_id_fk_idx on public.zagraj_notifications (actor_id);
+commit;
