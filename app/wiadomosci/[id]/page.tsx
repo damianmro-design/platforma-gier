@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import ChatControls from "../chat-controls";
 import Typing from "../typing";
-import { useEffect,useState,useRef } from "react";
+import { useEffect,useState,useRef,useLayoutEffect } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { getMessages,sendMessage,markRead,subscribeToChat,setBlock,reportMessage,type ChatMessage } from "@/lib/zagadaj-client";
 export default function ChatPage(){
@@ -11,7 +11,7 @@ export default function ChatPage(){
  const [identity,setIdentity]=useState<string|null|undefined>(undefined);
  useEffect(()=>{const client=createPartyPlayAuthClient();let active=true;let seq=0;const apply=(u:{id:string;is_anonymous?:boolean}|null)=>{if(active)setIdentity(u&&!u.is_anonymous?u.id:null);};const {data:{subscription}}=client.auth.onAuthStateChange((_e,s)=>{seq++;apply(s?.user??null);});const initial=seq;void client.auth.getUser().then(({data})=>{if(seq===initial)apply(data.user);}).catch(()=>{if(seq===initial)apply(null);});return()=>{active=false;subscription.unsubscribe();};},[]);
  if(identity===undefined)return <p>Sprawdzamy konto…</p>;
- if(!identity)return <Link href="/login">Zaloguj się ponownie</Link>;
+ if(!identity)return <Link href={process.env.NEXT_PUBLIC_ZAGADAJ_DEMO==="1"?"/demo-login":"/login"}>Zaloguj się ponownie</Link>;
  return <ChatSession key={identity+":"+id} id={id} identity={identity}/>;
 }
 function ChatSession({id,identity}:{id:string;identity:string}){
@@ -27,6 +27,22 @@ function ChatSession({id,identity}:{id:string;identity:string}){
  const [report,setReport]=useState<number|null>(null);
  const [reason,setReason]=useState<"spam"|"harassment"|"threat"|"other">("spam");
  const generation=useRef(0);
+ const viewport=useRef<HTMLUListElement>(null);
+ const follow=useRef(true);
+ const previous=useRef<{first:number;last:number;top:number;height:number}|null>(null);
+ const [newBelow,setNewBelow]=useState(false);
+ function jumpToLatest(){const el=viewport.current;if(el){el.scrollTop=el.scrollHeight;follow.current=true;setNewBelow(false);}}
+ useLayoutEffect(()=>{
+   const el=viewport.current;if(!el||!ready||!messages.length)return;
+   const first=messages[0].id,last=messages[messages.length-1].id;
+   const old=previous.current;
+   if(!old||follow.current){el.scrollTop=el.scrollHeight;setNewBelow(false);}
+   else if(first<old.first){const anchor=el.querySelector<HTMLElement>('[data-message-id="'+old.first+'"]');if(anchor)el.scrollTop=anchor.offsetTop+old.top;}
+   if(old&&last>old.last&&!follow.current)setNewBelow(true);
+   const anchor=el.querySelector<HTMLElement>('[data-message-id="'+first+'"]');
+   previous.current={first,last,top:el.scrollTop-(anchor?.offsetTop??0),height:el.scrollHeight};
+ },[messages,ready]);
+ function trackScroll(){const el=viewport.current;if(!el)return;follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;if(follow.current)setNewBelow(false);const old=previous.current;if(old){const anchor=el.querySelector<HTMLElement>('[data-message-id="'+old.first+'"]');old.top=el.scrollTop-(anchor?.offsetTop??0);}}
  useEffect(()=>{
   let active=true; let stop=()=>{}; let timer:ReturnType<typeof setInterval>|undefined;
   const client=createPartyPlayAuthClient();
@@ -55,14 +71,14 @@ function ChatSession({id,identity}:{id:string;identity:string}){
   })();
   return()=>{active=false;generation.current++;stop();if(timer)clearInterval(timer);authListener.subscription.unsubscribe();};
  },[id,identity]);
- async function send(){if(!ready||busy||!body.trim())return;setBusy(true);setError("");try{await sendMessage(id,body);setBody("");const rows=await getMessages(id);setMessages(old=>Array.from(new Map([...old,...rows].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));}catch{setError("Nie udało się wysłać lub odświeżyć wiadomości. Sprawdź historię przed ponowieniem.");}finally{setBusy(false);}}
+ async function send(){if(!ready||busy||!body.trim())return;setBusy(true);setError("");try{await sendMessage(id,body);follow.current=true;setBody("");const rows=await getMessages(id);setMessages(old=>Array.from(new Map([...old,...rows].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));}catch{setError("Nie udało się wysłać lub odświeżyć wiadomości. Sprawdź historię przed ponowieniem.");}finally{setBusy(false);}}
  async function older(){if(!messages.length||busy)return;setBusy(true);try{const rows=await getMessages(id,messages[0].id);setMessages(old=>Array.from(new Map([...rows,...old].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id));setMore(rows.length===50);}catch{setError("Nie udało się pobrać historii.");}finally{setBusy(false);}}
  async function block(){if(!other||busy||!window.confirm("Zablokować gracza?"))return;setBusy(true);try{await setBlock(other,true);setError("Gracz został zablokowany.");}catch{setError("Nie udało się zablokować gracza.");}finally{setBusy(false);}}
  async function submitReport(){if(report===null||busy)return;setBusy(true);try{await reportMessage(report,reason);setReport(null);setError("Zgłoszenie zapisane.");}catch{setError("Nie udało się zgłosić wiadomości.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-zinc-950 p-4 text-white"><section className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-white/10 bg-zinc-900 p-4"><header className="flex flex-wrap items-center justify-between gap-3"><Link href="/wiadomosci" className="text-violet-300">← Wiadomości</Link><h1 className="font-bold">Rozmowa prywatna</h1>{ready&&<button disabled={busy} onClick={()=>void block()} className="text-sm text-red-300">Zablokuj</button>}</header>
  {error&&<p role="status" className="text-amber-200">{error}</p>}
  {ready&&<><ChatControls key={me+":"+id} id={id} user={me}/><p className="text-xs text-zinc-400">{connection==="SUBSCRIBED"?"Połączono":"Tryb okresowego odświeżania"}</p>{more&&<button disabled={busy} onClick={()=>void older()} className="text-sm text-violet-300">Wczytaj starsze wiadomości</button>}
- <ul className="space-y-3">{messages.map(m=><li key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}><p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}</div></li>)}</ul>
+ <ul ref={viewport} onScroll={trackScroll} aria-label="Historia rozmowy" tabIndex={0} className="relative max-h-[55dvh] min-h-32 overflow-y-auto overscroll-contain space-y-3 pr-1">{messages.map(m=><li data-message-id={m.id} key={m.id} className={"flex "+(m.sender_id===me?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl p-3 "+(m.sender_id===me?"bg-violet-700":"bg-zinc-800")}><p className="whitespace-pre-wrap break-words">{m.body}</p><time className="text-xs opacity-70" dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time>{m.sender_id!==me&&<button onClick={()=>setReport(m.id)} className="ml-3 text-xs underline">Zgłoś</button>}</div></li>)}</ul>{newBelow&&<button type="button" onClick={jumpToLatest} className="rounded-full bg-violet-700 px-4 py-2 text-sm">↓ Nowe wiadomości</button>}
  {report!==null&&<div className="space-y-2 rounded-xl border border-white/20 p-3"><label>Powód zgłoszenia<select value={reason} onChange={e=>setReason(e.target.value as typeof reason)} className="ml-2 bg-zinc-800"><option value="spam">Spam</option><option value="harassment">Nękanie</option><option value="threat">Groźby</option><option value="other">Inny</option></select></label><div className="flex gap-4"><button disabled={busy} onClick={()=>void submitReport()}>Zgłoś</button><button onClick={()=>setReport(null)}>Anuluj</button></div></div>}
  <Typing key={me+":"+id} id={id} body={body}/>
  <form onSubmit={e=>{e.preventDefault();void send();}} className="flex items-end gap-2"><textarea aria-label="Wiadomość" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} rows={2} className="min-w-0 flex-1 rounded-xl bg-zinc-800 p-3" placeholder="Napisz wiadomość…"/><button disabled={busy||!body.trim()} className="rounded-xl bg-violet-700 p-3 disabled:opacity-50">Wyślij</button></form></>}
