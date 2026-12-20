@@ -37,6 +37,7 @@ begin
  delete from public.zagraj_seo_article_games where article_slug=p_slug;
  if d ? 'game_slugs' then
  if jsonb_typeof(d->'game_slugs') is distinct from 'array' then raise exception 'INVALID_GAME_LINKS'; end if;
+ if exists(select 1 from jsonb_array_elements(d->'game_slugs') v where jsonb_typeof(v)<>'string' or not exists(select 1 from public.zagraj_catalog_games g where g.slug=(v#>>'{}') and g.published->'isVisible'='true'::jsonb and g.published->>'status' in ('new','hit'))) then raise exception 'INVALID_GAME_LINKS'; end if;
  insert into public.zagraj_seo_article_games(article_slug,game_slug) select distinct p_slug,v from jsonb_array_elements_text(d->'game_slugs') v;
  end if;
  update public.zagraj_seo_articles set draft_state='published',revision=revision+1,updated_at=now() where slug=p_slug returning revision into r;
