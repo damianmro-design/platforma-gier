@@ -56,4 +56,16 @@ select public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','remov
 select public.zagraj_friend_action('00000000-0000-0000-0000-000000000002','request');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$ begin if public.zagraj_notification_count()<>1 then raise exception 'Duplicate request notice'; end if; end $$;
+-- Search quota: 30 successful requests per minute, including empty results.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ for i in 1..30 loop perform public.zagadaj_search('nonexistent'); end loop;
+ begin
+ perform public.zagadaj_search('nonexistent');
+ exception when others then
+ if sqlerrm not ilike '%limit%' then raise; end if;
+ return;
+ end;
+ raise exception 'Search quota bypass';
+end $$;
 rollback;
