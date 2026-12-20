@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedArticles, getArticleCategories } from "@/lib/zagraj-public-articles-server";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+ const articles = await getPublishedArticles();
+ return {
  title: "Pomysły na gry imprezowe i domówki | zaGRAj",
  description: "Inspiracje na domówki, quizy, teleturnieje i wieczory ze znajomymi.",
  alternates: { canonical: "/inspiracje" },
-};
+ ...(articles.length === 0 ? { robots: { index: false, follow: true } } : {}),
+ };
+}
 export default async function InspirationsPage() {
  const [articles,categories] = await Promise.all([getPublishedArticles(),getArticleCategories()]);
  return <main className="mx-auto max-w-5xl px-5 py-12">
