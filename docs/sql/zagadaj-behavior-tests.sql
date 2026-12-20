@@ -68,4 +68,16 @@ do $$ begin
  end;
  raise exception 'Search quota bypass';
 end $$;
+-- Existing conversation has one message from A.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ for i in 1..19 loop perform public.zagadaj_send(current_setting('test.chat')::uuid,'Quota test'); end loop;
+ begin
+ perform public.zagadaj_send(current_setting('test.chat')::uuid,'Over quota');
+ exception when others then
+ if sqlerrm not ilike '%limit%' then raise; end if;
+ return;
+ end;
+ raise exception 'Message quota bypass';
+end $$;
 rollback;
