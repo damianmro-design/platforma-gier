@@ -25,8 +25,22 @@ export default function Inbox() {
  const [offset,setOffset]=useState(0);
  useEffect(()=>{
   let active=true;
-  getInbox(offset).then(rows=>{if(active){setItems(rows);setMore(rows.length===30);setError("");}}).catch(()=>{if(active)setError("Nie udało się pobrać rozmów.");}).finally(()=>{if(active)setLoading(false);});
-  return()=>{active=false;};
+  let pending=false;
+  async function refresh(initial=false){
+    if(!active||pending||(!initial&&document.visibilityState!=="visible"))return;
+    pending=true;
+    try{
+      const rows=await getInbox(offset);
+      if(active){setItems(rows);setMore(rows.length===30);setError("");}
+    }catch{if(active&&initial){setItems([]);setMore(false);setError("Nie udało się pobrać rozmów.");}}
+    finally{pending=false;if(active&&initial)setLoading(false);}
+  }
+  void refresh(true);
+  const onFocus=()=>{if(offset===0)void refresh();};
+  const timer=offset===0?window.setInterval(onFocus,15000):undefined;
+  window.addEventListener("focus",onFocus);
+  document.addEventListener("visibilitychange",onFocus);
+  return()=>{active=false;if(timer!==undefined)window.clearInterval(timer);window.removeEventListener("focus",onFocus);document.removeEventListener("visibilitychange",onFocus);};
  },[offset]);
  useEffect(()=>{
   let active=true;
