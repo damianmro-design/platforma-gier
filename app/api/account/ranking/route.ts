@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { PARTYPLAY_AUTH_URL, PARTYPLAY_AUTH_KEY } from "@/lib/partyplay-auth";
+import { resolveProfileFrame } from "@/lib/zagraj-profile-frames";
 import {
   getPartyPlayRankingIdentitySourceFromAccessToken,
   getPartyPlayUserFromAccessToken,
@@ -109,10 +112,18 @@ export async function GET(request: Request) {
         return a.displayName.localeCompare(b.displayName, "pl");
       });
 
+    // Ranking keys are not account IDs. Only resolve the authenticated viewer here.
+    let ownFrame = "classic";
+    try {
+      const client = createClient(PARTYPLAY_AUTH_URL, PARTYPLAY_AUTH_KEY, {global:{headers:{Authorization:`Bearer ${accessToken}`}},auth:{persistSession:false,autoRefreshToken:false}});
+      const {data,error} = await client.rpc("zagraj_visible_profile_frame",{p_other:currentUser.id});
+      if(!error) ownFrame=resolveProfileFrame(data,15).id;
+    } catch { /* Cosmetics must not break ranking. */ }
     const ranked = ranking.map((item, index) => ({
       rankPosition: index + 1,
       displayName: item.displayName,
       avatar: item.avatar,
+      frameId: item.isCurrentUser ? ownFrame : "classic",
       xp: item.xp,
       level: item.level,
       levelTitle: item.levelTitle,
