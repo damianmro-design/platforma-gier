@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">ZASIĘG</title><desc id="d">Rozszerz swój zasięg, mapa wpływów</desc>
+<defs>
+<linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0b0e1b"/><stop offset=".55" stop-color="#171a34"/><stop offset="1" stop-color="#0c1220"/></linearGradient>
+<radialGradient id="p"><stop stop-color="#8f55d8" stop-opacity=".42"/><stop offset="1" stop-color="#8f55d8" stop-opacity="0"/></radialGradient>
+<radialGradient id="m"><stop stop-color="#50d1b3" stop-opacity=".34"/><stop offset="1" stop-color="#50d1b3" stop-opacity="0"/></radialGradient>
+<linearGradient id="orbit" x1="0" x2="1"><stop stop-color="#8f55d8"/><stop offset=".52" stop-color="#ef796e"/><stop offset="1" stop-color="#50d1b3"/></linearGradient>
+<pattern id="topo" width="160" height="120" patternUnits="userSpaceOnUse"><path d="M-20 85C25 30 88 35 140 70s76 12 104-18M-25 105C20 52 82 57 134 88s83 14 114-12M-18 60C32 9 95 14 145 48s72 10 99-20" fill="none" stroke="#aab4d6" stroke-opacity=".09" stroke-width="2"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><circle cx="330" cy="170" r="430" fill="url(#p)"/><circle cx="1320" cy="690" r="470" fill="url(#m)"/><rect width="1600" height="900" fill="url(#topo)"/>
+<g opacity=".95">
+<path d="M85 650l115-75 105 28 90-75 108 54 100-30 98 72 92-26 96 66 122-32 99 68 122-44 133 85" fill="none" stroke="#667091" stroke-opacity=".26" stroke-width="3"/>
+<g fill="#f3eee6"><circle cx="200" cy="575" r="7"/><circle cx="395" cy="528" r="7"/><circle cx="603" cy="552" r="7"/><circle cx="793" cy="598" r="7"/><circle cx="1011" cy="632" r="7"/><circle cx="1232" cy="656" r="7"/></g>
+</g>
+<path d="M390 356C574 178 874 174 1045 324c102 89 188 101 324 45" fill="none" stroke="url(#orbit)" stroke-width="12" stroke-linecap="round"/>
+<g fill="#f3eee6"><circle cx="390" cy="356" r="13"/><circle cx="563" cy="237" r="11"/><circle cx="776" cy="219" r="14"/><circle cx="984" cy="287" r="11"/><circle cx="1138" cy="375" r="13"/><circle cx="1369" cy="369" r="11"/></g>
+<text x="800" y="505" text-anchor="middle" fill="#f3eee6" font-family="Arial,Helvetica,sans-serif" font-size="190" font-weight="900" letter-spacing="18">ZASIĘG</text>
+<text x="800" y="590" text-anchor="middle" fill="#c6cad8" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="700" letter-spacing="9">ROZSZERZ SWÓJ ZASIĘG</text>
+<g transform="translate(560 690)" fill="none" stroke-linejoin="round" stroke-width="5">
+<path d="M0 55l48-28 48 28v55l-48 28L0 110z" fill="#8f55d8" fill-opacity=".72" stroke="#b48ae9"/>
+<path d="M96 55l48-28 48 28v55l-48 28-48-28z" fill="#50d1b3" fill-opacity=".7" stroke="#8fe5d0"/>
+<path d="M192 55l48-28 48 28v55l-48 28-48-28z" fill="#ef796e" fill-opacity=".72" stroke="#f4a19a"/>
+<path d="M288 55l48-28 48 28v55l-48 28-48-28z" fill="#2a304b" stroke="#727b9b"/>
+<path d="M384 55l48-28 48 28v55l-48 28-48-28z" fill="#50d1b3" fill-opacity=".54" stroke="#8fe5d0"/>
+</g>
+</svg>
