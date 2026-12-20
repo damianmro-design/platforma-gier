@@ -513,6 +513,7 @@ export default function Home() {
               <a href="#gry" className="transition hover:text-white">Gry</a>
               <a href="#jak-to-dziala" className="transition hover:text-white">Jak to działa</a>
               <a href="#wybierz" className="transition hover:text-white">Znajdź grę</a>
+              <Link href="/inspiracje" className="transition hover:text-white">Inspiracje</Link>
             </nav>
 
             <div className="flex items-center gap-2">
@@ -753,9 +754,18 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8" aria-labelledby="inspiracje-heading">
+          <div className="rounded-[2rem] border border-violet-400/20 bg-violet-400/[.06] p-7 sm:p-10">
+            <h2 id="inspiracje-heading" className="text-3xl font-black tracking-[-.045em]">Pomysły na wspólny wieczór</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-400">Gry na domówkę, quizy, teleturnieje i inspiracje na spotkania ze znajomymi.</p>
+            <Link href="/inspiracje" className="mt-5 inline-flex rounded-xl border border-white/15 px-5 py-3 text-sm font-black transition hover:bg-white/10">Zobacz inspiracje <span aria-hidden="true" className="ml-2">→</span></Link>
+          </div>
+        </section>
+
         <footer className="border-t border-white/7 px-5 py-8 text-center text-xs text-zinc-600">
           <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[.12em]">
+            <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
             <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>
             <Link href="/contact" className="transition hover:text-violet-300">Kontakt</Link>
