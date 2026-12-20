@@ -41,6 +41,18 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
       - name: Exercise multi-user chat behavior
         run: psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-behavior-tests.sql
+      - name: Verify Realtime publication migration
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-realtime-review.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-realtime-review.sql
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          do $$ begin
+            if (select count(*) from pg_publication_tables where pubname='supabase_realtime')<>1 or not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='zagadaj_messages') then
+              raise exception 'Unexpected Realtime publication membership';
+            end if;
+          end $$;
+          SQL
   typescript-review:
     runs-on: ubuntu-latest
     steps:
