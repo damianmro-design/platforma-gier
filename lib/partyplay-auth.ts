@@ -1,7 +1,13 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 
-export const PARTYPLAY_AUTH_URL = "https://ggxfccvrswbnxfuavnht.supabase.co";
-export const PARTYPLAY_AUTH_KEY = "sb_publishable_VYFJaikKR2Jnb9x8MghtOw_kZ0BuN3R";
+const demo = process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1";
+const demoUrl = process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_URL;
+const demoKey = process.env.NEXT_PUBLIC_ZAGADAJ_SUPABASE_KEY;
+if (demo && (demoUrl !== "https://glcjetxskjnlbeegirln.supabase.co" || !demoKey)) {
+  throw new Error("Invalid isolated zaGADAj demo configuration");
+}
+export const PARTYPLAY_AUTH_URL = demo ? demoUrl! : "https://ggxfccvrswbnxfuavnht.supabase.co";
+export const PARTYPLAY_AUTH_KEY = demo ? demoKey! : "sb_publishable_VYFJaikKR2Jnb9x8MghtOw_kZ0BuN3R";
 
 let browserClient: SupabaseClient | null = null;
 
