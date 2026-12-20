@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Activity from "./activity";
 import { getInbox, searchPlayers, openChat, setPrivacy, type InboxItem, type ChatPlayer } from "@/lib/zagadaj-client";
 
 export default function Inbox() {
@@ -36,6 +37,7 @@ export default function Inbox() {
  }
  const visible=items.filter(x=>!unread||x.unread_count>0);
  return <section className="space-y-5">
+  <Activity />
   <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-bold">Prywatność</summary><p className="my-3 text-sm text-zinc-300">Domyślnie przyjmowanie wiadomości jest wyłączone. Możesz zmienić to ustawienie.</p><div className="flex flex-wrap gap-2"><button disabled={busy} onClick={()=>void privacy("everyone")} className="rounded-lg bg-violet-700 px-3 py-2">Włącz kontakt</button><button disabled={busy} onClick={()=>void privacy("none")} className="rounded-lg border border-white/20 px-3 py-2">Wyłącz kontakt</button></div></details>
   <label className="block text-sm font-bold">Znajdź gracza<input value={query} onChange={e=>{setQuery(e.target.value);setPlayers([]);}} maxLength={80} placeholder="Wpisz co najmniej 3 znaki" className="mt-2 w-full rounded-xl border border-white/10 bg-zinc-950 p-3 font-normal"/></label>
   {query.trim().length>=3&&<ul className="space-y-2">{players.map(p=><li key={p.user_id}><button disabled={busy} onClick={()=>void start(p.user_id)} className="w-full rounded-xl border border-white/10 p-3 text-left hover:bg-white/5">{p.display_name} <span className="float-right text-violet-300">Napisz</span></button></li>)}</ul>}
