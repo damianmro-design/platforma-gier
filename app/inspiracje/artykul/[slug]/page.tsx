@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedArticle } from "@/lib/zagraj-public-articles-server";
+import { getArticleRecommendations } from "@/lib/zagraj-article-recommendations";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}:Props):Promise<Metadata>{
@@ -16,6 +17,7 @@ export default async function ArticlePage({params}:Props){
  const {slug}=await params;
  const a=await getPublishedArticle(slug);
  if(!a) notFound();
+ const {games,related}=await getArticleRecommendations(a.slug,a.category_slug);
  const url=`https://zagraj.fun/inspiracje/artykul/${a.slug}`;
  const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:"https://zagraj.fun"}};
  return <main className="mx-auto max-w-3xl px-5 py-12">
@@ -34,5 +36,7 @@ export default async function ArticlePage({params}:Props){
  </article>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
  <aside className="mt-10 rounded-2xl border p-6"><h2 className="text-xl font-bold">Czas zagrać!</h2><Link className="underline" href="/">Zobacz gry na zaGRAj</Link></aside>
+ {games.length>0 && <section className="mt-8"><h2 className="text-2xl font-bold">Gry polecane w artykule</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{games.map(g=><div key={g.slug} className="rounded-xl border p-4"><h3 className="font-bold"><Link href={g.href}>{g.title}</Link></h3><p>{g.description}</p></div>)}</div></section>}
+ {related.length>0 && <section className="mt-8"><h2 className="text-2xl font-bold">Przeczytaj również</h2><ul className="mt-4 space-y-3">{related.map(r=><li key={r.slug}><Link className="underline" href={`/inspiracje/artykul/${r.slug}`}>{r.title}</Link></li>)}</ul></section>}
  </main>;
 }
