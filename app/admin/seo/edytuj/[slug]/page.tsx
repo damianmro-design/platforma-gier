@@ -24,7 +24,7 @@ export default function EditArticle(){
  async function load(){
  try{
  const {data:access,error}=await client.rpc("zagraj_admin_my_access");
- if(error||!access?.authorized||access.role!=="owner"){if(active)setState("denied");return;}
+ if(error||!access?.authorized||(access.role!=="owner"&&!access.permissions?.includes("articles.edit"))){if(active)setState("denied");return;}
  const result=await client.from("zagraj_seo_categories").select("slug,name").order("name");
  if(result.error)throw result.error;
  const list=await client.rpc("zagraj_articles_admin_list");
@@ -51,7 +51,7 @@ export default function EditArticle(){
  return <main className="min-h-screen bg-[#050713] px-5 py-10 text-white"><div className="mx-auto max-w-3xl">
  <Link href="/admin/seo" className="text-violet-300">← Treści i SEO</Link><h1 className="mt-6 text-4xl font-black">Edytuj artykuł</h1>
  {state==="loading"&&<p role="status">Sprawdzam dostęp…</p>}
- {state==="denied"&&<p role="alert">Dostęp wyłącznie dla właściciela.</p>}
+ {state==="denied"&&<p role="alert">Brak wymaganych uprawnień redakcyjnych.</p>}
  {state==="error"&&<p role="alert">Nie udało się pobrać artykułu lub kategorii.</p>}
  {state==="ready"&&<form onSubmit={save} className="mt-8 space-y-5">
  <fieldset disabled={saving||saved} className="space-y-5">
