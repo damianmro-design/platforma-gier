@@ -8,18 +8,21 @@ import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 
 export default function AccountMenu() {
   const [loading, setLoading] = useState(true);
-  const [signedIn, setSignedIn] = useState(false);
+  const [identity,setIdentity]=useState<string|null>(null);
+  const signedIn=Boolean(identity);
   const [unread, setUnread] = useState(0);
   const [notifications,setNotifications]=useState(0);
   useEffect(() => {
     setUnread(0); setNotifications(0);
-    if (!signedIn) return;
+    if (!identity) return;
     let active = true;
     let seq = 0;
     const client = createPartyPlayAuthClient();
     const refresh = async () => {
       const current = ++seq;
       try {
+        const {data:auth}=await client.auth.getUser();
+        if(!active||current!==seq||auth.user?.id!==identity)return;
         const [{data,error}, notice] = await Promise.all([client.rpc("zagadaj_unread_count"),client.rpc("zagraj_notification_count")]);
         if(active && current===seq)setNotifications(notice.error?0:Math.max(0,Number(notice.data)||0));
         if (active && current === seq) setUnread(error ? 0 : Math.max(0, Number(data) || 0));
@@ -33,21 +36,25 @@ export default function AccountMenu() {
     window.addEventListener("zagraj-notifications-changed",focus);
     document.addEventListener("visibilitychange", focus);
     return () => { active = false; clearInterval(timer); listener.subscription.unsubscribe(); window.removeEventListener("focus", focus); window.removeEventListener("zagraj-notifications-changed",focus); document.removeEventListener("visibilitychange", focus); };
-  }, [signedIn]);
+  }, [identity]);
 
   useEffect(() => {
     const supabase = createPartyPlayAuthClient();
     let mounted = true;
+    let generation=0;
+    const initial=generation;
 
     void supabase.auth.getUser().then(({ data }) => {
-      if (!mounted) return;
-      setSignedIn(Boolean(data.user && data.user.is_anonymous !== true));
+      if (!mounted||generation!==initial) return;
+      setIdentity(data.user&&!data.user.is_anonymous?data.user.id:null);
       setLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
-      setSignedIn(Boolean(session?.user && session.user.is_anonymous !== true));
+      generation++;
+      setUnread(0);setNotifications(0);
+      setIdentity(session?.user&&!session.user.is_anonymous?session.user.id:null);
       setLoading(false);
     });
 
