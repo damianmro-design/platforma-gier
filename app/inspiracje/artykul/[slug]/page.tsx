@@ -1,3 +1,4 @@
+import { PlayCard } from "@/components/inspiration-cards";
 import InspirationBreadcrumbs from "@/components/inspiration-breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,25 +21,42 @@ export default async function ArticlePage({params}:Props){
  if(!a) notFound();
  const category=(await getArticleCategories()).find(c=>c.slug===a.category_slug);
  const {games,related}=await getArticleRecommendations(a.slug,a.category_slug);
+ const lines=a.body_markdown.split(/\r?\n/).filter(line=>line.trim());
+ const byName=new Map(games.map(g=>[g.title.toLocaleLowerCase("pl"),g] as const));
+ const names=games.map(g=>g.title.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).sort((x,y)=>y.length-x.length);
+ const pattern=names.length?new RegExp("(?<![\\p{L}\\p{N}])("+names.join("|")+")(?![\\p{L}\\p{N}])","giu"):null;
+ const shown=new Set<string>();
+ const blocks=lines.map((line,i)=>{
+  const Tag=line.startsWith("### ")?"h3":line.startsWith("## ")?"h2":"p";
+  const value=line.replace(/^#{2,3} /,"");
+  const cards:typeof games=[];
+  const parts=pattern?value.split(pattern):[value];
+  const content=parts.map((part,j)=>{
+   const game=j%2?byName.get(part.toLocaleLowerCase("pl")):undefined;
+   if(!game) return part;
+   if(!shown.has(game.slug)){shown.add(game.slug);cards.push(game)}
+   return <Link key={j} className="font-bold text-cyan-300 underline decoration-cyan-400/70 underline-offset-4 hover:text-cyan-100" href={game.href}>{part}</Link>;
+  });
+  return {Tag,content,cards,i};
+ });
  const url=`https://zagraj.fun/inspiracje/artykul/${a.slug}`;
  const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:"https://zagraj.fun"}};
  return <main className="mx-auto max-w-3xl px-5 py-12">
  <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},...(category?[{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]:[]),{name:a.title,href:`/inspiracje/artykul/${a.slug}`}]} />
  <article className="mt-8">
- <h1 className="text-4xl font-bold">{a.title}</h1>
+ <h1 className="text-balance text-3xl font-black sm:text-4xl">{a.title}</h1>
  <p className="mt-4 text-lg">{a.description}</p>
  <time className="mt-4 block text-sm" dateTime={a.published_at}>{new Date(a.published_at).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</time>
  <div className="mt-8 space-y-4 leading-relaxed">
- {a.body_markdown.split(/\r?\n/).filter(line=>line.trim()).map((line,i)=>{
- if(line.startsWith("### ")) return <h3 key={i} className="text-xl font-bold">{line.slice(4)}</h3>;
- if(line.startsWith("## ")) return <h2 key={i} className="text-2xl font-bold">{line.slice(3)}</h2>;
- return <p key={i} className="whitespace-pre-wrap">{line}</p>;
- })}
+ {blocks.map(({Tag,content,i})=><div key={i}>
+  <Tag className={Tag==="p"?"whitespace-pre-wrap text-slate-200":"mt-9 text-2xl font-black"}>{content}</Tag>
+  {(Tag==="p" || blocks[i+1]?.Tag!=="p") && blocks.slice(i>0 && Tag==="p" && blocks[i-1].Tag!=="p"?i-1:i,i+1).flatMap(b=>b.cards).map(g=><PlayCard key={g.slug} game={g}/>)}
+ </div>)}
  </div>
  </article>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
- <aside className="mt-10 rounded-2xl border p-6"><h2 className="text-xl font-bold">Czas zagrać!</h2><Link className="underline" href="/">Zobacz gry na zaGRAj</Link></aside>
- {games.length>0 && <section className="mt-8"><h2 className="text-2xl font-bold">Gry polecane w artykule</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{games.map(g=><div key={g.slug} className="rounded-xl border p-4"><h3 className="font-bold"><Link href={g.href}>{g.title}</Link></h3><p>{g.description}</p></div>)}</div></section>}
- {related.length>0 && <section className="mt-8"><h2 className="text-2xl font-bold">Przeczytaj również</h2><ul className="mt-4 space-y-3">{related.map(r=><li key={r.slug}><Link className="underline" href={`/inspiracje/artykul/${r.slug}`}>{r.title}</Link></li>)}</ul></section>}
+ <aside className="mt-10 rounded-2xl border border-violet-400/40 bg-violet-500/10 p-6"><h2 className="text-xl font-bold">Czas zagrać!</h2><Link className="underline" href="/">Zobacz gry na zaGRAj</Link></aside>
+  {games.filter(g=>!shown.has(g.slug)).map(g=><PlayCard key={g.slug} game={g}/>)}
+ {related.length>0 && <section className="mt-8"><h2 className="text-2xl font-bold">Przeczytaj również</h2><ul className="mt-4 space-y-3">{related.map(r=><li key={r.slug}><Link className="block rounded-2xl bg-violet-500/15 p-4 font-bold text-violet-200 hover:underline" href={`/inspiracje/artykul/${r.slug}`}>{r.title}</Link></li>)}</ul></section>}
  </main>;
 }
