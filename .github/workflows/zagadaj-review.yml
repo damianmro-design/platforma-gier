@@ -66,6 +66,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-visible-frames-batch-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-ranking-frames-review.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-frame-privacy-tests.sql
+      - name: Apply and test reply rights
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reply-rights.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-reply-rights-tests.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'

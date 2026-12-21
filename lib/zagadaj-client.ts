@@ -10,7 +10,11 @@ export type ChatPlayer = { user_id: string; display_name: string; avatar: string
 
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
  const {data,error} = await createPartyPlayAuthClient().rpc(name,args);
- if(error) throw new Error("Nie udało się wykonać operacji komunikatora.");
+ if(error){
+  const failure=new Error("Nie udało się wykonać operacji komunikatora.") as Error&{reason?:"denied"|"rate"|"other"};
+  failure.reason=/Rate limit/i.test(error.message)?"rate":/Not allowed/i.test(error.message)?"denied":"other";
+  throw failure;
+ }
  return data as T;
 }
 export async function getInbox(offset=0):Promise<InboxItem[]> {
@@ -67,4 +71,12 @@ export async function getReactions(ids:number[]):Promise<ChatReaction[]>{
   rows.push(...((data??[]) as ChatReaction[]));
  }
  return rows;
+}
+
+/** Zrozumiały komunikat dla błędu wysyłki wiadomości. */
+export function sendErrorMessage(error:unknown):string{
+ const reason=(error as {reason?:string}|null)?.reason;
+ if(reason==="denied")return "Ta osoba nie przyjmuje teraz wiadomości albo rozmowa jest zablokowana.";
+ if(reason==="rate")return "Wysyłasz wiadomości za szybko. Odczekaj chwilę i spróbuj ponownie.";
+ return "Nie udało się wysłać lub odświeżyć wiadomości. Sprawdź historię przed ponowieniem.";
 }
