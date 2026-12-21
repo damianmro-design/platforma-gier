@@ -2,7 +2,7 @@ export const LEGAL_CONFIG = {
   serviceName: "zaGRAj",
   serviceUrl:
     process.env.NEXT_PUBLIC_PLATFORM_URL ??
-    "https://zagraj.fun",
+    "https://www.zagraj.fun",
   operatorName:
     process.env.NEXT_PUBLIC_LEGAL_OPERATOR_NAME ??
     "Damian Mrożek",
@@ -13,6 +13,7 @@ export const LEGAL_CONFIG = {
     process.env.NEXT_PUBLIC_LEGAL_OPERATOR_ADDRESS ??
     "Krakowska 84/5, 50-426 Wrocław",
   effectiveDate: "24 września 2026",
+  privacyEffectiveDate: "22 grudnia 2026",
   country:
     process.env.NEXT_PUBLIC_LEGAL_OPERATOR_COUNTRY ??
     "Polska",

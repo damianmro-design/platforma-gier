@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/pokoj/", "/gra/"],
+      // /pokoj/ nie jest blokowany: podglądy linków (Messenger, WhatsApp) muszą móc pobrać zaproszenie,
+      // a przed indeksowaniem chroni nagłówek X-Robots-Tag: noindex z next.config.ts.
+      disallow: ["/api/", "/gra/"],
     },
-    sitemap: "https://zagraj.fun/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
