@@ -86,9 +86,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - name: Audit production dependencies (diagnostic)
+      - name: Audit production dependencies
         run: npm audit --omit=dev --json
-        continue-on-error: true
       - run: npx tsc --noEmit
       - name: Production build
         run: npm run build
