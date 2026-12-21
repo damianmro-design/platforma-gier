@@ -61,6 +61,19 @@ jobs:
           # Only the public anon key from the disposable local CLI instance is used.
           export ZAGADAJ_LOCAL_PUBLIC_KEY="$(cd /tmp/zagadaj-stack && supabase status -o json | jq -er '.ANON_KEY')"
           node scripts/integration/zagadaj-local-realtime.mjs
+      - name: Collect local replication diagnostics on failure
+        if: failure()
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: |
+          psql -c "select pubname, schemaname, tablename from pg_publication_tables where tablename='zagadaj_messages';"
+          psql -c "select slot_name, plugin, active, confirmed_flush_lsn from pg_replication_slots;"
+          psql -c "select application_name, state, sent_lsn, replay_lsn from pg_stat_replication;"
+          psql -c "select policyname, roles, cmd, qual from pg_policies where tablename in ('zagadaj_messages','zagadaj_conversations');"
+          psql -c "show wal_level;"
       - name: Stop local stack
         if: always()
         run: |
