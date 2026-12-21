@@ -53,9 +53,19 @@ jobs:
             for insert to authenticated
             with check (user_id=auth.uid() and coalesce(auth.jwt()->>'is_anonymous','true')='false');
           SQL
-      - name: Exercise local Auth and Realtime as ordinary players
+      - name: Exercise local Auth and message rules as ordinary players
         env:
           ZAGADAJ_ISOLATED_STACK: '1'
+          ZAGADAJ_TEST_MODE: functional
+        run: |
+          set -o pipefail
+          # Only the public anon key from the disposable local CLI instance is used.
+          export ZAGADAJ_LOCAL_PUBLIC_KEY="$(cd /tmp/zagadaj-stack && supabase status -o json | jq -er '.ANON_KEY')"
+          node scripts/integration/zagadaj-local-realtime.mjs
+      - name: Exercise local Realtime delivery as ordinary players
+        env:
+          ZAGADAJ_ISOLATED_STACK: '1'
+          ZAGADAJ_TEST_MODE: realtime
         run: |
           set -o pipefail
           # Only the public anon key from the disposable local CLI instance is used.
