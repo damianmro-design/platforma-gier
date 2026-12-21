@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 
 const src = (path) => readFileSync(path, "utf8");
-const home = src("app/page.tsx");
+const home = src("app/home-client.tsx");
+const homePage = src("app/page.tsx");
 const admin = src("app/admin/gry/page.tsx");
 const publicApi = src("app/api/games/catalog/route.ts");
 const sections = src("components/game-page-cms-sections.tsx");
@@ -19,6 +20,10 @@ test("published catalogue is the only source for homepage and is never HTTP cach
   assert.doesNotMatch(publicApi, /zagraj_catalog_my_games|\.draft\b/);
   assert.match(config, /source: "\/api\/:path\*".*headers: noStore/);
   assert.match(home, /fetch\("\/api\/games\/catalog", \{ signal: controller\.signal, cache: "no-store" \}/);
+  // The first render comes from the same published RPC on the server (visible to search engines).
+  assert.match(homePage, /getPublishedCatalogSafe\(\)/);
+  assert.match(homePage, /export const dynamic = "force-dynamic"/);
+  assert.match(catalogServer, /export async function getPublishedCatalogSafe/);
 });
 
 test("open homepage responds to tab focus, BFCache, visibility and a successful publication", () => {

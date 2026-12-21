@@ -1,23 +1,27 @@
 import type { MetadataRoute } from "next";
 import { GAME_PAGE_SEO_FALLBACK, type GamePageSeoSlug } from "@/lib/zagraj-game-page-seo";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
+import { getPublishedArticles, getArticleCategories } from "@/lib/zagraj-public-articles-server";
+import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = "https://zagraj.fun";
-
-// Only owner-published, visible internal game pages belong in the sitemap.
-// An outage cannot accidentally expose a draft or a hidden game via defaults.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = Object.keys(GAME_PAGE_SEO_FALLBACK) as GamePageSeoSlug[];
-  const cards = await Promise.all(slugs.map(async (slug) => ({
-    slug,
-    card: await getPublishedGameCard(slug),
-  })));
+  const [cards,articles,categories] = await Promise.all([
+    Promise.all(slugs.map(async slug => ({slug,card:await getPublishedGameCard(slug)}))),
+    getPublishedArticles(),
+    getArticleCategories(),
+  ]);
   return [
-    { url: SITE_URL + "/" },
-    ...cards.filter(({ card }) => Boolean(card)).map(({ slug }) => ({
-      url: SITE_URL + "/gry/" + slug,
-    })),
+    {url:SITE_URL+"/"},
+    ...cards.filter(({card})=>card && card.isVisible && !card.external && card.status!=="soon").map(({slug})=>({url:SITE_URL+"/gry/"+slug})),
+    ...(articles.length ? [{url:SITE_URL+"/inspiracje"}] : []),
+    ...articles.map(a=>({url:SITE_URL+"/inspiracje/artykul/"+a.slug,lastModified:a.updated_at})),
+    ...categories.flatMap(c=>{
+      const matching=articles.filter(a=>a.category_slug===c.slug);
+      if(!matching.length) return [];
+      return [{url:SITE_URL+"/inspiracje/kategoria/"+c.slug,lastModified:matching.reduce((latest,a)=>Date.parse(a.updated_at)>Date.parse(latest)?a.updated_at:latest,matching[0].updated_at)}];
+    }),
   ];
 }

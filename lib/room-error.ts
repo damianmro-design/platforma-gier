@@ -1,0 +1,17 @@
+// Komunikaty dla parametru ?roomError=..., który ustawiają akcje createRoom i joinRoom.
+export function roomErrorMessage(error: string | null | undefined, code?: string | null): string | null {
+  switch (error) {
+    case "invalid-code":
+      return "Wpisz poprawny kod pokoju (4 lub 6 znaków).";
+    case "not-found":
+      return `Nie znaleźliśmy pokoju ${code ? `„${code}”` : "o takim kodzie"}. Sprawdź kod albo poproś o nowy link. Pokoje wygasają po 12 godzinach.`;
+    case "lookup-failed":
+      return "Nie udało się sprawdzić kodu. Spróbuj ponownie za chwilę.";
+    case "create-failed":
+      return "Nie udało się utworzyć pokoju. Spróbuj ponownie za chwilę.";
+    case "unsupported-game":
+      return "Tej gry nie da się jeszcze uruchomić z platformy.";
+    default:
+      return null;
+  }
+}

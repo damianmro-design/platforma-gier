@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 }
 
 const allowedRoles = new Set(["admin", "editor", "author", "moderator", "analyst", "support"]);
-const allowedPermissions = new Set(["games.read","games.create","games.edit","games.publish","games.manage","media.manage","users.read","users.moderate","analytics.read","progress.manage","admin.read","admin.manage","settings.manage","audit.read"]);
+const allowedPermissions = new Set(["games.read","games.create","games.edit","games.publish","games.manage","media.manage","users.read","users.moderate","analytics.read","progress.manage","admin.read","admin.manage","settings.manage","audit.read","articles.read","articles.edit","articles.submit"]);
 
 export async function POST(request: Request) {
   const context = await getAdminContext(request);

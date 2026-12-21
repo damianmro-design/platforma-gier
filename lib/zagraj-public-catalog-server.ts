@@ -25,3 +25,12 @@ export async function getPublishedGameCard(slug: string): Promise<CatalogGame | 
     return null;
   }
 }
+
+// Cały opublikowany katalog do wyrenderowania na serwerze (strona główna).
+export async function getPublishedCatalogSafe(): Promise<CatalogGame[]> {
+  try {
+    return await getPublishedCatalog();
+  } catch {
+    return [];
+  }
+}

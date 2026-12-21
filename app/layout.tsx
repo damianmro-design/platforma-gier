@@ -3,6 +3,9 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import GameHomeLink from "./game-home-link";
 import TestModeSwitcher from "./test-mode-switcher";
+import RoomErrorNotice from "@/components/room-error-notice";
+import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site-url";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -10,10 +13,24 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zagraj.fun"),
-  title: "zaGRAj — gry imprezowe",
-  description:
-    "Nowoczesna platforma z grami imprezowymi, teleturniejami i grami społecznymi dla znajomych.",
+  metadataBase: new URL(SITE_URL),
+  title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
+  description: "Gry imprezowe online po polsku. Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie na telefonie, komputerze lub telewizorze.",
+  openGraph: {
+    title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
+    description: "Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie online.",
+    siteName: "zaGRAj", locale: "pl_PL", type: "website",
+  },
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "zaGRAj",
+  url: `${SITE_URL}/`,
+  inLanguage: "pl",
+  description: "Polska platforma gier imprezowych, quizów i teleturniejów online.",
 };
 
 export default function RootLayout({
@@ -23,7 +40,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pl">
-      <body className={geist.variable}>{process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><TestModeSwitcher /></>}</body>
+      <body className={geist.variable}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><TestModeSwitcher /><RoomErrorNotice /><Analytics /></>}</body>
     </html>
   );
 }
