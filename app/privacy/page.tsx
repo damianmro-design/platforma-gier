@@ -116,6 +116,31 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="6a. Wiadomości, znajomi i powiadomienia (zaGADAj)">
+        <p>
+          Zalogowani użytkownicy mogą wysyłać sobie prywatne wiadomości tekstowe,
+          dodawać znajomych, reagować na wiadomości, blokować i wyciszać inne osoby
+          oraz otrzymywać powiadomienia. W tym celu przetwarzamy treść wiadomości,
+          informacje o nadawcy i odbiorcy, czas wysłania, stan przeczytania, reakcje,
+          listę znajomych, blokad i wyciszeń, ustawienia prywatności oraz krótkotrwałe
+          informacje techniczne, np. że ktoś właśnie pisze albo był niedawno aktywny.
+        </p>
+        <p>
+          Domyślnie nikt nie może napisać do użytkownika, dopóki ten sam nie włączy
+          odbierania wiadomości. Wiadomości widzą wyłącznie uczestnicy rozmowy.
+          Administrator nie czyta prywatnych rozmów, z wyjątkiem treści, które
+          użytkownik sam zgłosi jako naruszenie. Wiadomości nie są szyfrowane
+          end-to-end.
+        </p>
+        <p>
+          Zgłoszenie wiadomości zapisuje kopię zgłoszonej treści, powód zgłoszenia oraz
+          identyfikatory osoby zgłaszającej i nadawcy, aby administrator mógł je
+          rozpatrzyć. Podstawą przetwarzania jest wykonanie usługi, o którą prosi
+          użytkownik, oraz prawnie uzasadniony interes administratora polegający na
+          zapewnieniu bezpieczeństwa i przeciwdziałaniu nadużyciom.
+        </p>
+      </LegalSection>
+
       <LegalSection title="7. Polowanie na Milionera i dane specyficzne dla gry">
         <p>
           „Polowanie na Milionera” może przechowywać dodatkowe dane potrzebne do
@@ -156,6 +181,17 @@ export default function PrivacyPage() {
           Dane rozgrywek mogą być przechowywane tak długo, jak są potrzebne do
           historii, statystyk, rankingów, XP, poziomów, odznak i prawidłowego działania
           platformy oraz poszczególnych gier.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="9a. Przechowywanie wiadomości">
+        <p>
+          Rozmowy i wiadomości przechowujemy, dopóki istnieją konta ich uczestników.
+          Usunięcie konta usuwa również jego rozmowy wraz z wiadomościami. Krótkotrwałe
+          dane techniczne (np. informacja „pisze…”, ostatnia aktywność i liczniki
+          limitów) są automatycznie usuwane, zwykle w ciągu doby. Kopie zgłoszonych
+          treści przechowujemy przez czas potrzebny do rozpatrzenia zgłoszenia oraz,
+          w razie potrzeby, do ustalenia, dochodzenia lub obrony roszczeń.
         </p>
       </LegalSection>
 

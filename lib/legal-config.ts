@@ -12,7 +12,7 @@ export const LEGAL_CONFIG = {
   operatorAddress:
     process.env.NEXT_PUBLIC_LEGAL_OPERATOR_ADDRESS ??
     "Krakowska 84/5, 50-426 Wrocław",
-  effectiveDate: "24 września 2026",
+  effectiveDate: "22 grudnia 2026",
   privacyEffectiveDate: "22 grudnia 2026",
   country:
     process.env.NEXT_PUBLIC_LEGAL_OPERATOR_COUNTRY ??
