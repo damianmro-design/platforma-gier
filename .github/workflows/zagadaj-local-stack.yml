@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/zagadaj]
-    paths: ['.github/workflows/zagadaj-local-stack.yml']
+    paths: ['.github/workflows/zagadaj-local-stack.yml', 'scripts/integration/zagadaj-local-realtime.mjs']
 permissions:
   contents: read
 jobs:
@@ -34,6 +34,33 @@ jobs:
             psql -v ON_ERROR_STOP=1 -f "docs/sql/$f.sql"
           done
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagadaj-security-assertions.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Enable self-owned profile fixtures in disposable database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          alter table public.player_profiles enable row level security;
+          revoke all on public.player_profiles from public,anon,authenticated;
+          grant insert(user_id,display_name,avatar) on public.player_profiles to authenticated;
+          create policy local_review_profile_insert on public.player_profiles
+            for insert to authenticated
+            with check (user_id=auth.uid() and coalesce(auth.jwt()->>'is_anonymous','true')='false');
+          SQL
+      - name: Exercise local Auth and Realtime as ordinary players
+        env:
+          ZAGADAJ_ISOLATED_STACK: '1'
+        run: |
+          set -o pipefail
+          # Only the public anon key from the disposable local CLI instance is used.
+          export ZAGADAJ_LOCAL_PUBLIC_KEY="$(cd /tmp/zagadaj-stack && supabase status -o json | jq -er '.ANON_KEY')"
+          node scripts/integration/zagadaj-local-realtime.mjs
       - name: Stop local stack
         if: always()
         run: |
