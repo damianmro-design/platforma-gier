@@ -1,3 +1,5 @@
+import { guidesForGame } from "@/lib/zagraj-article-recommendations";
+import Link from "next/link";
 import type { CatalogPageSection } from "@/lib/zagraj-catalog-defaults";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
 import { gameMediaUrl } from "@/lib/zagraj-media";
@@ -5,7 +7,7 @@ import GamePageCatalogRefresh from "@/components/game-page-catalog-refresh";
 
 // A public, server-rendered block area. It never reads draft data or runs administrator input as code.
 export default async function GamePageCmsSections({ slug }: { slug: string }) {
-  const card = await getPublishedGameCard(slug);
+  const [card,guides] = await Promise.all([getPublishedGameCard(slug),guidesForGame(slug)]);
   const sections: CatalogPageSection[] = Array.isArray(card?.pageSections)
     ? card.pageSections.filter((section) =>
         section && typeof section.title === "string" &&
@@ -39,6 +41,12 @@ export default async function GamePageCmsSections({ slug }: { slug: string }) {
             </ListTag>}
           </article>;
         })}
+      </div>
+    </section>}
+    {guides.length>0 && <section className="relative z-10 mx-auto max-w-7xl px-5 py-10 text-white sm:px-8">
+      <h2 className="text-2xl font-black">Pomysły na wieczór z tą grą</h2>
+      <div className="mt-5 grid gap-3 md:grid-cols-3">
+        {guides.map(a=><Link key={a.slug} href={`/inspiracje/artykul/${a.slug}`} className="rounded-2xl border border-violet-400/30 bg-violet-500/10 p-5 font-bold hover:bg-violet-500/20">{a.title} <span className="text-violet-300">↗</span></Link>)}
       </div>
     </section>}
     </>

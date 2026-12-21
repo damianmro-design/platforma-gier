@@ -1,3 +1,4 @@
+import { GuideCard } from "@/components/inspiration-cards";
 import InspirationBreadcrumbs from "@/components/inspiration-breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,15 +22,11 @@ export default async function CategoryPage({params}:Props){
  const {slug}=await params;
  const {category,articles}=await categoryData(slug);
  if(!category || !articles.length) notFound();
- return <main className="mx-auto max-w-5xl px-5 py-12">
+ return <main className="mx-auto max-w-5xl px-5 py-8">
  <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]} />
- <h1 className="mt-8 text-4xl font-bold">{category.name}</h1>
+ <h1 className="mt-7 text-balance text-4xl font-black tracking-tight sm:text-5xl">{category.name}</h1>
  <section aria-label="Artykuły w kategorii" className="mt-8 grid gap-5 sm:grid-cols-2">
- {articles.map(a=><article key={a.slug} className="rounded-2xl border p-6">
- <h2 className="text-xl font-bold"><Link href={`/inspiracje/artykul/${a.slug}`}>{a.title}</Link></h2>
- <p className="mt-3">{a.description}</p>
- <time className="mt-4 block text-sm" dateTime={a.published_at}>{new Date(a.published_at).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</time>
- </article>)}
+ {articles.map(a=><GuideCard a={a} key={a.slug}/>)}
  </section>
  <Link className="mt-8 inline-block underline" href="/inspiracje">Wszystkie inspiracje</Link>
  </main>;
