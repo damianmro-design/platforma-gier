@@ -54,7 +54,10 @@ test("SEO editor accepts only copy, with original reset and fixed canonical URL"
 
 test("sitemap is restricted to the live visible catalog and robots references it", () => {
   assert.match(sitemap, /getPublishedGameCard\(slug\)/);
-  assert.match(sitemap, /cards\.filter\(\(\{ card \}\) => Boolean\(card\)\)/);
+  assert.match(sitemap, /cards\.filter\(\(\{\s*card\s*\}\)\s*=>\s*card\s*&&\s*card\.isVisible\s*&&\s*!card\.external\s*&&\s*card\.status\s*!==\s*"soon"/);
+  assert.match(sitemap, /getPublishedArticles\(\)/);
+  assert.match(sitemap, /articles\.length\s*\?/);
+  assert.match(sitemap, /if\s*\(!matching\.length\)\s*return\s*\[\]/);
   assert.match(sitemap, /export const dynamic = "force-dynamic"/);
   assert.doesNotMatch(sitemap, /DEFAULT_GAME_CARDS/);
   assert.match(robots, /sitemap: "https:\/\/zagraj\.fun\/sitemap\.xml"/);

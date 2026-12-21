@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "approved_on": "2026-12-20",
+  "articles_per_week": 3,
+  "publication_mode": "automatic",
+  "seasonal_content": true,
+  "refresh_existing": true,
+  "schedule": {
+    "status": "proposed",
+    "timezone": "Europe/Warsaw",
+    "days": [
+      "Monday",
+      "Wednesday",
+      "Friday"
+    ],
+    "time": "09:00"
+  },
+  "quality_gate": {
+    "required": true,
+    "checks": [
+      "unique_topic",
+      "verified_game_rules",
+      "valid_metadata",
+      "safe_content",
+      "valid_internal_links",
+      "no_unverified_claims"
+    ]
+  },
+  "scope": "seo_articles_only",
+  "runtime_enabled": false
+}
