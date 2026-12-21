@@ -47,10 +47,13 @@ export async function getMessages(conversation:string,before?:number):Promise<Ch
 // not trusted UI data. Caller must refetch and deduplicate on reconnect.
 export function subscribeToChat(conversation:string,onRefresh:()=>void,onStatus:(status:string)=>void) {
  const client=createPartyPlayAuthClient();
+ let active=true;
  const channel=client.channel("zagadaj:"+conversation+":"+crypto.randomUUID())
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"zagadaj_messages",filter:"conversation_id=eq."+conversation},()=>onRefresh())
- .subscribe(status=>{onStatus(status);if(status==="SUBSCRIBED")onRefresh();});
- return ()=>{void client.removeChannel(channel);};
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"zagadaj_messages",filter:"conversation_id=eq."+conversation},()=>{if(active)onRefresh();})
+ .subscribe(status=>{if(!active)return;onStatus(status);if(active&&status==="SUBSCRIBED")onRefresh();});
+ // Ignore delayed callbacks after switching chats or signing out. Cleanup
+ // can be requested by both the authentication listener and React unmount.
+ return ()=>{if(!active)return;active=false;void client.removeChannel(channel);};
 }
 
 export type ChatReaction={message_id:number;user_id:string;emoji:string};
