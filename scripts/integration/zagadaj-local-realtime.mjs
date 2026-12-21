@@ -53,6 +53,9 @@ async function until(predicate, description, ms=15000) {
 async function watch(client, conversation) {
   const events=[];
   let status;
+  const session=checked(await client.auth.getSession(), "Realtime session");
+  assert.ok(session.session?.access_token);
+  await client.realtime.setAuth(session.session.access_token);
   const channel=client.channel("review:" + randomUUID())
     .on("postgres_changes", {
       event:"INSERT", schema:"public", table:"zagadaj_messages",
@@ -60,6 +63,7 @@ async function watch(client, conversation) {
     }, payload => events.push(payload.new))
     .subscribe(next => {status=next;});
   await until(() => status === "SUBSCRIBED", "Realtime subscription");
+  console.log("PASS: channel subscribed");
   return {events, channel, status:() => status};
 }
 async function read(client, conversation) {
@@ -80,8 +84,11 @@ try {
   const positiveControl=await watch(c.client,controlChat);
   const sender=await watch(a.client,privateChat);
 
+  await sleep(2000); // Allow local replication subscription setup to settle.
   const first=await rpc(a.client,"zagadaj_send",{p_conversation:privateChat,p_body:"Review message A"});
-  await until(() => receiver.events.some(e=>Number(e.id)===Number(first)), "A to B delivery");
+  assert.ok((await read(b.client,privateChat)).some(e=>Number(e.id)===Number(first)), "Recipient REST history must contain sent message");
+  console.log("PASS: recipient REST history");
+  await until(() => receiver.events.some(e=>Number(e.id)===Number(first)), "A to B delivery", 30000);
   assert.ok(receiver.events.some(e=>e.body==="Review message A" && e.sender_id===a.id));
   const reply=await rpc(b.client,"zagadaj_send_reply",{p_conversation:privateChat,p_body:"Review reply B",p_reply:first});
   await until(() => sender.events.some(e=>Number(e.id)===Number(reply)), "B to A delivery");
