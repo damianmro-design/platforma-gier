@@ -27,7 +27,7 @@ export default async function ArticlePage({params}:Props){
  const pattern=names.length?new RegExp("(?<![\\p{L}\\p{N}])("+names.join("|")+")(?![\\p{L}\\p{N}])","giu"):null;
  const shown=new Set<string>();
  const blocks=lines.map((line,i)=>{
-  const Tag=line.startsWith("### ")?"h3":line.startsWith("## ")?"h2":"p";
+  const Tag:"h2"|"h3"|"p"=line.startsWith("### ")?"h3":line.startsWith("## ")?"h2":"p";
   const value=line.replace(/^#{2,3} /,"");
   const cards:typeof games=[];
   const parts=pattern?value.split(pattern):[value];
