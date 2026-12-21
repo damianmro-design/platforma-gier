@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedArticle, getArticleCategories } from "@/lib/zagraj-public-articles-server";
 import { getArticleRecommendations } from "@/lib/zagraj-article-recommendations";
+import { SITE_URL } from "@/lib/site-url";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}:Props):Promise<Metadata>{
@@ -39,8 +40,8 @@ export default async function ArticlePage({params}:Props){
   });
   return {Tag,content,cards,i};
  });
- const url=`https://zagraj.fun/inspiracje/artykul/${a.slug}`;
- const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:"https://zagraj.fun"}};
+ const url=`${SITE_URL}/inspiracje/artykul/${a.slug}`;
+ const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:SITE_URL}};
  return <main className="mx-auto max-w-3xl px-5 py-12">
  <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},...(category?[{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]:[]),{name:a.title,href:`/inspiracje/artykul/${a.slug}`}]} />
  <article className="mt-8">

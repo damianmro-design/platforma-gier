@@ -1,6 +1,7 @@
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import GameLobbyPreparation from "@/components/game-lobby-preparation";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAktaNocyRoomConfig, lookupPlatformRoom } from "@/lib/platform-db";
 import AktaFinishedRecovery from "./akta-finished-recovery";
@@ -57,6 +58,33 @@ const GAME_LOBBY: Record<string, { theme: string; title: string; copy: string }>
 type RoomPageProps = {
   params: Promise<{ code: string }>;
 };
+
+export async function generateMetadata({ params }: RoomPageProps): Promise<Metadata> {
+  const { code: rawCode } = await params;
+  const code = cleanRoomCode(rawCode);
+  let label = "";
+  if (code) {
+    try {
+      const room = await lookupPlatformRoom(code);
+      label = room ? GAME_LABELS[room.game_slug] ?? "" : "";
+    } catch {
+      label = "";
+    }
+  }
+  const gameName = label ? label.charAt(0) + label.slice(1).toLowerCase() : "";
+  const title = code
+    ? `Pokój ${code}${gameName ? ` – ${gameName}` : ""} | zaGRAj`
+    : "Pokój gry | zaGRAj";
+  const description = gameName
+    ? `Dołącz do gry ${gameName} w zaGRAj. Kod pokoju: ${code}. Wystarczy telefon, bez instalowania aplikacji.`
+    : "Dołącz do pokoju w zaGRAj. Wystarczy telefon, bez instalowania aplikacji.";
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: { title, description, type: "website", locale: "pl_PL", siteName: "zaGRAj" },
+  };
+}
 
 export default async function RoomPage({ params }: RoomPageProps) {
   const { code: rawCode } = await params;

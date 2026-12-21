@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Adres platformy: {LEGAL_CONFIG.serviceUrl}. Data obowiązywania:{" "}
-          {LEGAL_CONFIG.effectiveDate}.
+          {LEGAL_CONFIG.privacyEffectiveDate}.
         </p>
       </LegalSection>
 
@@ -164,6 +164,13 @@ export default function PrivacyPage() {
           zaGRAj korzysta z mechanizmów technicznych potrzebnych do logowania,
           utrzymania sesji, odzyskania gracza, bezpieczeństwa i działania rozgrywki.
           Obecna wersja nie wykorzystuje cookies reklamowych ani marketingowych.
+        </p>
+        <p>
+          Do mierzenia ruchu korzystamy z Vercel Web Analytics. To statystyki
+          zbiorcze (np. liczba odsłon, odwiedzane podstrony, kraj, typ urządzenia
+          i przeglądarki, źródło wejścia), zbierane bez cookies i bez tworzenia
+          profilu konkretnej osoby. Podstawą jest prawnie uzasadniony interes
+          administratora polegający na utrzymaniu i rozwoju platformy.
         </p>
       </LegalSection>
 

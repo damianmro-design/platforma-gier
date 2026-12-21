@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { GAME_PAGE_SEO_FALLBACK, type GamePageSeoSlug } from "@/lib/zagraj-game-page-seo";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
 import { getPublishedArticles, getArticleCategories } from "@/lib/zagraj-public-articles-server";
+import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
-const SITE_URL = "https://zagraj.fun";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = Object.keys(GAME_PAGE_SEO_FALLBACK) as GamePageSeoSlug[];

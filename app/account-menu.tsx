@@ -34,7 +34,7 @@ export default function AccountMenu() {
 
   if (loading) {
     return (
-      <span className="rounded-xl border border-white/10 bg-white/[.035] px-4 py-2.5 text-xs font-black text-zinc-600">
+      <span className="whitespace-nowrap rounded-xl border border-white/10 bg-white/[.035] px-3 py-2.5 text-xs font-black sm:px-4 text-zinc-600">
         Konto…
       </span>
     );
@@ -45,13 +45,13 @@ export default function AccountMenu() {
       <div className="flex items-center gap-2">
         <Link
           href="/ranking"
-          className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-2.5 text-xs font-black text-amber-200 transition hover:bg-amber-300/[.1]"
+          className="whitespace-nowrap rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-3 py-2.5 text-xs font-black sm:px-4 text-amber-200 transition hover:bg-amber-300/[.1]"
         >
           🏆 Ranking
         </Link>
         <Link
           href="/profil"
-          className="rounded-xl border border-violet-300/25 bg-violet-400/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-400/15"
+          className="whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-3 py-2.5 text-xs font-black sm:px-4 text-violet-100 transition hover:bg-violet-400/15"
         >
           Mój profil
         </Link>
@@ -62,7 +62,7 @@ export default function AccountMenu() {
   return (
     <Link
       href="/login"
-      className="rounded-xl border border-white/12 bg-white/[.04] px-4 py-2.5 text-xs font-black text-zinc-200 transition hover:bg-white/[.08]"
+      className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-3 py-2.5 text-xs font-black sm:px-4 text-zinc-200 transition hover:bg-white/[.08]"
     >
       Zaloguj się
     </Link>

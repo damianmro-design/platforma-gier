@@ -3,6 +3,9 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import GameHomeLink from "./game-home-link";
 import TestModeSwitcher from "./test-mode-switcher";
+import RoomErrorNotice from "@/components/room-error-notice";
+import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site-url";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -10,7 +13,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zagraj.fun"),
+  metadataBase: new URL(SITE_URL),
   title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
   description: "Gry imprezowe online po polsku. Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie na telefonie, komputerze lub telewizorze.",
   openGraph: {
@@ -23,9 +26,9 @@ export const metadata: Metadata = {
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": "https://zagraj.fun/#website",
+  "@id": `${SITE_URL}/#website`,
   name: "zaGRAj",
-  url: "https://zagraj.fun/",
+  url: `${SITE_URL}/`,
   inLanguage: "pl",
   description: "Polska platforma gier imprezowych, quizów i teleturniejów online.",
 };
@@ -39,7 +42,7 @@ export default function RootLayout({
     <html lang="pl">
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-        {children}<GameHomeLink /><TestModeSwitcher /></body>
+        {children}<GameHomeLink /><TestModeSwitcher /><RoomErrorNotice /><Analytics /></body>
     </html>
   );
 }
