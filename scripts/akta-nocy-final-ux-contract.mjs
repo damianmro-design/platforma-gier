@@ -10,7 +10,7 @@ const pageSource = await fs.readFile("app/gry/akta-nocy/page.tsx", "utf8");
 
 const expectedSetup = [
   "75–115 min, zależnie od sprawy",
-  "Apartament 214: wymagany. Ostatni Kurs: prowadzący albo tryb automatyczny",
+  "Apartament 214: wymagany (+1 osoba, która nie gra). Ostatni Kurs: prowadzący albo tryb automatyczny, w którym grają wszyscy",
   "Z prowadzącym: zalecany wspólny ekran. Ostatni Kurs bez prowadzącego: niepotrzebny",
   "Każdy gracz potrzebuje własnego telefonu. Prowadzący może użyć laptopa lub TV jako wspólnego ekranu",
   "W Ostatnim Kursie bez prowadzącego twórca pokoju również dołącza jako gracz. Gdy 5–12 graczy kliknie „Gotowy”, gra wystartuje automatycznie.",
@@ -52,7 +52,7 @@ try {
 
   await page.getByRole("heading", { name: "Jak gramy?", exact: true }).waitFor({ timeout: 20000 });
   await page.getByText("75–115 min, zależnie od sprawy", { exact: true }).waitFor({ timeout: 10000 });
-  await page.getByText("Apartament 214: wymagany. Ostatni Kurs: prowadzący albo tryb automatyczny", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("Apartament 214: wymagany (+1 osoba, która nie gra). Ostatni Kurs: prowadzący albo tryb automatyczny, w którym grają wszyscy", { exact: true }).waitFor({ timeout: 10000 });
   await page.getByText("Z prowadzącym: zalecany wspólny ekran. Ostatni Kurs bez prowadzącego: niepotrzebny", { exact: true }).waitFor({ timeout: 10000 });
 
   const cases = page.locator("#sprawy");
