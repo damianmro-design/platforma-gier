@@ -79,3 +79,10 @@ test("mapa strony zawiera tylko dostępne plany", () => {
   assert.match(sitemap, /getEveningsWithCatalog\(\)/);
   assert.match(sitemap, /\/inspiracje\/wieczor\//);
 });
+
+test("plan z grą na wspólnym ekranie przypomina o telewizorze lub laptopie", () => {
+  const needsScreen = ["zakrecone-haslo", "floor-party", "co-ludzie-powiedza", "pod-przykrywka"];
+  for (const evening of EVENINGS.filter((item) => item.steps.some((step) => needsScreen.includes(step.game)))) {
+    assert.ok(evening.checks.some((check) => /telewizor lub laptop/i.test(check)), evening.slug);
+  }
+});
