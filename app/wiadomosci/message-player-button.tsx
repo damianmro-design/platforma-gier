@@ -3,7 +3,7 @@ import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 import {openChat} from "@/lib/zagadaj-client";
-export default function MessagePlayerButton({playerId}:{playerId:string}){
+export default function MessagePlayerButton({playerId,compact=false}:{playerId:string;compact?:boolean}){
  const router=useRouter();
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
@@ -18,5 +18,5 @@ export default function MessagePlayerButton({playerId}:{playerId:string}){
    router.push("/wiadomosci/"+encodeURIComponent(id));
   }catch{setError("Nie można rozpocząć rozmowy z tym graczem.");}finally{setBusy(false);}
  }
- return <div><button type="button" disabled={busy} onClick={()=>void open()} className="rounded-xl bg-violet-700 px-4 py-3 font-bold text-white disabled:opacity-50">{busy?"Otwieranie…":"💬 Wyślij wiadomość"}</button>{error&&<p role="status" className="mt-2 text-sm text-amber-200">{error}</p>}</div>;
+ return <div><button type="button" disabled={busy} onClick={()=>void open()} className={(compact?"rounded-full px-3 py-1.5 text-sm":"rounded-full px-4 py-2.5")+" bg-violet-600 font-bold text-white disabled:opacity-50"}>{busy?"Otwieranie…":compact?"💬 Napisz":"💬 Napisz wiadomość"}</button>{error&&<p role="status" className="mt-2 text-sm text-amber-200">{error}</p>}</div>;
 }

@@ -29,5 +29,5 @@ export default function Activity(){
   try{const {error}=await createPartyPlayAuthClient().rpc("zagadaj_share_activity",{p_share:!enabled});if(error)throw error;setEnabled(!enabled);}
   catch{setError("Nie udało się zmienić ustawienia.");}finally{setBusy(false);}
  }
- return <div className="space-y-2 rounded-xl border border-white/10 p-4"><label className="flex items-center gap-3"><input type="checkbox" checked={enabled} disabled={!loaded||busy} onChange={()=>void toggle()}/>Pokazuj aktywność w komunikatorze</label><p className="text-xs text-zinc-400">Widoczna dla rozmówców, jeśli przyjmujesz wiadomości. Możesz ją wyłączyć.</p>{error&&<p role="status" className="text-sm text-amber-200">{error}</p>}</div>;
+ return <div className="space-y-1 rounded-2xl bg-white/[.04] p-4"><label className="flex cursor-pointer items-center gap-3 text-sm font-bold"><input type="checkbox" className="accent-violet-500" checked={enabled} disabled={!loaded||busy} onChange={()=>void toggle()}/>Pokazuj, kiedy jestem aktywny</label><p className="pl-7 text-xs text-zinc-400">Rozmówcy zobaczą zieloną kropkę i „pisze…”. Działa, gdy przyjmujesz wiadomości.</p>{error&&<p role="status" className="text-sm text-amber-200">{error}</p>}</div>;
 }

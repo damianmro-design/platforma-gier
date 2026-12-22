@@ -24,5 +24,5 @@ export default function Typing({id,body}:{id:string;body:string}){
   stop.current=setTimeout(()=>{signal.current(false);last.current=0;},3500);
   return()=>{if(stop.current)clearTimeout(stop.current);};
  },[body,id]);
- return <p aria-live="polite" className="min-h-5 text-xs text-zinc-400">{typing?"Rozmówca pisze wiadomość…":""}</p>;
+ return <div aria-live="polite" className="mt-2 min-h-6 pl-9">{typing&&<span className="inline-flex items-center gap-1 rounded-full bg-zinc-800 px-3 py-2" aria-label="Rozmówca pisze wiadomość"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.3s]"/><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.15s]"/><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400"/></span>}</div>;
 }
