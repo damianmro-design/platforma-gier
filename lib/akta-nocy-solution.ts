@@ -5,8 +5,9 @@ export const AKTA_NOCY_SOLUTION = {
   culpritName: "Maks Wicher",
   motiveKey: "career",
   motiveLabel: "Kariera i reputacja zawodowa",
+  // Ta sama lista jest w funkcji zapisującej wyniki do profilu (Supabase).
+  // Zmieniaj obie naraz.
   decisiveEvidenceIds: [
-    "door-log",
     "scheduled-message",
     "mirror-photo",
     "hallway-audio",
@@ -29,7 +30,7 @@ export const AKTA_NOCY_SOLUTION = {
       eyebrow: "UJAWNIENIE · CZĘŚĆ 2",
       title: "Prawdziwy przebieg najważniejszych minut.",
       body:
-        "Wszystkie najważniejsze dowody zbiegają się między 22:47 a 22:55. Zdjęcie, nagranie audio, log drzwi, metadane wiadomości i czas śmierci tworzą jedną spójną sekwencję.",
+        "Wszystkie najważniejsze dowody zbiegają się między 22:47 a 22:55. Zdjęcie, nagranie, dane wiadomości, czas śmierci i ostatni plik Marka układają się w jedną historię.",
       timeline: [
         { time: "22:47", text: "Marek wraca do apartamentu 214." },
         { time: "22:49", text: "W odbiciu lustra pojawia się osoba z identyfikatorem prasowym, a chwilę później Marek otwiera drzwi od środka i wpuszcza ją do 214." },
