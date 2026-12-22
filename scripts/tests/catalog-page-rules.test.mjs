@@ -12,7 +12,7 @@ const catalog = read("lib/zagraj-catalog-defaults.ts");
 test("two existing rule lists retain fixed titles, numbering and unchanged layout", () => {
   assert.match(rules, /PAGE_RULE_COPY_SCHEMA = 1/);
   for(const slug of ["va-banque","zakrecone-haslo"]) {
-    const page=read(`app/gry/${slug}/page.tsx`);
+    const page=read(`app/${({"va-banque":"gry/licytacja","co-ludzie-powiedza":"gry/co-wy-na-to"})[slug] ?? "gry/"+slug}/page.tsx`);
     assert.match(page, new RegExp(`getPublishedPageRules\\("${slug}"\\)`));
     assert.match(page, /rules\.map\(\(\[no, title, copy\]\)/);
     assert.match(page, /<GamePageCmsIntro/);

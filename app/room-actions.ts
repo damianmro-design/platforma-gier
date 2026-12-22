@@ -9,6 +9,7 @@ import {
   type PlatformRoom,
 } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
+import { gamePagePath } from "@/lib/game-paths";
 
 const ALLOWED_GAMES = new Set(["co-ludzie-powiedza", "zakrecone-haslo", "pod-przykrywka", "akta-nocy", "tylko-my", "va-banque", "szyfr"]);
 
@@ -42,7 +43,7 @@ export async function createRoom(formData: FormData) {
       }
     }
   } catch {
-    redirect(`/gry/${gameSlug}?roomError=create-failed`);
+    redirect(`${gamePagePath(gameSlug)}?roomError=create-failed`);
   }
 
   const cookieStore = await cookies();
@@ -60,7 +61,7 @@ export async function createRoom(formData: FormData) {
 export async function joinRoom(formData: FormData) {
   const code = cleanRoomCode(formData.get("roomCode"));
   const rawReturnPath = String(formData.get("returnPath") ?? "").trim();
-  const returnPath = ["/gry/tylko-my", "/gry/va-banque", "/gry/szyfr"].includes(rawReturnPath)
+  const returnPath = ["/gry/tylko-my", "/gry/licytacja", "/gry/szyfr"].includes(rawReturnPath)
     ? rawReturnPath
     : "/";
 

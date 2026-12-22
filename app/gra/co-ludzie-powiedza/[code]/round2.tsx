@@ -43,7 +43,7 @@ export function HostRound2({
     <main className="clp-game-shell clp-r2-shell">
       <header className="clp-r2-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>WASZA EKIPA POWIEDZIAŁA</strong>
         </div>
 

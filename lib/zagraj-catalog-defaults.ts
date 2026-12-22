@@ -95,14 +95,14 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "Co ludzie powiedzą",
+    "title": "Co Wy na to?",
     "eyebrow": "Grywalna beta",
     "description": "Przewiduj najpopularniejsze odpowiedzi i sprawdź, czy naprawdę znasz swoją ekipę. Najlepiej działa przy 6–10 osobach.",
     "players": "4–14 graczy",
     "time": "45–75 min",
     "accent": "yellow",
     "art": "people",
-    "href": "/gry/co-ludzie-powiedza",
+    "href": "/gry/co-wy-na-to",
     "status": "new",
     "minPlayers": 4,
     "maxPlayers": 14,
@@ -285,14 +285,14 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "Va Banque",
+    "title": "Licytacja",
     "eyebrow": "Licytacja i ryzyko",
     "description": "Licytuj kategorię, przejmuj pytania i decyduj, ile jesteś gotów postawić. Wiedza to dopiero połowa gry.",
     "players": "2–8 graczy",
     "time": "30–45 min",
     "accent": "gold",
     "art": "auction",
-    "href": "/gry/va-banque",
+    "href": "/gry/licytacja",
     "status": "new",
     "minPlayers": 2,
     "maxPlayers": 8,

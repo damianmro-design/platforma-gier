@@ -38,7 +38,7 @@ export default function GameArt({ type }: { type: Art }) {
         <div className="absolute left-8 top-7 rotate-[-10deg] rounded-full border-4 border-zinc-950 bg-cyan-300 px-3 py-2 text-sm font-black shadow-[4px_4px_0_#18181b]">42%</div>
         <div className="relative rotate-[-2deg] rounded-[2rem] border-4 border-zinc-950 bg-white px-6 py-5 shadow-[9px_9px_0_#18181b] transition duration-300 group-hover:rotate-0">
           <p className="text-center text-3xl font-black uppercase leading-[.88] tracking-[-.07em]">
-            Co ludzie<br />powiedzą
+            Co Wy<br />na to?
           </p>
           <span className="absolute -right-5 -top-5 grid h-12 w-12 place-items-center rounded-full border-4 border-zinc-950 bg-pink-500 text-xl font-black text-white">?!</span>
         </div>
@@ -127,9 +127,9 @@ export default function GameArt({ type }: { type: Art }) {
       <div className="absolute right-6 top-10 rotate-[7deg] rounded-xl border border-orange-200/25 bg-orange-300/10 px-4 py-2 text-xs font-black text-orange-100">5 000</div>
       <div className="absolute bottom-7 left-8 rounded-full border border-red-300/25 bg-red-400/15 px-4 py-2 text-[10px] font-black text-red-100">ALL IN</div>
       <div className="relative z-10 text-center">
-        <p className="text-[10px] font-black uppercase tracking-[.32em] text-amber-200/70">LICYTACJA</p>
-        <p className="mt-2 text-5xl font-black tracking-[-.07em] text-white">VA</p>
-        <p className="-mt-2 text-5xl font-black tracking-[-.07em] text-amber-300">BANQUE</p>
+        <p className="text-[10px] font-black uppercase tracking-[.32em] text-amber-200/70">QUIZ · RYZYKO</p>
+        <p className="mt-2 text-5xl font-black tracking-[-.07em] text-white">LICY</p>
+        <p className="-mt-2 text-5xl font-black tracking-[-.07em] text-amber-300">TACJA</p>
         <div className="mx-auto mt-4 h-1.5 w-28 rounded-full bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 shadow-[0_0_20px_rgba(251,146,60,.5)]" />
       </div>
     </div>

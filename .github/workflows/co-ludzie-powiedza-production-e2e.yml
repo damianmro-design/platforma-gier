@@ -7,7 +7,7 @@ on:
     paths:
       - "app/api/gra/co-ludzie-powiedza/**"
       - "app/gra/co-ludzie-powiedza/**"
-      - "app/gry/co-ludzie-powiedza/**"
+      - "app/gry/co-wy-na-to/**"
       - "app/pokoj/**"
       - "app/api/pokoj/**"
       - "lib/platform-db*"
@@ -59,7 +59,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           for i in {1..60}; do
-            HTML="$(curl -LfsS --max-time 10 "$CLP_BASE_URL/gry/co-ludzie-powiedza" || true)"
+            HTML="$(curl -LfsS --max-time 10 "$CLP_BASE_URL/gry/co-wy-na-to" || true)"
             if echo "$HTML" | grep -Eqi "CO LUDZIE|POWIEDZĄ"; then
               exit 0
             fi
@@ -74,7 +74,7 @@ jobs:
         run: |
           PRIMARY_OK=0
           for i in {1..6}; do
-            HTML="$(curl -LfsS --max-time 10 "$CLP_PRIMARY_URL/gry/co-ludzie-powiedza" || true)"
+            HTML="$(curl -LfsS --max-time 10 "$CLP_PRIMARY_URL/gry/co-wy-na-to" || true)"
             if echo "$HTML" | grep -Eqi "CO LUDZIE|POWIEDZĄ"; then
               PRIMARY_OK=1
               break
@@ -92,7 +92,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           for i in {1..60}; do
-            if curl -LfsS --max-time 20 -o /dev/null "$CLP_BASE_URL/gry/co-ludzie-powiedza"; then
+            if curl -LfsS --max-time 20 -o /dev/null "$CLP_BASE_URL/gry/co-wy-na-to"; then
               exit 0
             fi
             sleep 5

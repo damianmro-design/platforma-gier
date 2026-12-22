@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <LegalSection title="2. Wspólne konto zaGRAj">
         <p>
           Konto zaGRAj może być używane w wielu grach dostępnych na platformie,
-          w tym w „Polowaniu na Milionera”, „Co ludzie powiedzą”, „Zakręconym Haśle”
+          w tym w „Polowaniu na Milionera”, „Co Wy na to?”, „Zakręconym Haśle”
           oraz kolejnych grach dodawanych do zaGRAj.
         </p>
         <p>

@@ -19,6 +19,13 @@ if (process.env.VERCEL_GIT_COMMIT_REF === "feature/zagadaj" ||
   throw new Error("zaGADAj deployment suspended pending isolated database review");
 }
 const nextConfig: NextConfig = {
+  // Nowe nazwy gier (stare nazwy są zastrzeżonymi znakami towarowymi innych firm).
+  async redirects() {
+    return [
+      { source: "/gry/va-banque", destination: "/gry/licytacja", permanent: true },
+      { source: "/gry/co-ludzie-powiedza", destination: "/gry/co-wy-na-to", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? [...securityHeaders, ...noIndex, ...noStore] : securityHeaders },

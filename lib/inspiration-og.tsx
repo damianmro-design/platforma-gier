@@ -5,9 +5,9 @@ import { OG_SIZE } from "@/lib/og-card";
 
 type Cover = { background: string; color: string; lines: [string, string?]; size: number };
 const COVERS: Record<string, Cover> = {
-  "co-ludzie-powiedza": { background: "linear-gradient(135deg,#ffe22e,#ff9f0a)", color: "#14110a", lines: ["CO LUDZIE", "POWIEDZĄ"], size: 58 },
+  "co-ludzie-powiedza": { background: "linear-gradient(135deg,#ffe22e,#ff9f0a)", color: "#14110a", lines: ["CO WY", "NA TO?"], size: 58 },
   "zakrecone-haslo": { background: "linear-gradient(145deg,#6d3fc4,#32106a)", color: "#ffffff", lines: ["ZAKRĘCONE", "HASŁO"], size: 54 },
-  "va-banque": { background: "linear-gradient(145deg,#7a3c08,#28130b)", color: "#fcd34d", lines: ["VA", "BANQUE"], size: 76 },
+  "va-banque": { background: "linear-gradient(145deg,#7a3c08,#28130b)", color: "#fcd34d", lines: ["LICY", "TACJA"], size: 76 },
   "pod-przykrywka": { background: "linear-gradient(145deg,#0b6a86,#06151e)", color: "#cffafe", lines: ["POD", "PRZYKRYWKĄ"], size: 50 },
   "akta-nocy": { background: "linear-gradient(145deg,#6b1f16,#170706)", color: "#ffedd5", lines: ["AKTA", "NOCY"], size: 76 },
   "tylko-my": { background: "linear-gradient(145deg,#a3195b,#083344)", color: "#ffffff", lines: ["TYLKO", "MY"], size: 76 },

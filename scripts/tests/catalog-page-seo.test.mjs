@@ -15,7 +15,7 @@ const slugs = ["akta-nocy","co-ludzie-powiedza","pod-przykrywka","szyfr",
 
 test("seven original SEO titles and descriptions remain available as fallback", () => {
   for (const slug of slugs) {
-    const page = read(`app/gry/${slug}/page.tsx`);
+    const page = read(`app/${({"va-banque":"gry/licytacja","co-ludzie-powiedza":"gry/co-wy-na-to"})[slug] ?? "gry/"+slug}/page.tsx`);
     assert.ok(defaults.includes(`"${slug}": {`), slug);
     assert.ok(page.includes(`getPublishedGamePageMetadata("${slug}")`), slug);
     assert.match(page, /export async function generateMetadata\(\): Promise<Metadata>/);

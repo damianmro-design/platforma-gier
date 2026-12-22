@@ -19,7 +19,7 @@ const cases = [
 
 test("all seven game pages retain the original locked steps and read approved descriptions", () => {
   for(const [slug,n,first,last,map] of cases) {
-    const page=read(`app/gry/${slug}/page.tsx`);
+    const page=read(`app/${({"va-banque":"gry/licytacja","co-ludzie-powiedza":"gry/co-wy-na-to"})[slug] ?? "gry/"+slug}/page.tsx`);
     const block=registry.match(new RegExp(`"${slug}": \\[([\\s\\S]*?)\\n\\s*\\],`));
     assert.ok(block,`missing canonical defaults for ${slug}`);
     assert.equal([...block[1].matchAll(/^\s*\["?[^\n]+/gm)].length,n,`number of fixed cards for ${slug}`);

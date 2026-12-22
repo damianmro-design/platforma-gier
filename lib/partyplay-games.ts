@@ -16,8 +16,8 @@ export const PARTYPLAY_GAMES: PartyPlayGameMeta[] = [
   },
   {
     slug: "co-ludzie-powiedza",
-    label: "Co ludzie powiedzą",
-    shortLabel: "Co ludzie powiedzą",
+    label: "Co Wy na to?",
+    shortLabel: "Co Wy na to?",
     icon: "👥",
     connectedToProgress: true,
   },
@@ -65,8 +65,8 @@ export const PARTYPLAY_GAMES: PartyPlayGameMeta[] = [
   },
   {
     slug: "va-banque",
-    label: "Va Banque",
-    shortLabel: "Va Banque",
+    label: "Licytacja",
+    shortLabel: "Licytacja",
     icon: "◆",
     connectedToProgress: true,
   },

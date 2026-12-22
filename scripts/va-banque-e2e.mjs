@@ -84,20 +84,20 @@ async function answerFirst(page) {
 
 const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 watch(desktop, "desktop");
-await desktop.goto(`${baseUrl}/gry/va-banque`, { waitUntil: "networkidle", timeout: 60000 });
-await desktop.getByRole("heading", { name: "VA BANQUE" }).waitFor();
+await desktop.goto(`${baseUrl}/gry/licytacja`, { waitUntil: "networkidle", timeout: 60000 });
+await desktop.getByRole("heading", { name: /LICY\s*TACJA/ }).waitFor();
 await desktop.getByText("Rozstrzygnij remis").waitFor();
 await noHorizontalOverflow(desktop, "desktop landing");
 
 if (checkHome) {
   await desktop.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
-  const vaLink = desktop.locator('a[href="/gry/va-banque"]').first();
+  const vaLink = desktop.locator('a[href="/gry/licytacja"]').first();
   await vaLink.waitFor({ state: "visible" });
   const cardText = await vaLink.innerText();
-  if (/Wkrótce/i.test(cardText)) throw new Error("VA BANQUE is still marked Wkrótce on homepage");
+  if (/Wkrótce/i.test(cardText)) throw new Error("Licytacja is still marked Wkrótce on homepage");
   await noHorizontalOverflow(desktop, "desktop homepage");
   await desktop.screenshot({ path: "artifacts/va-banque/homepage-active.png", fullPage: true });
-  await desktop.goto(`${baseUrl}/gry/va-banque`, { waitUntil: "networkidle", timeout: 60000 });
+  await desktop.goto(`${baseUrl}/gry/licytacja`, { waitUntil: "networkidle", timeout: 60000 });
 }
 await desktop.screenshot({ path: "artifacts/va-banque/desktop-landing.png", fullPage: true });
 
@@ -108,7 +108,7 @@ const guest = await guestContext.newPage();
 watch(host, "host");
 watch(guest, "guest");
 
-await host.goto(`${baseUrl}/gry/va-banque`, { waitUntil: "networkidle", timeout: 60000 });
+await host.goto(`${baseUrl}/gry/licytacja`, { waitUntil: "networkidle", timeout: 60000 });
 await host.getByRole("button", { name: /Utwórz pokój/ }).click();
 await host.waitForURL(/\/pokoj\/[A-Z0-9]{4}/, { timeout: 30000 });
 const code = host.url().match(/\/pokoj\/([A-Z0-9]{4})/)?.[1];
@@ -252,7 +252,7 @@ while (!finished && safety++ < 700) {
       await host.getByRole("button", { name: "Zatwierdź 0 pkt" }).click();
     }
     if (!b.viewer.finalBidLocked) {
-      const allIn = guest.getByRole("button", { name: /VA BANQUE|ZATWIERDŹ 0 PKT/ });
+      const allIn = guest.getByRole("button", { name: /WSZYSTKO|ZATWIERDŹ 0 PKT/ });
       await allIn.click();
     }
     await host.waitForTimeout(250);

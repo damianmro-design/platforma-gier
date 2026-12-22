@@ -114,9 +114,9 @@ try {
   const host = await hostContext.newPage();
   watch(host, "host");
 
-  await host.goto(`${baseURL}/gry/co-ludzie-powiedza`, { waitUntil: "networkidle" });
+  await host.goto(`${baseURL}/gry/co-wy-na-to`, { waitUntil: "networkidle" });
   const title = ((await host.locator("h1").first().textContent()) || "").replace(/\s+/g, "").toUpperCase();
-  assert(title.includes("COLUDZIEPOWIEDZĄ"), `Nieprawidłowa strona startowa: ${title}`);
+  assert(title.includes("COWYNATO?"), `Nieprawidłowa strona startowa: ${title}`);
   await host.getByRole("button", { name: "Utwórz pokój", exact: true }).click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
   const code = host.url().split("/").pop();

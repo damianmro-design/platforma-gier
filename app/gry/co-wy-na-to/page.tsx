@@ -41,8 +41,8 @@ export default async function CoLudziePowiedzaPage() {
         <div className="survey-copy">
           <span className="survey-kicker">GRYWALNA BETA · TELETURNIEJ DRUŻYNOWY</span>
           <h1>
-            CO LUDZIE
-            <span>POWIEDZĄ?!</span>
+            CO WY
+            <span>NA TO?</span>
           </h1>
           <p>
             <GamePageCmsIntro slug="co-ludzie-powiedza" />

@@ -234,13 +234,13 @@ export default function GameClient({ code }: { code: string }) {
 
       <header className="sticky top-0 z-40 border-b border-amber-200/10 bg-[#0d0705]/88 backdrop-blur-xl">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-3 px-4 py-2">
-          <Link href="/gry/va-banque" className="shrink-0" aria-label="Wróć do VA BANQUE">
+          <Link href="/gry/licytacja" className="shrink-0" aria-label="Wróć do gry Licytacja">
             <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-7 w-auto" />
           </Link>
 
           <div className="min-w-0 text-center">
             <p className="truncate text-[8px] font-black uppercase tracking-[.2em] text-amber-300/60">
-              {phaseLabels[game.phase] ?? "VA BANQUE"}
+              {phaseLabels[game.phase] ?? "LICYTACJA"}
             </p>
             <p className="mt-0.5 text-xs font-black text-amber-50">
               {game.phase.startsWith("final") || game.phase === "finished"
@@ -470,7 +470,7 @@ export default function GameClient({ code }: { code: string }) {
                   copy="Pozostaje tajna aż do odsłonięcia finału."
                   emphasis={
                     viewer.finalBid === viewer.points && viewer.points > 0
-                      ? `VA BANQUE · ${money(viewer.finalBid)} pkt`
+                      ? `WSZYSTKO · ${money(viewer.finalBid)} pkt`
                       : `${money(viewer.finalBid)} pkt`
                   }
                 />
@@ -637,8 +637,8 @@ function Intro() {
     ["02", "Licytuj ryzyko", "W zwykłej rundzie możesz postawić maksymalnie 50% kapitału albo wybrać PAS."],
     ["03", "Wygrywasz albo tracisz", "Dobra odpowiedź dodaje stawkę. Zła ją odejmuje, ale przed finałem zawsze zostaje Ci co najmniej 100 pkt."],
     ["04", "Przejmuj błędy", "Gdy ktoś odpowie źle, pierwszy z pozostałych graczy może przejąć pytanie, zwykle za połowę poprzedniej stawki."],
-    ["05", "Remis? Dogrywka", "Gracze z najwyższą równą stawką mogą jeszcze podbić albo spasować. Jeśli nadal jest remis, rozstrzyga serwer."],
-    ["06", "Finał bez limitu", "Na końcu każdy może postawić od 0 do 100% swojego kapitału. VA BANQUE oznacza wszystko."],
+    ["05", "Remis? Dogrywka", "Gracze z najwyższą równą stawką mogą jeszcze podbić albo spasować. Jeśli nadal jest remis, gra losuje, kto odpowiada."],
+    ["06", "Finał bez limitu", "Na końcu każdy może postawić od 0 do 100% swojego kapitału. „Wszystko” oznacza postawienie całego kapitału."],
   ];
 
   return (
@@ -903,7 +903,7 @@ function QuestionPanel({
         )}
         {final && (
           <span className="rounded-full border border-yellow-200/20 bg-yellow-300/10 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.15em] text-yellow-100">
-            VA BANQUE
+            WSZYSTKO
           </span>
         )}
       </div>
@@ -1057,7 +1057,7 @@ function FinalCategory({ category }: { category: string }) {
       <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-amber-200/25 bg-[radial-gradient(circle,rgba(251,191,36,.22),rgba(120,53,15,.05))] text-3xl shadow-[0_0_60px_rgba(251,191,36,.14)]">
         ◆
       </div>
-      <p className="mt-6 text-[10px] font-black uppercase tracking-[.32em] text-amber-300">FINAŁ VA BANQUE</p>
+      <p className="mt-6 text-[10px] font-black uppercase tracking-[.32em] text-amber-300">FINAŁ LICYTACJI</p>
       <h1 className="mt-3 text-5xl font-black tracking-[-.06em] text-amber-100">{category}</h1>
       <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-amber-50/60">
         To ostatnia kategoria. Za chwilę każdy prywatnie zdecyduje, ile z całego kapitału stawia na finał.
@@ -1123,7 +1123,7 @@ function FinalBidPanel({
         onClick={onAllIn}
         className="mt-3 w-full rounded-[1.35rem] border border-yellow-100/35 bg-gradient-to-r from-yellow-300 via-amber-300 to-orange-400 px-5 py-5 text-xl font-black tracking-[-.02em] text-[#291304] shadow-[0_18px_55px_rgba(251,191,36,.18)]"
       >
-        {points > 0 ? "VA BANQUE · " + money(points) + " PKT" : "ZATWIERDŹ 0 PKT"}
+        {points > 0 ? "WSZYSTKO · " + money(points) + " PKT" : "ZATWIERDŹ 0 PKT"}
       </button>
 
       <button
@@ -1244,10 +1244,10 @@ function Finished({
           </div>
         )}
         <Link
-          href="/gry/va-banque"
+          href="/gry/licytacja"
           className="rounded-2xl border border-amber-200/12 bg-black/20 px-5 py-4 text-center text-sm font-black text-amber-100"
         >
-          Wróć do VA BANQUE
+          Wróć do gry Licytacja
         </Link>
       </div>
 

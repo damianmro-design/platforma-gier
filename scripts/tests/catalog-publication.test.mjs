@@ -63,8 +63,8 @@ test("seven internal game pages have live published CMS blocks, even with no ini
     assert.ok(card.minPlayers >= 1 && card.maxPlayers >= card.minPlayers);
     assert.ok(card.minTime > 0 && card.maxTime >= card.minTime);
     if (card.external) continue;
-    assert.equal(card.href, `/gry/${card.slug}`);
-    const pagePath = `app/gry/${card.slug}/page.tsx`;
+    assert.equal(card.href, ({"va-banque":"/gry/licytacja","co-ludzie-powiedza":"/gry/co-wy-na-to"})[card.slug] ?? `/gry/${card.slug}`);
+    const pagePath = `app/${({"va-banque":"gry/licytacja","co-ludzie-powiedza":"gry/co-wy-na-to"})[card.slug] ?? "gry/"+card.slug}/page.tsx`;
     assert.ok(existsSync(pagePath), `Missing informational route: ${pagePath}`);
     assert.ok(src(pagePath).includes(`<GamePageCmsSections slug="${card.slug}" />`),
       `Missing live published section renderer: ${card.slug}`);

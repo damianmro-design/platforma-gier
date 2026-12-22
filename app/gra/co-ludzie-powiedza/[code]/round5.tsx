@@ -43,7 +43,7 @@ export function HostRound5({
     <main className="clp-game-shell clp-r5-shell">
       <header className="clp-r5-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>JEDEN Z WAS</strong>
         </div>
         <div className="clp-r5-scoreboard">

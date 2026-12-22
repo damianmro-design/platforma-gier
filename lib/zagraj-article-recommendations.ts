@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { PARTYPLAY_AUTH_KEY, PARTYPLAY_AUTH_URL } from "@/lib/partyplay-auth";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
 import { getPublishedArticles } from "@/lib/zagraj-public-articles-server";
+import { gamePagePath } from "@/lib/game-paths";
 export async function getArticleRecommendations(slug:string,category:string){
  const client=createClient(PARTYPLAY_AUTH_URL,PARTYPLAY_AUTH_KEY,{
  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
@@ -16,7 +17,7 @@ export async function getArticleRecommendations(slug:string,category:string){
  const cards=await Promise.all((data??[]).map(row=>getPublishedGameCard(row.game_slug)));
  const games=cards.flatMap(card=>{
  if(!card || !card.isVisible || card.status==="soon") return [];
- const href=card.external?card.href:`/gry/${card.slug}`;
+ const href=card.external?card.href:gamePagePath(card.slug);
  if(!href || (card.external && !/^https:\/\//i.test(href))) return [];
  return [{...card,href}];
  });
