@@ -2,21 +2,24 @@ import type { MetadataRoute } from "next";
 import { GAME_PAGE_SEO_FALLBACK, type GamePageSeoSlug } from "@/lib/zagraj-game-page-seo";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
 import { getPublishedArticles, getArticleCategories } from "@/lib/zagraj-public-articles-server";
+import { getEveningsWithCatalog } from "@/lib/evenings-server";
 import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = Object.keys(GAME_PAGE_SEO_FALLBACK) as GamePageSeoSlug[];
-  const [cards,articles,categories] = await Promise.all([
+  const [cards,articles,categories,{evenings}] = await Promise.all([
     Promise.all(slugs.map(async slug => ({slug,card:await getPublishedGameCard(slug)}))),
     getPublishedArticles(),
     getArticleCategories(),
+    getEveningsWithCatalog(),
   ]);
   return [
     {url:SITE_URL+"/"},
     ...cards.filter(({card})=>card && card.isVisible && !card.external && card.status!=="soon").map(({slug})=>({url:SITE_URL+"/gry/"+slug})),
     ...(articles.length ? [{url:SITE_URL+"/inspiracje"}] : []),
+    ...evenings.map(e=>({url:SITE_URL+"/inspiracje/wieczor/"+e.slug})),
     ...articles.map(a=>({url:SITE_URL+"/inspiracje/artykul/"+a.slug,lastModified:a.updated_at})),
     ...categories.flatMap(c=>{
       const matching=articles.filter(a=>a.category_slug===c.slug);

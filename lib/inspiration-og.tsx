@@ -12,17 +12,19 @@ const COVERS: Record<string, Cover> = {
   "akta-nocy": { background: "linear-gradient(145deg,#6b1f16,#170706)", color: "#ffedd5", lines: ["AKTA", "NOCY"], size: 76 },
   "tylko-my": { background: "linear-gradient(145deg,#a3195b,#083344)", color: "#ffffff", lines: ["TYLKO", "MY"], size: 76 },
   szyfr: { background: "linear-gradient(145deg,#0e5b6b,#04111a)", color: "#cffafe", lines: ["SZYFR"], size: 88 },
-  zasieg: { background: "linear-gradient(145deg,#5b2a86,#151a31)", color: "#ffffff", lines: ["ZASIĘG"], size: 78 },
+  "floor-party": { background: "linear-gradient(145deg,#5b2a86,#151a31)", color: "#ffffff", lines: ["ZASIĘG"], size: 78 },
 };
 const DEFAULT_COVERS = ["zakrecone-haslo", "co-ludzie-powiedza"];
 
 // Obrazek podglądu linku do Inspiracji (WhatsApp, Messenger, Facebook).
-export async function renderInspirationOg(title: string, gameSlugs: string[] = []) {
+export async function renderInspirationOg(title: string, gameSlugs: string[] = [], footer = "Zobacz pomysły na zagraj.fun") {
   const dir = join(process.cwd(), "assets/og");
   const [black, medium] = await Promise.all([readFile(join(dir, "Geist-Black.ttf")), readFile(join(dir, "Geist-Medium.ttf"))]);
-  const chosen = [...new Set([...gameSlugs.filter((slug) => slug in COVERS), ...DEFAULT_COVERS])].slice(0, 2);
+  // Pokazujemy tylko gry z planu lub artykułu. Domyślne okładki są dla stron bez wskazanych gier.
+  const known = [...new Set(gameSlugs.filter((slug) => slug in COVERS))].slice(0, 2);
+  const chosen = known.length ? known : DEFAULT_COVERS;
   const titleSize = title.length > 62 ? 54 : title.length > 42 ? 62 : title.length > 24 ? 74 : 96;
-  const places = [{ top: 52, right: 46, turn: "rotate(5deg)" }, { top: 318, right: 92, turn: "rotate(-5deg)" }];
+  const places = chosen.length === 1 ? [{ top: 186, right: 64, turn: "rotate(-4deg)" }] : [{ top: 52, right: 46, turn: "rotate(5deg)" }, { top: 318, right: 92, turn: "rotate(-5deg)" }];
 
   return new ImageResponse(
     (
@@ -39,7 +41,7 @@ export async function renderInspirationOg(title: string, gameSlugs: string[] = [
         <div style={{ position: "absolute", left: 60, top: 54, bottom: 54, width: 600, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", fontSize: 50, fontWeight: 900, letterSpacing: -3 }}>zaGRAj</div>
           <div style={{ display: "flex", fontSize: titleSize, fontWeight: 900, lineHeight: 1, letterSpacing: -3 }}>{title}</div>
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 500 }}>Zobacz pomysły na zagraj.fun</div>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 500 }}>{footer}</div>
         </div>
       </div>
     ),

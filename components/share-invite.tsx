@@ -5,7 +5,7 @@ import { inviteText, whatsAppUrl } from "@/lib/invite-message.mjs";
 
 const FIELD = "mt-1.5 block h-13 w-full rounded-2xl border border-slate-500 bg-[#050713] px-4 text-base text-white placeholder:text-slate-400";
 
-export default function ShareInvite({ url, title }: { url: string; title: string }) {
+export default function ShareInvite({ url, title, intro }: { url: string; title: string; intro?: string }) {
   const [when, setWhen] = useState("");
   const [where, setWhere] = useState("");
   const [canShare, setCanShare] = useState(false);
@@ -13,7 +13,7 @@ export default function ShareInvite({ url, title }: { url: string; title: string
   // Przeglądarka zna tę funkcję dopiero po stronie użytkownika.
   useEffect(() => setCanShare(typeof navigator.share === "function"), []);
 
-  const text = inviteText(when, where);
+  const text = inviteText(when, where, intro);
 
   async function share() {
     try {
@@ -45,7 +45,7 @@ export default function ShareInvite({ url, title }: { url: string; title: string
           <label className="font-bold">Gdzie<input className={FIELD} value={where} onChange={(event) => setWhere(event.target.value)} maxLength={40} autoComplete="off" placeholder="np. u Kuby" /></label>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
-          <a href={whatsAppUrl(when, where, url)} target="_blank" rel="noopener noreferrer" className="flex-1 basis-36 rounded-2xl bg-[#fbd84c] px-5 py-3.5 text-center font-black! text-[#14110a]! transition hover:bg-[#ffe780]">WhatsApp</a>
+          <a href={whatsAppUrl(when, where, url, intro)} target="_blank" rel="noopener noreferrer" className="flex-1 basis-36 rounded-2xl bg-[#fbd84c] px-5 py-3.5 text-center font-black! text-[#14110a]! transition hover:bg-[#ffe780]">WhatsApp</a>
           {canShare && <button type="button" onClick={share} className="flex-1 basis-36 cursor-pointer rounded-2xl bg-[#fbd84c] px-5 py-3.5 font-black! text-[#14110a]! transition hover:bg-[#ffe780]">Messenger i inne</button>}
           <button type="button" onClick={copy} className="flex-1 basis-36 cursor-pointer whitespace-nowrap rounded-2xl border border-slate-400 px-5 py-3.5 font-black! transition hover:bg-white/10">Kopiuj zaproszenie</button>
         </div>
