@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   tylko-my-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       TYLKO_MY_PRIMARY_URL: https://zagraj.fun
