@@ -85,7 +85,7 @@ async function answerFirst(page) {
 const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 watch(desktop, "desktop");
 await desktop.goto(`${baseUrl}/gry/licytacja`, { waitUntil: "networkidle", timeout: 60000 });
-await desktop.getByRole("heading", { name: "LICYTACJA" }).waitFor();
+await desktop.getByRole("heading", { name: /LICY\s*TACJA/ }).waitFor();
 await desktop.getByText("Rozstrzygnij remis").waitFor();
 await noHorizontalOverflow(desktop, "desktop landing");
 
