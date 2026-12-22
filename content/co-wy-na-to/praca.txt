@@ -1,0 +1,172 @@
+? Co robisz na spotkaniu online z wyłączoną kamerą?
+Przeglądam telefon | 28 | telefon; przegl; scrol
+Robię inną pracę | 22 | inn prac; mail; pracuj
+Jem | 17 | jem; jedz; sniad; obiad; kanapk
+Sprzątam | 14 | sprzat; pran; zmyw; odkurz
+Leżę na kanapie | 11 | lez; kanap; lozk; spi
+Naprawdę słucham | 8 | sluch; notuj; uwaz
+
+? Co naprawdę znaczy „wrócę do tego jutro”?
+Nigdy do tego nie wrócę | 36 | nigdy; nie wroc
+Zapomnę | 23 | zapom
+Mam nadzieję, że zrobi to ktoś inny | 17 | ktos; inny; kolega
+Dajcie mi dziś spokój | 13 | spokoj; daj; odczep
+Zrobię w piątek po terminie | 7 | piat; termin; pozni
+Wrócę jutro | 4 | jutro; wroc
+
+? Kto w pracy irytuje najbardziej?
+Ten, kto pisze „pilne” | 25 | pilne; piln
+Głośno rozmawiający | 21 | glos; rozmaw; gad; krzyc
+Zjadacz cudzych kanapek | 18 | zjad; kanap; jedzen; lodow
+Wieczny narzekacz | 15 | narzek; marud
+Lizus szefa | 13 | lizus; podliz; pupil
+Osoba, która mówi „szybkie pytanie” | 8 | pytan; szybk
+
+? Co ginie w biurowej kuchni najszybciej?
+Łyżeczki | 27 | lyz; sztuc; widel
+Mleko | 24 | mlek; smietan
+Czyjeś jedzenie | 20 | jedzen; kanap; obiad; jogurt
+Ulubiony kubek | 14 | kub; szklan
+Ciasto urodzinowe | 9 | ciast; tort; slodycz
+Chęć do zmywania | 6 | chec; zmyw; gabk
+
+? Jaka wymówka działa na szefa najlepiej?
+Problemy z internetem | 26 | intern; siec; wifi; polacz
+Chore dziecko | 22 | dziec
+Korki | 18 | kor; autobus; pociag; tramwaj; dojaz
+Wizyta u lekarza | 16 | lekar; dentyst; badan; chor
+Awaria w domu | 11 | awar; hydraul; pral; rur; zala
+Prawda | 7 | prawd
+
+? Jak kończy się „szybkie spotkanie na 15 minut”?
+Trwa godzinę | 34 | godzin; dlugo; dluz
+Umówieniem kolejnego spotkania | 25 | kolejn; nastep; umow; nowe
+Niczym | 17 | nicz; nic; zadn
+Nowym zadaniem dla mnie | 13 | zadan; robot; prac
+„To mógł być mail” | 8 | mail; wiadom
+Po 15 minutach | 3 | 15; pietnas; punkt
+
+? Co robisz przez pierwsze pół godziny pracy?
+Parzę kawę lub herbatę | 32 | kaw; herbat
+Czytam maile | 23 | mail; poczt; wiadom
+Plotkuję | 17 | plot; gad; rozmaw
+Uruchamiam komputer z godnością | 12 | komput; laptop; wlacz; uruch; aktual
+Żałuję, że wstałem | 9 | zal; wsta; spi; budz
+Pracuję | 7 | prac
+
+? Po czym poznać, że jest piątek po 14:00?
+Nikt nie odpisuje | 29 | odpis; mail; cisz
+Wszyscy patrzą na zegar | 25 | zegar; godzin; patrz
+Biuro jest puste | 18 | pust; nikogo; wyszl; biur
+Ktoś planuje grilla | 12 | grill; weekend; plan
+Szef dzwoni z pilną sprawą | 10 | szef; piln; dzwon
+Humor nagle wraca | 6 | humor; usmiech; radosc
+
+? Co ludzie mówią zamiast „nie mam pojęcia”?
+„Sprawdzę i wrócę z odpowiedzią” | 30 | spraw; wroc; odpowiedz; dowiem
+„To zależy” | 24 | zalez
+„Dobre pytanie” | 20 | dobr pyta; pytan
+„To nie moja działka” | 14 | dzialk; dzial; moj; zakres
+„Z tego co kojarzę…” | 8 | kojarz; pamiet; chyba
+„Zapytaj Ani z księgowości” | 4 | zapyt; ksieg; ani; kolez
+
+? Czego nie wolno powiedzieć pierwszego dnia w pracy?
+„Ile tu się naprawdę pracuje?” | 24 | ile; pracuj; godzin
+„W starej firmie było lepiej” | 23 | star; poprzedn; lepiej
+„Kiedy mam urlop?” | 20 | urlop; woln
+„Szukam czegoś lepszego” | 16 | szukam; tymczas; przejsci
+„Kto tu jest najgorszy?” | 10 | najgor; nie lub; plot
+„W CV trochę przesadziłem” | 7 | cv; przesad; klam
+
+? Jaka wiadomość wieczorem przeraża najbardziej?
+„Możemy jutro porozmawiać?” | 38 | porozmaw; rozmow; pogad
+„Jesteś przy komputerze?” | 21 | komput; laptop
+„Szybkie pytanie” | 15 | pytan; szybk
+„Klient dzwonił” | 12 | klient
+„Coś przestało działać” | 9 | dzial; zeps; awar; nie dziala
+„Hej” i trzy kropki | 5 | hej; czesc; kropk
+
+? Co robi drukarka, gdy najbardziej jej potrzebujesz?
+Zacina papier | 34 | zacin; papier; zaci; wciag
+Nie widzi komputera | 24 | nie widz; komput; polacz; offline
+Prosi o tusz | 20 | tusz; toner; atram; kolor
+Drukuje coś z wczoraj | 11 | wczoraj; cudz; inne; star
+Mruga i milczy | 7 | mrug; milcz; nic; swiec
+Drukuje | 4 | druku; dzial
+
+? Na co wydajemy pieniądze zaraz po wypłacie?
+Rachunki i czynsz | 34 | rachun; czynsz; oplat; mieszkan
+Jedzenie na mieście | 22 | jedz; restaur; pizz; kebab; sushi
+Ubrania | 16 | ubran; ciuch; but
+Oddanie długów z zeszłego tygodnia | 12 | dlug; pozycz; oddan; rat
+Głupoty z internetu | 10 | glupot; intern; allegro; temu; gadzet
+Przelew na oszczędności | 6 | oszczed; odklad; konto
+
+? Co piszesz, gdy chcesz napisać „czytaj ze zrozumieniem”?
+„Zgodnie z poprzednim mailem” | 33 | zgodn; poprzedn; mail
+„Jak już wspominałem” | 26 | wspomn; wspomin; mowil; pisal
+„Podsyłam jeszcze raz” | 20 | jeszcze raz; podsyl; ponown
+„Pozdrawiam” | 12 | pozdraw
+„Czy możemy się zdzwonić?” | 9 | zdzwon; dzwon; telefon
+
+? Co robi szef, gdy mówi „jesteśmy jak rodzina”?
+Prosi o nadgodziny | 35 | nadgodz; zosta; dluz; weekend
+Odmawia podwyżki | 27 | podwyz; pieni; kas; zaplac
+Planuje wyjazd integracyjny | 16 | integr; wyjazd; impre
+Szuka winnego | 12 | winn; krzycz; opieprz
+Naprawdę tak myśli | 6 | napraw; mysl; szczer
+Zamawia pizzę zamiast premii | 4 | pizz; owoc; premi
+
+? Co najgorsze może się zdarzyć na firmowej integracji?
+Karaoke z szefem | 27 | karaok; spiew; szef
+Zabawy zapoznawcze | 24 | zabaw; zapozn; gry; imien
+Zdjęcia na firmowej stronie | 18 | zdjec; stron; film
+Rozmowy o pracy | 15 | prac; rozmow
+Pokój z obcą osobą | 10 | pokoj; chrap; obc
+Gra w zaufanie z kadrową | 6 | zaufan; kadr; hr
+
+? Co mówi koleżanka z biura, zanim zacznie plotkować?
+„Ja nie jestem od plotek, ale…” | 31 | plot; ale
+„Tylko nikomu nie mów” | 29 | nikomu; nie mow; tajemn; sekret
+„Słyszałaś już?” | 21 | slysz; wiesz
+„Zamknij drzwi” | 12 | drzwi; zamkn
+„Nie wiem, czy to prawda” | 7 | prawd; nie wiem
+
+? Dlaczego nie słychać Cię na spotkaniu online?
+Mam wyciszony mikrofon | 41 | mikrof; wycisz; mute
+Słuchawki się rozładowały | 20 | sluchaw; rozlad; bater
+Słaby internet | 17 | intern; wifi; siec; laczy; zasieg
+Poszedłem po kawę | 12 | kaw; kuch; poszed; nie ma
+Udaję, że mi zrywa | 10 | udaj; zryw; celow
+
+? Co leży na biurku od co najmniej roku?
+Kubek z dziwnym osadem | 27 | kub; osad; szklan
+Sterta papierów | 24 | papier; dokument; notat; kart
+Zeschnięta roślina | 19 | roslin; kwiat; kaktus; zesch
+Długopis, który nie pisze | 14 | dlugop; pisak; olow
+Kable do niczego | 10 | kab; ladowar
+Marzenia o awansie | 6 | marz; awans; plan
+
+? Co robisz w ostatnim dniu przed urlopem?
+Trzy tygodnie pracy w osiem godzin | 28 | wszystk; nadrab; trzy; godzin; pracuj
+Udaję, że pracuję | 24 | udaj; nic
+Oddaję zadania innym | 19 | oddaj; przekaz; innym; zrzuc
+Ustawiam autoodpowiedź | 15 | autoodp; automat; mail
+Pakuję się w myślach | 9 | paku; waliz; mysl
+Uciekam po angielsku | 5 | ucieka; wychodz; wczesn
+
+? Jaki jest Twój ulubiony moment w pracy?
+Koniec | 33 | koniec; wyjsc; fajran; do domu; 16; 17
+Przerwa na jedzenie | 25 | przerw; jedz; obiad; lunch; kanap
+Dzień wypłaty | 20 | wypla; pieni; pensj; przelew
+Odwołane spotkanie | 12 | odwol; spotkan
+Pierwsza kawa | 7 | kaw; herbat
+Pochwała od szefa | 3 | pochw; szef
+
+? Co odpowiadasz na „jak leci?” w windzie?
+„Jakoś leci” | 32 | jakos; lec
+„Byle do piątku” | 28 | piat; weekend; byle
+„Stara bieda” | 16 | star; bied
+„Dobrze, a u ciebie?” | 13 | dobrze; ciebie; ok
+„Do góry” | 7 | gory; gora; dol
+Patrzę w telefon | 4 | telefon; nic; cisz

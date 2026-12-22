@@ -12,10 +12,10 @@ export const GAME_PAGE_RULES = {
   ],
   "co-ludzie-powiedza": [
     ["00","Poznajmy tłum","Każdy odpowiada prywatnie na 6 krótkich pytań. Te odpowiedzi wrócą później w rundach o Waszej własnej ekipie."],
-    ["01","Co powiedzieli ludzie?","Drużyna próbuje odkrywać odpowiedzi z tablicy. Po 2 błędach rywale dostają próbę przejęcia części puli."],
+    ["01","Co by powiedzieli ludzie?","Drużyna odkrywa typowe odpowiedzi według zaGRAj. Po 2 błędach rywale dostają próbę przejęcia części puli."],
     ["02","Wasza ekipa powiedziała","Przewidujecie odpowiedzi osób z tego pokoju. Do 60 pkt zależy od udziału wskazanej odpowiedzi, a 40 pkt to bonus za trafienie nr 1."],
     ["03","Top 5","Ułóżcie 5 odpowiedzi od najpopularniejszej do najmniej popularnej. 15 pkt za każdą idealną pozycję i 25 pkt bonusu za 5/5."],
-    ["04","Mniejszość","Wskażcie odpowiedź, którą wybrało najmniej ludzi. Najmniej popularna daje 60 pkt, 2. najmniej popularna 20 pkt."],
+    ["04","Mniejszość","Wskażcie najrzadszą odpowiedź według zaGRAj. Najmniej popularna daje 60 pkt, 2. najmniej popularna 20 pkt."],
     ["05","Jeden z Was","Najpierw cała ekipa głosuje tajnie na osoby z pokoju, później drużyny przewidują wynik. 80 pkt za 1. miejsce, 30 pkt za 2."],
     ["06","Ile osób?","Obstawcie, ile osób z ekipy wybrało konkretną odpowiedź wcześniej. Idealne trafienie daje 70 pkt, pomyłka o 1 daje 30 pkt."],
     ["07","Pojedynek","5 szybkich starć. Z 2 odpowiedzi wybieracie tę popularniejszą. Każdy poprawny typ to 50 pkt."],

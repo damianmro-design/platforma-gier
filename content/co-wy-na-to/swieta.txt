@@ -1,0 +1,175 @@
+? Jakie pytanie przy świątecznym stole psuje apetyt?
+„Kiedy ślub?” | 29 | slub; wesel; ozen; maz
+„A kiedy dzieci?” | 21 | dziec; dziecko; wnuk
+„Ile zarabiasz?” | 17 | zarab; pensj; zarobk; pieni
+„Czemu nic nie jesz?” | 14 | jesz; jedz; nalo
+„Jak tam w szkole?” | 11 | szkol; studi; ocen; matur
+„Kiedy znowu wpadniesz?” | 8 | wpad; przyjed; odwiedz
+
+? Kto przy wigilijnym stole mówi najwięcej?
+Wujek ekspert od wszystkiego | 32 | wuj; ekspert
+Ciocia | 24 | cioc; ciot
+Babcia | 16 | babc
+Dziadek ze starą historią | 11 | dziad
+Dziecko z nową zabawką | 9 | dziec; kuzyn
+Telewizor | 8 | telewiz; kevin
+
+? Co mówimy, gdy prezent jest okropny?
+„Ojej, przyda się!” | 30 | przyda; przydat
+„Właśnie taki chciałem!” | 23 | chcial; marzy; taki
+„Nie trzeba było” | 19 | trzeba
+„Jaki oryginalny” | 13 | orygin; ciekaw; interes
+„A masz paragon?” | 9 | paragon; zwrot; wymien
+Nic, tylko dziwnie się uśmiechamy | 6 | usmiech; nic; cisz; milcz
+
+? Który prezent wraca do obiegu w kolejne święta?
+Zestaw kosmetyków | 29 | kosmety; zel; perfum; mydl
+Świeczka zapachowa | 24 | swiec; swiecz
+Kubek | 17 | kubek; kubk
+Bombonierka | 13 | bombon; czekolad; slodycz
+Książka | 10 | ksiaz
+Ramka na zdjęcia | 7 | ramk
+
+? O co rodzina kłóci się w święta?
+O głupoty sprzed dziesięciu lat | 25 | glupot; star; dawn; przeszl; sprzed
+O to, kto zmywa | 21 | zmyw; sprzat; naczyn
+O ubieranie choinki | 17 | choin
+O drogę i spóźnienie | 14 | drog; spozn; jazd; dojaz
+O pilota | 12 | pilot; telewiz; program; film
+O przepis na sałatkę | 11 | przepis; salat; barszcz; gotow; jedz
+
+? Co naprawdę trwa najdłużej w Wigilię?
+Czekanie, aż wszyscy usiądą | 27 | czek; usia; siad
+Gotowanie | 23 | gotow; kuch; lepie; pierog
+Szukanie taśmy klejącej | 17 | tasm; pakow; prezent; papier
+Składanie życzeń | 14 | zycz
+Dojazd do rodziny | 11 | dojaz; droga; jazd; kork; podroz
+Rozplątywanie lampek | 8 | lamp; swiatel; rozplat
+
+? Czego nigdy nie brakuje na świątecznym stole?
+Sałatki jarzynowej | 28 | salat; jarzyn; majon
+Ciasta | 22 | ciast; sernik; makow; piern
+Pierogów | 18 | pierog; uszk
+Ryby | 13 | ryb; karp; sledz
+Komentarzy o porcjach | 11 | koment; porcj; docin; uwag
+Osoby, która już nie może | 8 | nie moze; przejedz; najedz
+
+? Co robisz w łazience podczas rodzinnego obiadu?
+Przeglądam telefon w ciszy | 34 | telefon; przegl; scrol; internet
+Oddycham i liczę do dziesięciu | 21 | oddych; licz; uspok; odpocz
+Piszę do znajomych „ratunku” | 18 | pisz; ratun; znajom; wiadom
+Rozpinam guzik | 12 | guzik; spodn; pasek
+Sprawdzam szafkę gospodarzy | 8 | szaf; kosmet; mysz; grzeb
+To, po co tam poszedłem | 7 | toale; siku; zalatw; rece; normal
+
+? Jaką radę dostajesz od rodziny bez pytania?
+„Zmień pracę” | 24 | prac; robot
+„Znajdź sobie kogoś” | 22 | znajdz; kogos; chlopak; dziewczyn; maz; zon
+„Ubieraj się cieplej” | 19 | ubier; ciepl; czapk; szalik
+„Kup mieszkanie, nie wynajmuj” | 14 | mieszkan; kup; kredyt; dom
+„Więcej jedz” | 12 | jedz; jesc
+„Odłóż ten telefon” | 9 | telefon; odloz; komput
+
+? Czego szukamy w sklepie 24 grudnia rano?
+Ostatniego prezentu | 28 | prezent
+Śmietany albo masła | 22 | smietan; masl; mlek; jaj
+Chleba | 18 | chleb; pieczyw; bulk
+Papieru do pakowania | 15 | papier; pakow; tasm; torebk
+Majonezu | 10 | majon
+Sensu życia w kolejce | 7 | sens; cierpli; spokoj; kas
+
+? Co dzieci robią z wymarzonym prezentem po godzinie?
+Bawią się pudełkiem | 29 | pudel; karton; opakow
+Psują go | 25 | psuj; zeps; lam; niszcz
+Kłócą się o niego | 18 | kloc; bij; rodzen
+Pytają, co jest następne | 14 | nastep; wiecej; kolejn; inny
+Płaczą, bo nie ma baterii | 9 | bater; plac
+Bawią się nim grzecznie | 5 | grzecz; baw nim; normal
+
+? Jakie kłamstwo pada najczęściej w święta?
+„Nic już nie zmieszczę” | 27 | zmieszcz; zjem; najad; pelny
+„W tym roku bez prezentów” | 23 | bez prezent; prezent
+„Zaraz pomogę” | 20 | pomog; zaraz; pomoc
+„Jesteśmy pięć minut od was” | 14 | minut; jedz; blisko; dojezd
+„Tylko spróbuję” | 9 | sprob; kawal
+„Jak miło was widzieć” | 7 | milo; widziec; ciesz
+
+? Co wieczorem zostaje z pięknie nakrytego stołu?
+Plama na obrusie | 30 | plam; obrus; barszcz
+Góra naczyń | 27 | naczyn; talerz; gar; zmyw
+Okruszki | 16 | okrusz; okruch
+Pół sernika | 12 | sernik; ciast
+Samotny śledź | 9 | sledz; ryb
+Wujek | 6 | wuj; gosc
+
+? Po czym poznasz rodzinne zdjęcie świąteczne?
+Ktoś ma zamknięte oczy | 28 | oczy; oczu; mrug
+Dziecko płacze | 21 | dziec; plac
+Tata patrzy w złą stronę | 18 | tat; stron; patrz
+Wszyscy udają, że się lubią | 15 | udaj; lubi; usmiech
+Pół choinki w kadrze | 11 | choin
+Czyjś kciuk na obiektywie | 7 | kciuk; palec; palc
+
+? Co mówi mama pięć minut przed przyjściem gości?
+„Nic nie jest gotowe!” | 26 | gotow; nie zdaz
+„Schowajcie to gdziekolwiek” | 23 | schow; gdziek; upch
+„Nikt mi nie pomaga” | 20 | pomag; pomoc; sama
+„Przebierz się natychmiast” | 15 | przebier; ubier; ubran; koszul
+„Nie ruszać, to dla gości” | 10 | rusz; dla gosc; nie jedz
+„Jaki spokojny dzień” | 6 | spokoj
+
+? Co ukrywamy, zanim rodzina przyjedzie na święta?
+Bałagan w jednym pokoju | 34 | balagan; pokoj; syf; brud
+Słodycze | 19 | slodycz; czekolad; cukierk
+Pranie | 17 | pran; ubran; skarpet
+Paragony za prezenty | 13 | parag; rachun; cen
+Nietrafiony prezent od cioci | 10 | prezent; nietraf
+Własne zdanie | 7 | zdan; opini; emocj
+
+? Co robi tata podczas świątecznych przygotowań?
+Sprawdza, czy sernik jest dobry | 26 | sernik; probu; podjad; je; jedz
+Walczy z choinką | 24 | choin; stojak; lamp
+Wynosi śmieci | 18 | smiec
+Znika w garażu | 15 | garaz; znik; piwnic; auto
+Jedzie po coś, czego brakuje | 11 | sklep; jedzie; zakup
+Leży i nadzoruje | 6 | lez; nadzor; kanap; spi
+
+? Jaka świąteczna tradycja męczy najbardziej?
+Wielkie sprzątanie | 29 | sprzat; okn; porzad
+Kupowanie prezentów | 24 | kupow; prezent; zakup
+Objazd całej rodziny | 18 | objazd; rodzin; odwiedz; jezdz
+Lepienie setki pierogów | 13 | pierog; lepi; uszk; gotow
+Śpiewanie na zawołanie | 9 | spiew; koled
+Pozowanie do zdjęć | 7 | zdjec; poz
+
+? Co znajdujesz w lodówce trzeci dzień po świętach?
+Sałatkę, która wciąż walczy | 31 | salat; jarzyn
+Bigos | 23 | bigos; kapust
+Pół ciasta | 18 | ciast; sernik; makow; piern
+Rybę, na którą nikt nie patrzy | 14 | ryb; karp; sledz
+Barszcz w słoiku | 9 | barszcz; sloik; zup
+Światło i nadzieję | 5 | swiatl; nadziej; nic; pust
+
+? Kto najczęściej zjada całe pierniczki z choinki?
+Dzieci | 33 | dziec; brat; siostr; kuzyn
+Tata w nocy | 25 | tat; ojc; ojciec
+Ja, ale nikomu nie mówię | 18 | ja; sam
+Pies | 13 | pies; psa; labr
+Goście | 7 | gosc; goscie; wuj; cioc
+Myszy, oficjalnie | 4 | mysz
+
+? Co pakujemy najgorzej?
+Piłkę lub coś okrągłego | 28 | pilk; okragl; kul
+Pluszaka | 22 | plusz; mis; maskot
+Rower | 18 | rower; hulajn; duze
+Wszystko, bo nie umiem pakować | 15 | wszyst; umiem
+Butelkę perfum lub oliwy | 10 | butel; perfum; oliw
+Kota, który wszedł do pudełka | 7 | kot
+
+? Co mówisz, wychodząc od rodziny po świętach?
+„No to będziemy się zbierać” | 34 | zbier; lecim; jedziem
+„Nie trzeba, mamy pełną lodówkę” | 22 | lodow; nie trzeba; jedzen; slo
+„Teraz wy do nas” | 18 | do nas; wpad; zaprasz
+„Dziękujemy, było pyszne” | 14 | dzieku; pyszn
+„Kto ma kluczyki?” | 7 | klucz
+Nic, bo nadal stoimy w przedpokoju | 5 | przedpok; stoi; drzwi

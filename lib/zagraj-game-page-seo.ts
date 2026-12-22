@@ -7,7 +7,7 @@ export const GAME_PAGE_SEO_FALLBACK = {
   },
   "co-ludzie-powiedza": {
     "title": "Co Wy na to? – teleturniej drużynowy | zaGRAj",
-    "description": "Drużynowy teleturniej imprezowy oparty na ankietach, przewidywaniu większości i znajomości własnej ekipy."
+    "description": "Drużynowy teleturniej imprezowy oparty na typowych odpowiedziach, przewidywaniu większości i znajomości własnej ekipy."
   },
   "pod-przykrywka": {
     "title": "Pod Przykrywką – gra w blef i dedukcję | zaGRAj",

@@ -511,7 +511,7 @@ function HostRound1({
       <header className="clp-r1-topbar">
         <div>
           <span>CO WY NA TO?</span>
-          <strong>CO POWIEDZIELI LUDZIE?</strong>
+          <strong>CO BY POWIEDZIELI LUDZIE?</strong>
         </div>
         <Scoreboard round={round} />
         <div className="clp-r1-code">
@@ -530,12 +530,13 @@ function HostRound1({
         </div>
 
         <h1>{round.prompt}</h1>
+        <p className="clp-source-note">Typowe odpowiedzi według zaGRAj</p>
 
         {!between && (
           <div className="clp-rule-card">
             <strong>JAK GRAMY?</strong>
             <span>
-              Podajecie odpowiedzi po kolei. Każde trafienie daje punkty z tablicy.
+              Podajecie odpowiedzi po kolei. Każde trafienie daje punkty z tablicy, a drobne literówki nie przeszkadzają.
               Po 2 błędach rywale dostają 1 próbę przejęcia i mogą zdobyć odpowiedź
               oraz bonus równy 50% punktów zebranych w puli tego pytania.
             </span>

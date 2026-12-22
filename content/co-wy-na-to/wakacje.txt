@@ -1,0 +1,166 @@
+? Co ludzie robią o szóstej rano w hotelu?
+Zajmują leżaki ręcznikiem | 41 | lezak; recznik; zajm
+Śpią | 22 | spi; spa
+Czekają pod stołówką | 15 | stolow; sniad; czek; jedz
+Robią zdjęcia wschodu słońca | 10 | wschod; zdjec; slonc
+Hałasują na korytarzu | 8 | halas; koryt; dziec
+Biegają i irytują resztę | 4 | bieg; cwicz; silown
+
+? O co kłócimy się pierwszego dnia wakacji?
+Kto czego nie spakował | 26 | spakow; zapom; pakow
+Gdzie jemy | 22 | jemy; jedz; restaur; obiad
+Kto prowadzi i gdzie jechać | 19 | prowadz; jecha; drog; nawig; map
+Plaża czy zwiedzanie | 15 | plaz; zwiedz; plan
+Łóżko przy oknie | 11 | lozk; okn; pokoj
+Temperatura klimatyzacji | 7 | klim; temper
+
+? Co zabieramy na wakacje i nigdy nie używamy?
+Trzecią książkę | 24 | ksiaz
+Eleganckie ubranie | 23 | elegan; ubran; koszul; sukien; szpilk
+Strój do ćwiczeń | 20 | cwicz; stroj; sport; bieg
+Pół apteczki | 14 | aptecz; lek; plast
+Sweter „na wieczór” | 11 | sweter; bluz; wieczor; kurt
+Zdrowy rozsądek | 8 | rozsad; mozg; zdrow
+
+? Po czym poznać Polaka za granicą?
+Po skarpetach w sandałach | 28 | skarp; sandal
+Po słowie, którego nie powtórzymy | 22 | slow; przekl; jezyk; mow
+Po klaskaniu w samolocie | 16 | klas; samol
+Po kanapkach z szynką na plaży | 13 | kanap; jedzen; konserw
+Po przeliczaniu na złotówki | 12 | przelicz; zlot; cen
+Po udawaniu, że nie jest Polakiem | 9 | udaw; udaj; nie jest
+
+? Czego żałujesz po zakupach na straganie?
+Magnesu | 23 | magnes
+Kapelusza, w którym nie wyjdę | 21 | kapel; czap
+Podróbki okularów | 18 | okular; podrob
+Muszelek zamiast własnych z plaży | 15 | musz
+Bransoletki, która farbuje | 13 | brans; bizut; naszyj
+Targowania się o dwa złote | 10 | targ; zlot; cen
+
+? Co mówimy, oglądając ceny w kurorcie?
+„To u nas za to jest obiad” | 30 | u nas; obiad; polsc
+„Raz się żyje” | 27 | raz; zyje
+„Weźmy jedno na pół” | 17 | pol; jedno; podziel
+„Mamy kanapki” | 12 | kanap; swoje
+„Jutro nic nie jemy” | 9 | jutro; nie jemy
+„Jak tanio!” | 5 | tani
+
+? Co psuje dzień na plaży?
+Piasek dosłownie wszędzie | 26 | pias
+Parawany po horyzont | 23 | parawan
+Wiatr | 16 | wiatr; pogod; deszcz; chmur
+Cudza muzyka | 14 | muzyk; glosn; radi
+Mewa złodziejka | 12 | mew; ptak
+Zapomniany krem | 9 | krem; spar; opar; spalen
+
+? Jak wygląda wakacyjne „wstaniemy wcześnie i zwiedzimy wszystko”?
+Wstajemy o jedenastej | 33 | jeden; pozn; spi; wsta
+Zwiedzamy restaurację | 22 | restaur; jedz; kawiar; jemy
+Wracamy po godzinie, bo gorąco | 17 | gorac; upal; wrac; godzin
+Kłócimy się przy mapie | 13 | map; kloc; zgub
+Robimy zdjęcie zabytku z auta | 9 | zdjec; aut; zabyt
+Zwiedzamy wszystko | 6 | wszyst; plan
+
+? Co przywozimy z wakacji oprócz pamiątek?
+Kilo piasku | 29 | pias; musz
+Brudne ubrania | 23 | brud; pran; ubran; ciuch
+Spalone ramiona | 18 | spal; opal; ramion; opar
+Pustkę na koncie | 16 | kont; dlug; pust; pieni
+Hotelowe mydełko | 9 | myd; hotel; szamp; recznik
+Opowieści, których nikt nie chciał | 5 | opow; histor; wspom; zdjec
+
+? Kogo spotykamy na końcu świata, choć nie chcemy?
+Sąsiada | 27 | sasiad
+Kogoś z pracy | 25 | prac; szef; wspolprac; kolega
+Nauczyciela lub ucznia | 18 | naucz; ucz; szkol
+Byłego partnera | 16 | byl; eks; ex; partn
+Rodaków z głośnikiem | 9 | rodak; polak; glosn
+Ciotkę na wycieczce | 5 | ciot; cioc; rodzin; wuj
+
+? Co robisz z hotelowymi kosmetykami?
+Zabieram wszystkie | 38 | zabier; bior; pakuj; kradn; wszyst
+Używam, bo swoich zapomniałem | 21 | uzyw; zapom
+Chowam, żeby przynieśli nowe | 19 | chow; nowe; przynos
+Kolekcjonuję od dziesięciu lat | 13 | kolekc; zbier; lat
+Zostawiam na miejscu | 9 | zostaw; nic; ruszam
+
+? Jaka wakacyjna fotka jest najbardziej oklepana?
+Nogi na tle morza | 28 | nog; stop
+Podpieranie krzywej wieży | 21 | wiez; piz; podpier
+Zachód słońca | 20 | zachod; slonc
+Jedzenie na tarasie | 13 | jedz; taras; sniad; talerz
+Zamyślone patrzenie w dal | 11 | dal; zamysl; patrz; tyl
+Skrzydło samolotu | 7 | skrzyd; samol; okn
+
+? Co mówi tata przed każdym wyjazdem?
+„Wyjeżdżamy o czwartej!” | 28 | czwart; wyjezd; rano
+„Po co wam tyle rzeczy?” | 25 | rzecz; tyle; waliz; bagaz
+„Kto był w toalecie?” | 18 | toale; siku; lazien
+„Czy gaz zakręcony?” | 13 | gaz; zakr; zelaz; drzwi
+„Zatrzymamy się raz” | 10 | zatrzym; postoj; raz
+„Jest luz, mamy czas” | 6 | luz; czas; spokoj
+
+? Co dziecko mówi po dziesięciu minutach jazdy?
+„Daleko jeszcze?” | 45 | dalek; kiedy; dojed
+„Siku” | 25 | siku; toalet
+„Niedobrze mi” | 11 | niedobr; mdli; wymiot
+„Nudzi mi się” | 9 | nud
+„On mnie dotyka!” | 6 | dotyk; bij; zaczep
+„Jestem głodny” | 4 | glod; jesc
+
+? Co odkrywasz dopiero na lotnisku?
+Za ciężką walizkę | 27 | ciez; waliz; bagaz; nadbag
+Płyn w bagażu podręcznym | 22 | plyn; wod; podrecz; kosmet
+Że lot jest opóźniony | 18 | opozn; lot; odwol
+Że kanapka kosztuje jak bilet | 16 | kanap; drog; cen; jedz
+Że dokumenty są w domu | 11 | dokum; paszp; dowod
+Dziurę w skarpetce przy kontroli | 6 | skarp; dziur; kontrol
+
+? Jaki nocleg na zdjęciach był lepszy niż w życiu?
+„Widok na morze” zza rogu | 29 | widok; morz
+Basen wielkości wanny | 25 | basen
+„Przytulny” pokój bez okna | 19 | przytul; pokoj; okn; mal
+„Pięć minut do plaży” sprintem | 15 | minut; plaz; blisk; dalek
+„Domowa atmosfera” z gospodarzem w kuchni | 7 | atmosf; gospod; domow
+„Cicha okolica” obok dyskoteki | 5 | cich; okoli; dyskot; glosn
+
+? Co robisz, gdy nie znasz języka za granicą?
+Pokazuję palcem | 31 | palc; pokaz; wskaz
+Mówię po polsku, tylko głośniej | 23 | polsk; glosn
+Macham rękami | 18 | mach; rek; gest; migi
+Używam tłumacza w telefonie | 15 | tlumacz; telefon; google; aplik
+Kiwam głową na wszystko | 9 | kiw; glow; tak
+Wysyłam kogoś innego | 4 | kogos; inn; wysyl; dziec
+
+? Co się dzieje przy hotelowym bufecie?
+Nakładamy górę na talerz | 28 | gor; nakl; talerz; duzo
+Mieszamy śledzia z naleśnikiem | 21 | miesz; nalesn; sledz; wszyst
+Robimy kanapki na plażę | 20 | kanap; wynos; plaz; chow
+Idziemy piąty raz po deser | 15 | deser; raz; ciast; doklad
+Walczymy o ostatnią parówkę | 11 | parow; ostatn; walc; jajeczn
+Jemy rozsądnie | 5 | rozsad; malo; zdrow
+
+? Co mówimy pierwszego dnia po urlopie?
+„Muszę odpocząć po urlopie” | 34 | odpocz; zmecz
+„Kiedy następny?” | 24 | nastep; kiedy; kolejn
+„Jakby mnie nie było” | 14 | jakby; nie bylo; szybk; zlecia
+„Nie pamiętam hasła” | 13 | hasl; pamiet
+„Pogoda taka sobie” | 9 | pogod; pada
+„Dobrze być z powrotem” | 6 | dobrze; powrot; wroc
+
+? Co robimy na kempingu w pierwszą noc?
+Słuchamy chrapania sąsiada | 26 | chrap; sasiad
+Szukamy latarki | 21 | latar; swiat
+Walczymy z komarami | 20 | komar; owad; much
+Leżymy na szyszce | 14 | szysz; kamien; niewyg; twardo
+Marzniemy | 11 | marzn; zimn
+Marzymy o hotelu | 8 | hotel; dom; lozk; marz
+
+? Jaki element stroju widać na każdej plaży?
+Kapelusz lub czapkę z daszkiem | 24 | kapel; czap; daszk
+Klapki | 22 | klap; japon
+Skarpety, niestety | 17 | skarp; sandal
+Okulary przeciwsłoneczne | 15 | okular
+Za małe kąpielówki | 13 | kapiel; slip; stroj; bikini
+Koszulkę zdjętą za późno | 9 | koszul; opal

@@ -5,10 +5,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   configureAktaNocyRoom,
+  configureClpRoom,
   lookupPlatformRoom,
   type PlatformRoom,
 } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
+import { cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { gamePagePath } from "@/lib/game-paths";
 
 const ALLOWED_GAMES = new Set(["co-ludzie-powiedza", "zakrecone-haslo", "pod-przykrywka", "akta-nocy", "tylko-my", "va-banque", "szyfr"]);
@@ -24,6 +26,15 @@ export async function createRoom(formData: FormData) {
 
   try {
     room = await createPlatformRoomServer(gameSlug);
+
+    if (gameSlug === "co-ludzie-powiedza") {
+      const configured = await configureClpRoom(
+        room.code,
+        room.host_token,
+        cleanClpPack(formData.get("clpPack")),
+      );
+      if (!configured) throw new Error("Nie udało się wylosować pytań.");
+    }
 
     if (gameSlug === "akta-nocy") {
       const rawCase = String(formData.get("aktaCase") ?? "apartament-214").trim();

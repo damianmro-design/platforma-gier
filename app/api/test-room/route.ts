@@ -4,6 +4,7 @@ import { getPartyPlayUserFromAccessToken } from "@/lib/partyplay-auth";
 import {
   assignPlatformTeams,
   configureAktaNocyRoom,
+  configureClpRoom,
   prepareTestRoom,
 } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
@@ -54,6 +55,10 @@ export async function POST(request: Request) {
       if (!configured) {
         return NextResponse.json({ error: "Nie udało się skonfigurować sprawy testowej." }, { status: 500 });
       }
+    }
+
+    if (gameSlug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, "miks"))) {
+      return NextResponse.json({ error: "Nie udało się wylosować pytań." }, { status: 500 });
     }
 
     const prepared = await prepareTestRoom(room.code, room.host_token, botCount);

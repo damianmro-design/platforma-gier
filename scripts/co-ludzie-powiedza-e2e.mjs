@@ -117,6 +117,7 @@ try {
   await host.goto(`${baseURL}/gry/co-wy-na-to`, { waitUntil: "networkidle" });
   const title = ((await host.locator("h1").first().textContent()) || "").replace(/\s+/g, "").toUpperCase();
   assert(title.includes("COWYNATO?"), `Nieprawidłowa strona startowa: ${title}`);
+  await host.locator('input[name="clpPack"][value="sylwester"]').check({ force: true });
   await host.getByRole("button", { name: "Utwórz pokój", exact: true }).click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
   const code = host.url().split("/").pop();
@@ -126,7 +127,7 @@ try {
 
   const playerContexts = [];
   const players = [];
-  const names = Array.from({ length: 6 }, (_, i) => `E2E Ankieta ${i + 1}`);
+  const names = Array.from({ length: 6 }, (_, i) => `E2E Gracz ${i + 1}`);
   const recoveryCodes = [];
   for (let i = 0; i < 6; i += 1) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
