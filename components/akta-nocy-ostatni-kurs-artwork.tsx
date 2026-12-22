@@ -247,7 +247,7 @@ export function OstatniKursEvidenceArtwork({ id }: { id: string }) {
       <PaperFrame no="B-02" title="LOG STREFY SERWISOWEJ" source="Sterownik W6">
         <div className="mt-2 overflow-hidden rounded-lg border border-[#6f5b47]/30">
           {rows.map(([time,key,event],i)=>(
-            <div key={time} className={`grid grid-cols-[72px_44px_1fr] gap-2 px-3 py-4 font-mono text-xs ${i===1?"bg-[#c99286]":"bg-[#e3d5b8]"}`}>
+            <div key={time} className={`grid grid-cols-[auto_auto_1fr] gap-3 px-3 py-4 font-mono text-xs ${i===1?"bg-[#c99286]":"bg-[#e3d5b8]"}`}>
               <strong>{time}</strong><span>{key}</span><strong className={i===1?"text-[#8f2d25]":""}>{event}</strong>
             </div>
           ))}

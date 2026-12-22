@@ -376,13 +376,13 @@ export function CastList({
       <span className="text-[11px] font-black uppercase tracking-[.2em] text-white/50">
         Kto jest kim
       </span>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cast.map((person) => (
           <div
             key={person.playerId}
             className="flex items-center gap-3 rounded-xl border border-white/8 bg-white/[.03] p-3"
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-orange-200/20 bg-[#2a100b] font-serif text-sm font-black text-orange-100">
+            <span className="akta-mono grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-orange-200/20 bg-[#2a100b] font-serif text-sm font-black text-orange-100">
               {person.characterName
                 .split(" ")
                 .map((part) => part[0])
@@ -397,6 +397,79 @@ export function CastList({
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+// Przesłuchania na wspólnym ekranie: jedna osoba naraz, dużymi literami.
+export function InterrogationBoard({
+  items,
+}: {
+  items: Array<{
+    playerId: string;
+    displayName: string;
+    characterName: string;
+    characterLabel: string;
+    headline: string;
+    prompts: string[];
+    pressurePoint: string;
+  }>;
+}) {
+  const [index, setIndex] = useState(0);
+  const current = items[Math.min(index, items.length - 1)];
+  if (!current) return null;
+  const last = index >= items.length - 1;
+
+  return (
+    <section className="mt-5">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Kogo teraz pytacie">
+        {items.map((item, position) => (
+          <button
+            key={item.playerId}
+            type="button"
+            aria-pressed={position === index}
+            onClick={() => setIndex(position)}
+            className={`min-h-11 rounded-xl border px-4 py-2 text-xs font-bold transition ${
+              position === index
+                ? "border-red-400/60 bg-red-900 text-white"
+                : "border-white/12 bg-white/[.05] text-white/75 hover:bg-white/[.1]"
+            }`}
+          >
+            {item.characterName}
+          </button>
+        ))}
+      </div>
+      <article className="mt-4 rounded-[1.5rem] border border-white/12 bg-black/35 p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-300">
+              Osoba {index + 1} z {items.length}
+            </span>
+            <h2 className="mt-1 font-serif text-3xl font-black">{current.characterName}</h2>
+            <p className="mt-1 text-sm text-white/70">
+              {current.characterLabel} · gra: {current.displayName}
+            </p>
+          </div>
+          {!last && (
+            <button
+              type="button"
+              onClick={() => setIndex(index + 1)}
+              className="min-h-12 rounded-xl border border-orange-200/30 bg-[#2a100b] px-5 py-3 text-sm font-black text-orange-100"
+            >
+              Następna osoba →
+            </button>
+          )}
+        </div>
+        <ol className="mt-5 space-y-3">
+          {current.prompts.map((prompt, position) => (
+            <li key={prompt} className="flex gap-4 rounded-xl bg-white/[.05] px-5 py-4 text-lg font-bold leading-7">
+              <span className="text-red-400">{position + 1}.</span>
+              <span>{prompt}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-white/70">Na koniec: {current.pressurePoint}</p>
+      </article>
     </section>
   );
 }

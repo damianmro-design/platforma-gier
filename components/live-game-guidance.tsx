@@ -620,7 +620,9 @@ export default function LiveGameGuidance() {
       if (next && next.key !== lastKey.current) {
         lastKey.current = next.key;
         setManuallyOpened(false);
-        setOpen(true);
+        // Ekran prowadzącego Akt Nocy sam mówi, co robić. Pasek zasłaniałby
+        // przycisk następnego kroku.
+        setOpen(!(route.slug === "akta-nocy" && text(asObject(payload).role) === "host"));
       }
     } catch {
       // Warstwa pomocy jest dodatkiem, więc nie może blokować samej gry.

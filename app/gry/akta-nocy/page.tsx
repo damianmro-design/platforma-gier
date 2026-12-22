@@ -70,7 +70,7 @@ export default async function AktaNocyPage() {
           </p>
 
             <div className="mt-7 flex flex-wrap gap-2 text-xs font-bold text-orange-50/70">
-              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🤖 tryb bez prowadzącego"].map((item) => (
+              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🎤 Apartament 214: z prowadzącym", "🤖 Ostatni Kurs: także bez prowadzącego"].map((item) => (
                 <span key={item} className="rounded-full border border-orange-100/10 bg-black/20 px-3 py-2">
                   {item}
                 </span>
@@ -174,7 +174,7 @@ export default async function AktaNocyPage() {
                   <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-black">
                     <span className="rounded-full border border-white/10 px-3 py-2">5–12 osób</span>
                     <span className="rounded-full border border-white/10 px-3 py-2">75–105 min</span>
-                    <span className="rounded-full border border-white/10 px-3 py-2">z prowadzącym</span>
+                    <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-2">potrzebny prowadzący, który nie gra</span>
                   </div>
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <form action={createRoom}>

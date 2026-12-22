@@ -609,10 +609,10 @@ export function AktaNocyStageArtwork({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`group relative mt-6 block aspect-[30/17] w-full overflow-hidden rounded-2xl border border-orange-100/10 bg-black/35 text-left shadow-[0_18px_60px_rgba(0,0,0,.35)] ${className}`}
+        className={`akta-stage-art group relative mt-6 block aspect-[30/17] w-full overflow-hidden rounded-2xl border border-orange-100/10 bg-black/35 text-left shadow-[0_18px_60px_rgba(0,0,0,.35)] ${className}`}
       >
         <StageCanvas kind={kind} />
-        <span className="absolute bottom-3 right-3 rounded-full border border-orange-100/15 bg-black/75 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.15em] text-orange-50/80 backdrop-blur">
+        <span className="absolute bottom-3 right-3 rounded-full border border-orange-100/15 bg-black/75 px-3 py-1.5 text-[11px] font-black uppercase tracking-[.15em] text-orange-50/80 backdrop-blur">
           powiększ
         </span>
       </button>

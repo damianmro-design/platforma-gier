@@ -60,7 +60,7 @@ export default function TestModeSwitcher() {
   }
 
   return (
-    <div className="fixed right-4 top-4 z-[120]">
+    <div className={`fixed z-[120] ${pathname.startsWith("/gra/akta-nocy/") ? "left-1/2 top-1 -translate-x-1/2" : "right-4 top-4"}`}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

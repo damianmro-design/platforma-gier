@@ -23,6 +23,7 @@ import {
   CulpritCurtain,
   ExitGameLink,
   GroupVerdict,
+  InterrogationBoard,
   plural,
   useDraft,
   useScrollTopOnChange,
@@ -324,7 +325,7 @@ function HostView({
     const opened = data.progress.filter((p) => p.dossier_opened).length;
     return (
       <Shell ambience>
-        <Header code={data.room.code} phase="00 · AKTA OSOBOWE" />
+        <Header host code={data.room.code} phase="00 · AKTA OSOBOWE" />
         <section className="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
           <Panel>
             <Eyebrow>PROWADZĄCY · PRYWATNE AKTA</Eyebrow>
@@ -350,13 +351,14 @@ function HostView({
                 </div>
               ))}
             </div>
-            <div className="mt-6">
-              <PrimaryButton disabled={busy || opened !== data.progress.length} onClick={onAdvance}>
-                OSTATNI RAZ WIDZIANY →
-              </PrimaryButton>
-            </div>
           </Panel>
         </section>
+        <div className="akta-action">
+          <strong className="block text-lg">Kiedy wszyscy przeczytają swoje akta</strong>
+          <PrimaryButton disabled={busy || opened !== data.progress.length} onClick={onAdvance}>
+            OSTATNI RAZ WIDZIANY →
+          </PrimaryButton>
+        </div>
         <ErrorLine error={error} />
       </Shell>
     );
@@ -395,8 +397,8 @@ function HostView({
       <HostStage
         data={data}
         eyebrow={isTwist ? "06 · NOWY TROP" : phase.startsWith("ok_a_") ? "02 · PACZKA DOWODOWA A" : "05 · PACZKA DOWODOWA B"}
-        title={isTwist ? "Pierwszy kadr nie pokazywał końca historii." : latest?.title ?? "Materiał dowodowy"}
-        copy={isTwist ? "Pokaż grupie drugi kąt kamery. Niczego nie podpowiadaj. Niech sami powiedzą, co to zmienia." : "Ten materiał widzą wszyscy. Przeczytajcie go wspólnie, a potem odpowiedzcie na pytanie śledcze."}
+        title={isTwist ? "Pierwszy kadr nie pokazywał końca historii." : ""}
+        copy={isTwist ? "Pokaż grupie drugi kąt kamery. Niczego nie podpowiadaj. Niech sami powiedzą, co to zmienia." : ""}
         busy={busy}
         error={error}
         onAdvance={onAdvance}
@@ -416,7 +418,7 @@ function HostView({
   if (phase === "ok_mapa") {
     return (
       <Shell ambience>
-        <Header code={data.room.code} phase="03 · PIERWSZA REKONSTRUKCJA" />
+        <Header host code={data.room.code} phase="03 · PIERWSZA REKONSTRUKCJA" />
         <Panel>
           <Eyebrow>INTERAKTYWNA MAPA</Eyebrow>
           <h1 className="mt-3 font-serif text-4xl font-black">Które trasy są naprawdę możliwe?</h1>
@@ -429,7 +431,7 @@ function HostView({
               <div key={rule} className="rounded-xl border border-amber-300/10 bg-amber-300/[.035] p-4 text-sm leading-6 text-slate-300">{rule}</div>
             ))}
           </div>
-          <div className="mt-6 flex justify-end"><PrimaryButton disabled={busy} onClick={onAdvance}>ROZPOCZNIJ PRZESŁUCHANIA →</PrimaryButton></div>
+          <div className="akta-action"><PrimaryButton disabled={busy} onClick={onAdvance}>ROZPOCZNIJ PRZESŁUCHANIA →</PrimaryButton></div>
         </Panel>
         <ErrorLine error={error} />
       </Shell>
@@ -439,18 +441,16 @@ function HostView({
   if (phase === "ok_przesluchania") {
     return (
       <Shell ambience>
-        <Header code={data.room.code} phase="04 · PRZESŁUCHANIA" />
+        <Header host code={data.room.code} phase="04 · PRZESŁUCHANIA" />
         <Panel>
           <Eyebrow>PYTANIA DO KAŻDEJ POSTACI</Eyebrow>
           <h1 className="mt-3 font-serif text-4xl font-black">Dopytajcie o miejsca, minuty i powody milczenia.</h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-400">
-            Pytania są jawne. Odpowiedzi muszą wynikać z prywatnych akt postaci. Jeśli ktoś nie zna odpowiedzi, mówi wprost, że jego postać tego nie wie.
+            Pytajcie po kolei każdą osobę. Kto nie zna odpowiedzi, mówi, że jego postać tego nie wie.
           </p>
+          <InterrogationBoard items={data.interrogation} />
           <DiscussionTimer minutes={4} />
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            {data.interrogation.map((item) => <InterrogationCard key={item.playerId} item={item} />)}
-          </div>
-          <div className="mt-7 flex justify-end"><PrimaryButton disabled={busy} onClick={onAdvance}>OTWÓRZ PACZKĘ B →</PrimaryButton></div>
+          <div className="akta-action"><PrimaryButton disabled={busy} onClick={onAdvance}>OTWÓRZ PACZKĘ B →</PrimaryButton></div>
         </Panel>
         <ErrorLine error={error} />
       </Shell>
@@ -527,11 +527,11 @@ function HostView({
     const final = phase === "ok_ujawnienie_5";
     return (
       <Shell ambience>
-        <Header code={data.room.code} phase={`09 · UJAWNIENIE ${data.reveal?.step ?? ""}/5`} />
+        <Header host code={data.room.code} phase={`09 · UJAWNIENIE ${data.reveal?.step ?? ""}/5`} />
         <Panel>
           <OstatniKursStageArtwork kind={final ? "closed" : "reveal"} />
           <RevealContent code={data.room.code} withSound reveal={data.reveal} cast={data.cast} accusations={final ? data.accusations : null} />
-          <div className="mt-7 flex justify-end">
+          <div className="akta-action">
             <PrimaryButton disabled={busy} onClick={final ? onClose : onAdvance}>
               {final ? "ZAMKNIJ SPRAWĘ →" : "KOLEJNA CZĘŚĆ UJAWNIENIA →"}
             </PrimaryButton>
@@ -784,13 +784,14 @@ function HostStage({
 }) {
   return (
     <Shell ambience>
-      <Header code={data.room.code} phase={eyebrow} />
+      <Header host code={data.room.code} phase={eyebrow} />
       <Panel>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-3 font-serif text-4xl font-black sm:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-400">{copy}</p>
+        {title && <h1 className="mt-3 font-serif text-4xl font-black sm:text-5xl">{title}</h1>}
+        {copy && <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{copy}</p>}
+        {data.evidence.length > 1 && <HostEvidenceTools evidence={data.evidence} />}
         <div className="mt-6">{children}</div>
-        <div className="mt-7 flex justify-end"><PrimaryButton disabled={busy} onClick={onAdvance}>{button}</PrimaryButton></div>
+        <div className="akta-action"><PrimaryButton disabled={busy} onClick={onAdvance}>{button}</PrimaryButton></div>
       </Panel>
       <ErrorLine error={error} />
     </Shell>
@@ -820,7 +821,7 @@ function WaitingHost({
 }) {
   return (
     <Shell ambience>
-      <Header code={data.room.code} phase="PRYWATNE ODPOWIEDZI" />
+      <Header host code={data.room.code} phase="PRYWATNE ODPOWIEDZI" />
       <Panel>
         <h1 className="font-serif text-4xl font-black">{title}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-400">{copy}</p>
@@ -828,12 +829,28 @@ function WaitingHost({
           <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-300/85">ODDANE</span>
           <strong className="mt-2 block text-5xl">{current}/{total}</strong>
         </div>
-        <div className="mt-6 flex justify-end">
+        <div className="akta-action">
           <PrimaryButton disabled={busy || current !== total} onClick={onAdvance}>{button}</PrimaryButton>
         </div>
       </Panel>
       <ErrorLine error={error} />
     </Shell>
+  );
+}
+
+function HostEvidenceTools({ evidence }: { evidence: Evidence[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <CaseToolbar evidenceCount={evidence.length} onEvidence={() => setOpen(true)} />
+      {open && (
+        <AktaSheet title="Wszystkie dowody" onClose={() => setOpen(false)}>
+          <div className="space-y-10">
+            {evidence.map((item) => <EvidenceCard key={item.id} evidence={item} />)}
+          </div>
+        </AktaSheet>
+      )}
+    </>
   );
 }
 
@@ -858,13 +875,13 @@ function EvidenceCard({ evidence }: { evidence: Evidence }) {
         <h3 className="mt-2 text-2xl font-black">{evidence.title}</h3>
         <p className="mt-2 text-xs font-bold uppercase tracking-[.08em] text-slate-400">{evidence.source}</p>
         <p className="mt-5 text-sm leading-7 text-slate-300">{evidence.summary}</p>
-        <ul className="mt-5 space-y-2">
-          {evidence.details.map((d) => <li key={d} className="rounded-xl border border-white/7 bg-black/15 px-4 py-3 text-sm leading-6 text-slate-400">{d}</li>)}
-        </ul>
         <div className="mt-5 rounded-xl border border-red-300/15 bg-red-500/[.05] p-4">
           <span className="text-[11px] font-black uppercase tracking-[.18em] text-red-300/70">PYTANIE ŚLEDCZE</span>
           <p className="mt-2 font-serif text-lg font-bold italic">{evidence.question}</p>
         </div>
+        <ul className="mt-5 space-y-2">
+          {evidence.details.map((d) => <li key={d} className="rounded-xl border border-white/7 bg-black/15 px-4 py-3 text-sm leading-6 text-slate-400">{d}</li>)}
+        </ul>
       </div>
     </article>
   );
@@ -1247,7 +1264,7 @@ function Shell({ children, ambience = false }: { children: ReactNode; ambience?:
   return (
     <main className="min-h-screen bg-[#05070a] text-slate-100">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(30,64,175,.16),transparent_28rem),radial-gradient(circle_at_88%_12%,rgba(127,29,29,.17),transparent_28rem),radial-gradient(circle_at_50%_100%,rgba(180,83,9,.08),transparent_32rem)]" />
-      <div className="relative mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pt-6">
+      <div className={`${ambience ? "akta-host " : ""}relative mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pt-6`}>
         {children}
         <div className="mt-8 flex flex-wrap gap-3">
           {ambience && <AktaAmbience src={AUDIO.ambience} />}
@@ -1258,10 +1275,10 @@ function Shell({ children, ambience = false }: { children: ReactNode; ambience?:
   );
 }
 
-function Header({ code, phase }: { code: string; phase: string }) {
+function Header({ code, phase, host = false }: { code: string; phase: string; host?: boolean }) {
   return (
     <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
-      <div><span className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300/85">AKTA NOCY · OSTATNI KURS</span><strong className="mt-1 block text-sm text-slate-300">{phase}</strong></div>
+      <div><span className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300/85">{host ? "OSTATNI KURS · EKRAN PROWADZĄCEGO" : "AKTA NOCY · OSTATNI KURS"}</span><strong className="mt-1 block text-sm text-slate-300">{phase}</strong></div>
       <div className="rounded-xl border border-white/8 bg-white/[.025] px-4 py-3"><small className="mr-2 text-slate-400">POKÓJ</small><strong className="tracking-[.18em]">{code}</strong></div>
     </header>
   );
