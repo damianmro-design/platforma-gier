@@ -395,7 +395,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
               />
             </a>
 
-            <nav className="hidden items-center gap-7 text-sm font-bold text-zinc-400 md:flex">
+            <nav className="hidden items-center gap-7 whitespace-nowrap text-sm font-bold text-zinc-400 xl:flex">
               <a href="#gry" className="transition hover:text-white">Gry</a>
               <a href="#jak-to-dziala" className="transition hover:text-white">Jak to działa</a>
               <a href="#wybierz" className="transition hover:text-white">Znajdź grę</a>
