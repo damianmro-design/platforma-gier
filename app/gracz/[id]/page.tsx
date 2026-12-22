@@ -1,0 +1,354 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import FramedAvatar from "@/components/framed-avatar";
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { openChat, setBlock } from "@/lib/zagadaj-client";
+import { getPartyPlayGameMeta } from "@/lib/partyplay-games";
+import { moodText } from "@/lib/zagraj-moods";
+import { memberSinceLabel, shortDateLabel, type PublicProfile } from "@/lib/zagraj-public-profile";
+
+type LoadState =
+  | { kind: "loading" }
+  | { kind: "guest" }
+  | { kind: "missing"; message: string }
+  | { kind: "error" }
+  | { kind: "ready"; profile: PublicProfile };
+
+const card = "rounded-[28px] border border-white/[.08] bg-[#0d0f1e]";
+const label = "text-xs font-black uppercase tracking-[0.18em] text-zinc-400";
+
+export default function PublicProfilePage() {
+  const { id } = useParams<{ id: string }>();
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setState({ kind: "loading" });
+    void (async () => {
+      try {
+        const client = createPartyPlayAuthClient();
+        const { data } = await client.auth.getSession();
+        const session = data.session;
+        if (!session || session.user.is_anonymous) {
+          if (active) setState({ kind: "guest" });
+          return;
+        }
+        const response = await fetch(`/api/players/${encodeURIComponent(id)}`, {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (!active) return;
+        if (response.status === 401) return setState({ kind: "guest" });
+        if (response.status === 404) {
+          const body = (await response.json().catch(() => ({}))) as { error?: string };
+          return setState({ kind: "missing", message: body.error ?? "Ten profil jest niedostępny." });
+        }
+        if (!response.ok) return setState({ kind: "error" });
+        setState({ kind: "ready", profile: (await response.json()) as PublicProfile });
+      } catch {
+        if (active) setState({ kind: "error" });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [id, revision]);
+
+  useEffect(() => {
+    const { data } = createPartyPlayAuthClient().auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") setRevision((value) => value + 1);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const reload = useCallback(() => setRevision((value) => value + 1), []);
+
+  return (
+    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-5 text-zinc-100 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <nav className="mb-5 flex items-center justify-between gap-3">
+          <Link href="/" className="text-xl font-black tracking-tight" aria-label="zaGRAj – strona główna">
+            za<span className="text-violet-400">GRA</span>j
+          </Link>
+          <div className="flex gap-2 text-sm font-bold">
+            <Link href="/wiadomosci" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Czaty</Link>
+            <Link href="/profil" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil</Link>
+          </div>
+        </nav>
+        {state.kind === "loading" && <Notice icon="⏳" title="Wczytujemy profil…" />}
+        {state.kind === "guest" && (
+          <Notice icon="🔒" title="Profile widzą tylko zalogowani gracze">
+            <Link href="/login" className="mt-5 inline-block rounded-full bg-violet-600 px-6 py-3 font-bold text-white">Zaloguj się</Link>
+          </Notice>
+        )}
+        {state.kind === "missing" && (
+          <Notice icon="🙈" title={state.message}>
+            <p className="mt-2 text-sm text-zinc-400">Gracz mógł usunąć konto albo nie możecie się widzieć.</p>
+            <Link href="/" className="mt-5 inline-block text-sm font-bold text-violet-300">← Wróć do gier</Link>
+          </Notice>
+        )}
+        {state.kind === "error" && (
+          <Notice icon="⚠️" title="Nie udało się wczytać profilu">
+            <button type="button" onClick={reload} className="mt-5 rounded-full bg-white/10 px-5 py-2.5 font-bold">Spróbuj ponownie</button>
+          </Notice>
+        )}
+        {state.kind === "ready" && <ProfileView profile={state.profile} onChanged={reload} />}
+      </div>
+    </main>
+  );
+}
+
+function Notice({ icon, title, children }: { icon: string; title: string; children?: React.ReactNode }) {
+  return (
+    <section className={card + " mx-auto mt-10 max-w-md p-8 text-center"}>
+      <p className="text-4xl" aria-hidden="true">{icon}</p>
+      <h1 className="mt-3 text-xl font-black">{title}</h1>
+      {children}
+    </section>
+  );
+}
+
+function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [menu, setMenu] = useState(false);
+  const self = profile.friendStatus === "self";
+  const mood = moodText(profile.moodPreset, profile.moodCustom);
+  const favorite = profile.favoriteGame ? getPartyPlayGameMeta(profile.favoriteGame) : null;
+  const since = memberSinceLabel(profile.memberSince);
+
+  useEffect(() => {
+    document.title = `${profile.displayName} – profil gracza | zaGRAj`;
+  }, [profile.displayName]);
+
+  async function message() {
+    if (busy) return;
+    setBusy(true);
+    setFeedback("");
+    try {
+      const chat = await openChat(profile.userId);
+      router.push("/wiadomosci/" + encodeURIComponent(chat));
+    } catch {
+      setFeedback("Ten gracz nie przyjmuje teraz wiadomości od osób spoza znajomych.");
+      setBusy(false);
+    }
+  }
+
+  async function friend(action: "request" | "accept" | "remove") {
+    if (busy) return;
+    setBusy(true);
+    setFeedback("");
+    try {
+      const { error } = await createPartyPlayAuthClient().rpc("zagraj_friend_action", { p_other: profile.userId, p_action: action });
+      if (error) throw error;
+      window.dispatchEvent(new Event("zagraj-friends-changed"));
+      onChanged();
+    } catch {
+      setFeedback("Nie udało się zmienić znajomości.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function block() {
+    if (busy || !window.confirm(`Zablokować gracza ${profile.displayName}? Nie będziecie widzieć swoich profili ani pisać do siebie.`)) return;
+    setBusy(true);
+    try {
+      await setBlock(profile.userId, true);
+      router.push("/wiadomosci");
+    } catch {
+      setFeedback("Nie udało się zablokować gracza.");
+      setBusy(false);
+    }
+  }
+
+  const friendButton =
+    profile.friendStatus === "friend"
+      ? { text: "✓ Znajomi", action: "remove" as const, confirm: "Usunąć z grona znajomych?" }
+      : profile.friendStatus === "incoming"
+        ? { text: "Akceptuj zaproszenie", action: "accept" as const }
+        : profile.friendStatus === "outgoing"
+          ? { text: "Zaproszenie wysłane", action: "remove" as const, confirm: "Anulować zaproszenie?" }
+          : { text: "Dodaj do znajomych", action: "request" as const };
+
+  const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold disabled:opacity-50";
+
+  return (
+    <>
+      <section className={card + " overflow-hidden"}>
+        <div className="relative h-36 bg-[radial-gradient(circle_at_20%_20%,#c026d3_0,transparent_45%),linear-gradient(120deg,#7c3aed,#4338ca_45%,#0891b2)] sm:h-48">
+          {self && (
+            <Link href="/profil#profil-publiczny" className="absolute right-4 top-4 rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur hover:bg-black/60">
+              ✏️ Edytuj profil
+            </Link>
+          )}
+        </div>
+        <div className="flex flex-col gap-5 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">
+          <div className="-mt-14 sm:-mt-16">
+            <span className="inline-flex rounded-full bg-[#0d0f1e] p-1">
+              <FramedAvatar id={profile.avatar} size={104} frameId={profile.frame} verifiedLevel={15} />
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="break-words text-3xl font-black tracking-tight sm:text-4xl">{profile.displayName}</h1>
+              <span className="rounded-full bg-violet-500/20 px-3 py-1 text-xs font-bold text-violet-200">
+                Poziom {profile.level.level} · {profile.level.title}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-zinc-300">
+              {mood ? (
+                <>Nastrój: <strong className="text-white">{mood.icon} {mood.label}</strong></>
+              ) : (
+                <span className="text-zinc-500">{self ? "Nie wybrałeś jeszcze nastroju" : "Bez nastroju"}</span>
+              )}
+              {favorite && (
+                <> · Ulubiona gra: <strong className="text-white">{favorite.label}</strong></>
+              )}
+            </p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-zinc-400">
+              {profile.active && (
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />Aktywny teraz
+                </span>
+              )}
+              {since && <span>Gra na zaGRAj {since}</span>}
+            </p>
+          </div>
+          {!self && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => void message()} disabled={busy} className={pill + " bg-violet-600 text-white hover:bg-violet-500"}>
+                💬 Napisz
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (friendButton.confirm && !window.confirm(friendButton.confirm)) return;
+                  void friend(friendButton.action);
+                }}
+                className={pill + " border border-white/15 bg-white/[.04] hover:bg-white/10"}
+              >
+                {friendButton.text}
+              </button>
+              <div className="relative">
+                <button type="button" aria-label="Więcej opcji" aria-expanded={menu} onClick={() => setMenu((value) => !value)} className="h-11 w-11 rounded-full border border-white/15 bg-white/[.04] text-lg hover:bg-white/10">
+                  ⋯
+                </button>
+                {menu && (
+                  <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-white/10 bg-zinc-900 p-1 shadow-xl">
+                    <button type="button" onClick={() => void block()} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-red-300 hover:bg-white/5">
+                      🚫 Zablokuj gracza
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        {feedback && <p role="status" className="px-5 pb-5 text-sm text-amber-200 sm:px-8">{feedback}</p>}
+        <dl className="grid grid-cols-2 border-t border-white/[.08] sm:grid-cols-4">
+          {[
+            [profile.stats.games, "rozegrane gry"],
+            [profile.stats.wins, profile.stats.wins === 1 ? "wygrana" : "wygrane"],
+            [profile.stats.badges, "odznak"],
+            [profile.stats.distinctGames, "różnych gier"],
+          ].map(([value, text], index) => (
+            <div key={String(text)} className={"px-6 py-4 " + (index % 2 ? "border-l border-white/[.08] " : "") + (index === 2 ? "border-t border-white/[.08] sm:border-l sm:border-t-0 " : "") + (index === 3 ? "border-t border-white/[.08] sm:border-t-0" : "")}>
+              <dt className="sr-only">{text}</dt>
+              <dd className="text-2xl font-black">{value}</dd>
+              <dd className="text-xs text-zinc-400">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+        <div className="flex flex-col gap-5">
+          <section className={card + " p-6"}>
+            <h2 className={label}>O mnie</h2>
+            {profile.about ? (
+              <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-zinc-200">{profile.about}</p>
+            ) : (
+              <p className="mt-3 text-sm text-zinc-500">
+                {self ? (
+                  <>Napisz kilka słów o sobie w <Link href="/profil#profil-publiczny" className="text-violet-300">Moim profilu</Link>.</>
+                ) : (
+                  "Ten gracz nic jeszcze o sobie nie napisał."
+                )}
+              </p>
+            )}
+          </section>
+          {profile.topGames.length > 0 && (
+            <section className={card + " p-6"}>
+              <h2 className={label}>Najczęściej gra</h2>
+              <ul className="mt-4 space-y-3">
+                {profile.topGames.map((game) => {
+                  const meta = getPartyPlayGameMeta(game.gameSlug);
+                  return (
+                    <li key={game.gameSlug} className="flex items-center gap-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[.06] text-lg" aria-hidden="true">{meta.icon}</span>
+                      <span className="min-w-0 flex-1 truncate font-bold">{meta.label}</span>
+                      <span className="text-sm text-zinc-400">{game.gamesCompleted} {game.gamesCompleted === 1 ? "gra" : "gier"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className="flex flex-col gap-5">
+          <section className={card + " p-6"}>
+            <h2 className={label}>Odznaki · {profile.badges.length}</h2>
+            {profile.badges.length ? (
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {profile.badges.slice(0, 12).map((badge) => (
+                  <li key={badge.code} className="rounded-2xl bg-white/[.04] p-3">
+                    <span className="text-2xl" aria-hidden="true">{badge.icon}</span>
+                    <p className="mt-2 text-sm font-bold leading-tight">{badge.title}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-zinc-500">Pierwsze odznaki pojawią się po kilku grach.</p>
+            )}
+          </section>
+          <section className={card + " p-6"}>
+            <h2 className={label}>Ostatnie gry</h2>
+            {profile.recent.length ? (
+              <ul className="mt-2 divide-y divide-white/[.06]">
+                {profile.recent.map((game, index) => {
+                  const meta = getPartyPlayGameMeta(game.gameSlug);
+                  return (
+                    <li key={game.completedAt + index} className="flex items-center gap-3 py-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[.06] text-lg" aria-hidden="true">{meta.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold">{meta.label}</span>
+                        <span className="text-xs text-zinc-400">{shortDateLabel(game.completedAt)}</span>
+                      </span>
+                      <span className={"rounded-full px-3 py-1 text-xs font-bold " + (game.won ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[.06] text-zinc-300")}>
+                        {game.won ? "Wygrana" : game.placement ? `#${game.placement}` : "Ukończona"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-zinc-500">
+                {profile.statsAvailable ? "Brak rozegranych gier na platformie." : "Nie udało się teraz wczytać historii gier."}
+              </p>
+            )}
+          </section>
+        </div>
+      </div>
+      <p className="mt-6 text-center text-xs text-zinc-500">
+        Profil widzą tylko zalogowani gracze. Nie pokazujemy wieku, miasta ani e-maila.
+      </p>
+    </>
+  );
+}

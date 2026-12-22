@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useEffect,useState} from "react";
 import {createPartyPlayAuthClient} from "@/lib/partyplay-auth";
 import FramedAvatar from "@/components/framed-avatar";
@@ -32,6 +33,6 @@ export default function PlayerPreview({player}:{player:ChatPlayer}){
  <span className="min-w-0 flex-1 truncate font-bold">{player.display_name}</span>
  <span className="text-xs text-violet-300">{expanded?"Zwiń":"Pokaż profil"}</span>
  </button>
- {expanded&&<div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3"><MessagePlayerButton playerId={player.user_id}/>{status==="friend"?<p className="text-sm text-emerald-300">✓ Znajomi</p>:status==="loading"?<p>Sprawdzanie znajomości…</p>:status==="error"?<button onClick={()=>setRevision(v=>v+1)}>Ponów sprawdzanie</button>:<button type="button" disabled={busy} onClick={()=>void request(status==="incoming"?"accept":status==="outgoing"?"remove":"request")} className="rounded-full border border-violet-300/30 px-4 py-2.5 text-sm font-bold text-violet-200">{busy?"Zapisywanie…":status==="incoming"?"Akceptuj zaproszenie":status==="outgoing"?"Anuluj zaproszenie":"Dodaj do znajomych"}</button>}{feedback&&<p role="status" className="text-xs text-zinc-300">{feedback}</p>}</div>}
+ {expanded&&<div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3"><MessagePlayerButton playerId={player.user_id}/><Link href={"/gracz/"+encodeURIComponent(player.user_id)} className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-bold text-zinc-100 hover:bg-white/10">👤 Profil</Link>{status==="friend"?<p className="text-sm text-emerald-300">✓ Znajomi</p>:status==="loading"?<p>Sprawdzanie znajomości…</p>:status==="error"?<button onClick={()=>setRevision(v=>v+1)}>Ponów sprawdzanie</button>:<button type="button" disabled={busy} onClick={()=>void request(status==="incoming"?"accept":status==="outgoing"?"remove":"request")} className="rounded-full border border-violet-300/30 px-4 py-2.5 text-sm font-bold text-violet-200">{busy?"Zapisywanie…":status==="incoming"?"Akceptuj zaproszenie":status==="outgoing"?"Anuluj zaproszenie":"Dodaj do znajomych"}</button>}{feedback&&<p role="status" className="text-xs text-zinc-300">{feedback}</p>}</div>}
  </div>;
 }
