@@ -115,6 +115,7 @@ export async function GET(request: Request) {
     // Ranking keys are not account IDs. Only resolve the authenticated viewer here.
     let ownFrame = "classic";
     const visibleFrames = new Map<string,string>();
+    const profileIds = new Map<string,string>();
     try {
       const client = createClient(PARTYPLAY_AUTH_URL, PARTYPLAY_AUTH_KEY, {global:{headers:{Authorization:`Bearer ${accessToken}`}},auth:{persistSession:false,autoRefreshToken:false}});
       const {data,error} = await client.rpc("zagraj_visible_profile_frame",{p_other:currentUser.id});
@@ -122,7 +123,9 @@ export async function GET(request: Request) {
       const keys=ranking.slice(0,50).map(item=>item.rankingKey);
       const currentKey=ranking.find(item=>item.isCurrentUser)?.rankingKey;
       if(currentKey&&!keys.includes(currentKey))keys.push(currentKey);
-      if(keys.length){const result=await client.rpc("zagraj_ranking_frames",{p_keys:keys});if(!result.error)for(const row of result.data??[])visibleFrames.set(row.ranking_key,resolveProfileFrame(row.frame_id,15).id);}
+      if(keys.length){const result=await client.rpc("zagraj_ranking_frames",{p_keys:keys});if(!result.error)for(const row of result.data??[])visibleFrames.set(row.ranking_key,resolveProfileFrame(row.frame_id,15).id);
+        const ids=await client.rpc("zagraj_ranking_profile_ids",{p_keys:keys});
+        if(!ids.error)for(const row of ids.data??[])profileIds.set(String(row.ranking_key),String(row.user_id));}
     } catch { /* Cosmetics must not break ranking. */ }
     const ranked = ranking.map((item, index) => ({
       rankPosition: index + 1,
@@ -137,6 +140,7 @@ export async function GET(request: Request) {
       distinctGamesPlayed: item.distinctGamesPlayed,
       badges: item.totalBadges,
       isCurrentUser: item.isCurrentUser,
+      profileId: item.isCurrentUser ? currentUser.id : (profileIds.get(item.rankingKey) ?? null),
     }));
 
     const top = ranked.slice(0, 50);
