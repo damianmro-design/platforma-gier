@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { getPartyPlayGameMeta } from "@/lib/partyplay-games";
@@ -21,7 +22,12 @@ function entryText(entry: TokenEntry) {
     return `${name}${won === "won" ? " · wygrana" : ""}`;
   }
   if (entry.kind === "level") return `Nowy poziom ${entry.label ?? ""}`.trim();
-  if (entry.kind === "badge") return "Nowa odznaka";
+  if (entry.kind === "badge") {
+    const count = Number(entry.label ?? 1);
+    if (count <= 1) return "Nowa odznaka";
+    const few = count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14);
+    return `${count} ${few ? "nowe odznaki" : "nowych odznak"}`;
+  }
   if (entry.kind === "spend") return entry.label ? `Zakup: ${entry.label}` : "Zakup w sklepie";
   if (entry.kind === "refund") return "Zwrot żetonów";
   return entry.label ?? "Bonus";
@@ -32,6 +38,20 @@ function dateText(entry: TokenEntry) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+}
+
+/** Łączy kolejne wpisy „Nowa odznaka” z tego samego dnia w jeden wiersz. */
+function groupBadges(entries: TokenEntry[]) {
+  const result: TokenEntry[] = [];
+  for (const entry of entries) {
+    const last = result[result.length - 1];
+    if (entry.kind === "badge" && last?.kind === "badge" && last.at.slice(0, 10) === entry.at.slice(0, 10)) {
+      result[result.length - 1] = { ...last, amount: last.amount + entry.amount, label: String(Number(last.label ?? 1) + 1) };
+    } else {
+      result.push(entry.kind === "badge" ? { ...entry, label: "1" } : entry);
+    }
+  }
+  return result;
 }
 
 /** Saldo i historia żetonów. Przy otwarciu nalicza żetony za nowe, potwierdzone gry. */
@@ -63,7 +83,7 @@ export default function TokenWallet() {
     };
   }, []);
 
-  const history = state?.history ?? [];
+  const history = groupBadges(state?.history ?? []);
   const visible = showAll ? history : history.slice(0, 5);
   const todayPercent = state ? Math.min(100, Math.round((100 * state.today) / Math.max(1, state.dailyCap))) : 0;
 
@@ -73,7 +93,8 @@ export default function TokenWallet() {
         <div>
           <span className="text-[10px] font-black uppercase tracking-[.24em] text-amber-300">ŻETONY zaGRAj</span>
           <h2 className="mt-2 text-2xl font-black">Zdobywasz je za granie</h2>
-          <p className="mt-1 text-sm text-zinc-400">Żetonów nie da się kupić. Wkrótce wydasz je w sklepie na wygląd profilu i prezenty.</p>
+          <p className="mt-1 text-sm text-zinc-400">Żetonów nie da się kupić. Wydasz je w sklepie na okładkę profilu i prezenty dla innych graczy.</p>
+          <Link href="/sklep" className="mt-3 inline-block rounded-full bg-amber-300 px-5 py-2.5 text-sm font-black text-amber-950 hover:bg-amber-200">🛒 Przejdź do sklepu</Link>
         </div>
         <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
           <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-amber-500 text-lg font-black text-amber-950" aria-hidden="true">Ż</span>

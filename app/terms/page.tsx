@@ -189,6 +189,12 @@ export default function TermsPage() {
           wartości pieniężnej. Za gry i wygrane obowiązuje dzienny limit żetonów.
         </p>
         <p>
+          Za żetony można kupić okładkę profilu albo wysłać innemu graczowi prezent.
+          Prezent widać na profilu obdarowanej osoby razem z nazwą nadawcy. Obdarowana
+          osoba może ukryć prezent. Wydanych żetonów nie zwracamy, chyba że zakup nie
+          doszedł do skutku z przyczyn technicznych.
+        </p>
+        <p>
           W razie nabijania żetonów w sposób niezgodny z zasadami gry, na przykład przez
           sztuczne rozgrywki, Usługodawca może odebrać nienależnie naliczone żetony.
         </p>

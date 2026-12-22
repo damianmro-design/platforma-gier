@@ -83,6 +83,12 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-tokens.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-tokens.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-tokens-tests.sql
+      - name: Apply and test shop
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-shop.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-shop.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-shop-tests.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/zagraj-public-profile-tests.sql
       - name: Verify Realtime publication migration
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create publication supabase_realtime;'

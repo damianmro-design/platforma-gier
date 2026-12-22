@@ -102,6 +102,17 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     })),
     topGames: games.slice(0, 4),
     statsAvailable: stats !== null,
+    cover: text(raw.cover),
+    giftsTotal: Number(raw.giftsTotal ?? 0),
+    gifts: Array.isArray(raw.gifts)
+      ? (raw.gifts as Array<Record<string, unknown>>).map((gift) => ({
+          id: Number(gift.id),
+          item: String(gift.item ?? ""),
+          at: String(gift.at ?? ""),
+          fromId: typeof gift.fromId === "string" ? gift.fromId : null,
+          fromName: String(gift.fromName ?? "Gracz"),
+        }))
+      : [],
   };
 
   return NextResponse.json(profile, { headers: NO_STORE });
