@@ -48,7 +48,7 @@ export default async function AktaNocyPage() {
           </div>
         </header>
 
-        <section className="mx-auto grid max-w-7xl gap-8 px-5 pb-14 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.02fr_.98fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-12">
+        <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-14 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.02fr_.98fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-12">
           <div className="lg:pt-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-red-400/20 bg-red-950/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-orange-200">
               <span className="h-2 w-2 rounded-full bg-red-400 shadow-[0_0_14px_rgba(248,113,113,.8)]" />
@@ -159,7 +159,7 @@ export default async function AktaNocyPage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 xl:grid-cols-2">
+            <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2">
               <article className="rounded-[2rem] border border-orange-200/12 bg-[#140b08] p-5 shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:p-7">
                 <AktaNocyCoverArtwork />
                 <div className="mt-6">
@@ -342,12 +342,12 @@ export default async function AktaNocyPage() {
               <p className="text-[10px] font-black uppercase tracking-[.26em] text-orange-300/65">
                 Skalowanie 5–12 osób
               </p>
-              <h2 className="mt-3 text-2xl font-black">Sprawa ma działać niezależnie od wielkości ekipy.</h2>
+              <h2 className="mt-3 text-2xl font-black">Działa w 5 osób i w 12.</h2>
               <p className="mt-4 text-sm leading-7 text-orange-50/50">
-                Rdzeń historii opiera się na 5 kluczowych postaciach. Przy większej
-                liczbie graczy dochodzą świadkowie, osoby z pobocznymi sekretami i
-                dodatkowe relacje. Jeśli danej postaci nie ma w pokoju, jej
-                niezbędny trop przejmuje system i trafia do paczki dowodowej.
+                Każda sprawa ma 5 głównych postaci. W większej ekipie dochodzą
+                świadkowie i osoby z własnymi sekretami. Jeśli jakiejś postaci nikt
+                nie gra, jej ważny trop i tak pojawi się w dowodach, więc niczego
+                nie przegapicie.
               </p>
             </div>
 
@@ -355,34 +355,18 @@ export default async function AktaNocyPage() {
               <p className="text-[10px] font-black uppercase tracking-[.26em] text-red-300">
                 Inspiracja true crime
               </p>
-              <h2 className="mt-3 text-2xl font-black">Bierzemy mechanizmy śledcze, nie kopiujemy prawdziwych ofiar.</h2>
+              <h2 className="mt-3 text-2xl font-black">Fikcyjne sprawy, prawdziwe metody śledcze.</h2>
               <p className="mt-4 text-sm leading-7 text-orange-50/50">
-                Sprawy będą fikcyjne, ale konstruowane z elementów znanych z
-                prawdziwych dochodzeń: upozorowanych scen, błędnych alibi,
-                logów telefonu, monitoringu, finansów, luk czasowych, świadków
-                i dowodów, które na początku znaczą coś innego niż na końcu.
+                Wszystkie sprawy są wymyślone, ale zbudowane jak prawdziwe
+                dochodzenia: upozorowane sceny, fałszywe alibi, logi telefonu,
+                monitoring, finanse, luki w czasie, świadkowie i dowody, które na
+                początku znaczą coś innego niż na końcu.
               </p>
             </div>
           </div>
         </section>
 
         <GamePageCmsSections slug="akta-nocy" />
-        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
-          <div className="rounded-[2rem] border border-orange-200/12 bg-[linear-gradient(110deg,rgba(127,29,29,.24),rgba(124,45,18,.16),rgba(0,0,0,.1))] p-7 sm:p-10">
-            <p className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
-              Sprawa #001
-            </p>
-            <h2 className="mt-3 max-w-3xl text-3xl font-black tracking-[-.045em] sm:text-4xl">
-              Pełne śledztwo od tajnych akt do finałowego ujawnienia.
-            </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/50">
-              Pokój obsługuje 5–12 graczy bez drużyn. Role są przydzielane
-              automatycznie, akta pozostają prywatne, a prowadzący odsłania
-              kolejne dowody, przesłuchania, rekonstrukcję, akt oskarżenia
-              i finał sprawy.
-            </p>
-          </div>
-        </section>
       </div>
     </main>
   );

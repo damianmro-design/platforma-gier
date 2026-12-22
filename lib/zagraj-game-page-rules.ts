@@ -42,10 +42,10 @@ export const GAME_PAGE_RULES = {
   ],
   "va-banque": [
   ["01", "Poznaj kategorię", "Najpierw widzisz tylko kategorię. Pytanie pozostaje ukryte do końca licytacji."],
-  ["02", "Zalicytuj albo spasuj", "W zwykłej rundzie stawiasz maksymalnie 50% kapitału. PAS oznacza stawkę 0 pkt. Nie możesz stracić ostatnich 100 pkt przed finałem."],
+  ["02", "Zalicytuj albo spasuj", "W zwykłej rundzie stawiasz od 100 pkt do 50% kapitału, w krokach co 50. PAS oznacza stawkę 0 pkt. Przed finałem zawsze zostaje Ci co najmniej 100 pkt."],
   ["03", "Odpowiedz za swoją stawkę", "Najwyższa oferta przejmuje pytanie. Dobra odpowiedź dodaje stawkę, zła odejmuje ją od kapitału."],
-  ["04", "Poluj na błąd", "Po złej odpowiedzi pierwszy z pozostałych graczy może przejąć pytanie. Ryzyko to zwykle połowa poprzedniej stawki, minimum 50 pkt i nigdy więcej niż posiadany kapitał."],
-  ["05", "Rozstrzygnij remis", "Jeśli najwyższe oferty są równe, tylko remisujący podbijają albo pasują. Gdy nadal nie ma rozstrzygnięcia, wybiera serwer."],
+  ["04", "Poluj na błąd", "Po złej odpowiedzi najszybszy z pozostałych graczy może przejąć pytanie. Ryzykuje połowę poprzedniej stawki (minimum 50 pkt), ale zawsze zostaje mu co najmniej 100 pkt."],
+  ["05", "Rozstrzygnij remis", "Jeśli najwyższe oferty są równe, tylko remisujący podbijają albo pasują. Gdy nadal jest remis, gra losuje, kto odpowiada."],
   ["06", "Zagraj finał", "Każdy prywatnie stawia od 0 do 100% swojego kapitału, a potem wszyscy odpowiadają na to samo finałowe pytanie."],
 ],
   "zakrecone-haslo": [
