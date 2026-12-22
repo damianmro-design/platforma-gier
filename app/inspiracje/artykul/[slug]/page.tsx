@@ -1,5 +1,6 @@
 import { PlayCard } from "@/components/inspiration-cards";
 import InspirationBreadcrumbs from "@/components/inspiration-breadcrumbs";
+import ShareInvite from "@/components/share-invite";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +15,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!a) return {title:"Nie znaleziono artykułu",robots:{index:false,follow:false}};
  const canonical=`/inspiracje/artykul/${a.slug}`;
  return {title:a.seo_title,description:a.description,alternates:{canonical},
- openGraph:{type:"article",title:a.seo_title,description:a.description,url:canonical,publishedTime:a.published_at,modifiedTime:a.updated_at,locale:"pl_PL",siteName:"zaGRAj"}};
+ openGraph:{type:"article",title:a.seo_title,description:a.description,url:canonical,publishedTime:a.published_at,modifiedTime:a.updated_at,locale:"pl_PL",siteName:"zaGRAj"},twitter:{card:"summary_large_image"}};
 }
 export default async function ArticlePage({params}:Props){
  const {slug}=await params;
@@ -41,13 +42,14 @@ export default async function ArticlePage({params}:Props){
   return {Tag,content,cards,i};
  });
  const url=`${SITE_URL}/inspiracje/artykul/${a.slug}`;
- const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,publisher:{"@type":"Organization",name:"zaGRAj",url:SITE_URL}};
+ const schema={"@context":"https://schema.org","@type":"Article",headline:a.title,description:a.description,datePublished:a.published_at,dateModified:a.updated_at,inLanguage:"pl",mainEntityOfPage:url,image:`${url}/opengraph-image`,publisher:{"@type":"Organization",name:"zaGRAj",url:SITE_URL}};
  return <main className="mx-auto max-w-3xl px-5 py-12">
  <InspirationBreadcrumbs items={[{name:"zaGRAj",href:"/"},{name:"Inspiracje",href:"/inspiracje"},...(category?[{name:category.name,href:`/inspiracje/kategoria/${category.slug}`}]:[]),{name:a.title,href:`/inspiracje/artykul/${a.slug}`}]} />
  <article className="mt-8">
  <h1 className="text-balance text-3xl font-black sm:text-4xl">{a.title}</h1>
  <p className="mt-4 text-lg">{a.description}</p>
  <time className="mt-4 block text-sm" dateTime={a.published_at}>{new Date(a.published_at).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</time>
+ <a href="#wyslij" className="mt-5 inline-block rounded-2xl bg-[#fbd84c] px-6 py-3.5 font-black! text-[#14110a]! transition hover:bg-[#ffe780]">Wyślij ekipie</a>
  <div className="mt-8 space-y-4 leading-relaxed">
  {blocks.map(({Tag,content,i})=><div key={i}>
   <Tag className={Tag==="p"?"whitespace-pre-wrap text-slate-200":"mt-9 text-2xl font-black"}>{content}</Tag>
@@ -55,6 +57,7 @@ export default async function ArticlePage({params}:Props){
  </div>)}
  </div>
  </article>
+ <ShareInvite url={url} title={a.title}/>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
  <aside className="mt-10 rounded-2xl border border-violet-400/40 bg-violet-500/10 p-6"><h2 className="text-xl font-bold">Czas zagrać!</h2><Link className="underline" href="/">Zobacz gry na zaGRAj</Link></aside>
   {games.filter(g=>!shown.has(g.slug)).map(g=><PlayCard key={g.slug} game={g}/>)}
