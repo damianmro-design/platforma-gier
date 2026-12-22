@@ -1119,7 +1119,7 @@ export async function getMyPartyPlayPlatformStats(
   });
 
   const { data, error } = await supabase.rpc("get_my_partyplay_platform_stats", {
-    p_history_limit: Math.min(Math.max(options?.historyLimit ?? 10, 1), 50),
+    p_history_limit: Math.min(Math.max(options?.historyLimit ?? 10, 1), 200),
     p_history_offset: Math.max(options?.historyOffset ?? 0, 0),
     p_game_slug: options?.gameSlug?.trim() || null,
   });
