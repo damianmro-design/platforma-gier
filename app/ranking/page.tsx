@@ -19,6 +19,7 @@ type RankingEntry = {
   distinctGamesPlayed: number;
   badges: number;
   isCurrentUser: boolean;
+  profileId?: string | null;
 };
 
 type RankingResponse = {
@@ -28,6 +29,15 @@ type RankingResponse = {
   tieBreakers: string[];
 };
 
+
+function ProfileLink({ entry, className, children }: { entry: RankingEntry; className?: string; children: React.ReactNode }) {
+  if (!entry.profileId) return <div className={className}>{children}</div>;
+  return (
+    <Link href={`/gracz/${entry.profileId}`} className={className} aria-label={`Profil gracza ${entry.displayName}`}>
+      {children}
+    </Link>
+  );
+}
 
 function medal(position: number) {
   if (position === 1) return "🥇";
@@ -163,22 +173,22 @@ export default function ZagrajRankingPage() {
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center gap-3">
+                  <ProfileLink entry={entry} className="group mt-4 flex items-center gap-3 rounded-2xl">
                     <FramedAvatar id={entry.avatar} size={44} frameId={entry.frameId} verifiedLevel={15}/>
                     <div className="min-w-0">
-                      <strong className="block truncate text-lg font-black">
+                      <strong className="block truncate text-lg font-black group-hover:text-violet-200 group-hover:underline">
                         {entry.displayName}
                       </strong>
-                      <span className="text-[10px] font-black text-zinc-500">
+                      <span className="text-[11px] font-black text-zinc-500">
                         Poziom {entry.level} · {entry.levelTitle}
                       </span>
                     </div>
-                  </div>
+                  </ProfileLink>
 
                   <strong className="mt-5 block text-3xl font-black tracking-[-.04em] text-amber-200">
                     {entry.xp} XP
                   </strong>
-                  {!entry.isCurrentUser && <Link href={"/wiadomosci?q="+encodeURIComponent(entry.displayName)} className="mt-3 inline-block text-xs font-bold text-violet-300">Znajdź w zaGADAj</Link>}
+                  {entry.profileId && <Link href={`/gracz/${entry.profileId}`} className="mt-3 inline-block text-xs font-bold text-violet-300 hover:text-violet-200">{entry.isCurrentUser ? "Mój profil publiczny →" : "Zobacz profil →"}</Link>}
 
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <div className="rounded-xl border border-white/8 bg-black/15 p-2 text-center">
@@ -222,11 +232,11 @@ export default function ZagrajRankingPage() {
                       {entry.rankPosition}
                     </strong>
 
-                    <div className="flex min-w-0 items-center gap-3">
+                    <ProfileLink entry={entry} className="group flex min-w-0 items-center gap-3 rounded-xl">
                       <FramedAvatar id={entry.avatar} size={28} frameId={entry.frameId} verifiedLevel={15}/>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <strong className="truncate text-sm font-black">
+                          <strong className="truncate text-sm font-black group-hover:text-violet-200 group-hover:underline">
                             {entry.displayName}
                           </strong>
                           {entry.isCurrentUser && (
@@ -238,9 +248,9 @@ export default function ZagrajRankingPage() {
                         <span className="text-[9px] text-zinc-600">
                           Poziom {entry.level} · {entry.levelTitle}
                         </span>
-                        {!entry.isCurrentUser && <Link href={"/wiadomosci?q="+encodeURIComponent(entry.displayName)} className="block text-xs text-violet-300">Znajdź w zaGADAj</Link>}
+                        {entry.profileId && <span className="block text-xs text-violet-300">Zobacz profil →</span>}
                       </div>
-                    </div>
+                    </ProfileLink>
 
                     <strong className="text-right text-sm font-black text-violet-100 sm:text-center">
                       {entry.xp} XP
