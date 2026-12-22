@@ -13,6 +13,14 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000031'
 -- Zakup okładki za 150: zostaje 150, okładka ustawiona, drugi zakup odrzucony.
 do $$ begin if public.zagraj_shop_buy('cover-neon')<>150 then raise exception 'wrong balance after buy'; end if; end $$;
 do $$ begin begin perform public.zagraj_shop_buy('cover-neon'); exception when others then if sqlerrm<>'ALREADY_OWNED' then raise; end if; return; end; raise exception 'bought twice'; end $$;
+-- Okładka za poziom: Mięta (poziom 2) niedostępna na poziomie 1, dostępna po awansie, nie da się jej kupić.
+do $$ begin begin perform public.zagraj_shop_set_cover('cover-mint'); exception when others then if sqlerrm<>'NOT_OWNED' then raise; end if; return; end; raise exception 'level cover without level'; end $$;
+do $$ begin begin perform public.zagraj_shop_buy('cover-mint'); exception when others then if sqlerrm<>'ITEM_NOT_FOUND' then raise; end if; return; end; raise exception 'level cover bought'; end $$;
+reset role;
+insert into public.zagraj_reward_levels(user_id,verified_level) values ('00000000-0000-0000-0000-000000000031',2);
+set local role authenticated;
+select public.zagraj_shop_set_cover('cover-mint');
+select public.zagraj_shop_set_cover('cover-neon');
 -- Za mało żetonów na Legendę (600).
 do $$ begin begin perform public.zagraj_shop_buy('cover-legend'); exception when others then if sqlerrm<>'NOT_ENOUGH_TOKENS' then raise; end if; return; end; raise exception 'bought without tokens'; end $$;
 -- Nie można ustawić nieposiadanej okładki ani kupić prezentu jako okładki.

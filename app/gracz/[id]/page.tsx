@@ -197,6 +197,8 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
     <>
       <section className={card + " overflow-hidden"}>
         <div className="relative h-36 sm:h-48" style={{ background: coverStyle(profile.cover) }}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#0d0f1e]/70" />
           {self && (
             <div className="absolute right-4 top-4 flex gap-2">
               <Link href="/sklep" className="rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur hover:bg-black/60">🎨 Zmień okładkę</Link>
@@ -220,11 +222,11 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
             <p className="mt-2 text-sm text-zinc-300">
               {mood ? (
                 <>Nastrój: <strong className="text-white">{mood.icon} {mood.label}</strong></>
-              ) : (
-                <span className="text-zinc-500">{self ? "Nie wybrałeś jeszcze nastroju" : "Bez nastroju"}</span>
-              )}
+              ) : self ? (
+                <Link href="/profil#profil-publiczny" className="text-violet-300 hover:text-violet-200">+ Ustaw nastrój</Link>
+              ) : null}
               {favorite && (
-                <> · Ulubiona gra: <strong className="text-white">{favorite.label}</strong></>
+                <>{mood || self ? " · " : ""}Ulubiona gra: <strong className="text-white">{favorite.label}</strong></>
               )}
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-zinc-400">

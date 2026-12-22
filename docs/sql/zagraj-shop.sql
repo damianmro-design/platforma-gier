@@ -10,9 +10,19 @@ create table if not exists public.zagraj_shop_items (
  sort_order integer not null default 0,
  active boolean not null default true
 );
+alter table public.zagraj_shop_items add column if not exists unlock_level integer check (unlock_level is null or unlock_level between 1 and 15);
+alter table public.zagraj_shop_items drop constraint if exists zagraj_shop_items_price_check;
+alter table public.zagraj_shop_items add constraint zagraj_shop_items_price_check check (price between 0 and 100000 and (price > 0 or unlock_level is not null));
 alter table public.zagraj_shop_items enable row level security;
 revoke all on public.zagraj_shop_items from public, anon, authenticated;
 
+-- Darmowe okładki za poziom (unlock_level) i okładki za żetony.
+insert into public.zagraj_shop_items(id,category,name,price,sort_order,unlock_level) values
+ ('cover-mint','cover','Mięta',0,1,2),
+ ('cover-lavender','cover','Lawenda',0,2,4),
+ ('cover-volcano','cover','Wulkan',0,3,6),
+ ('cover-galaxy','cover','Galaktyka',0,4,10)
+on conflict (id) do update set category=excluded.category, name=excluded.name, price=excluded.price, sort_order=excluded.sort_order, unlock_level=excluded.unlock_level;
 insert into public.zagraj_shop_items(id,category,name,price,sort_order) values
  ('cover-neon','cover','Neon',150,10),
  ('cover-ocean','cover','Ocean',150,20),
@@ -80,11 +90,19 @@ begin
 end $$;
 revoke all on function public.zagraj_spend_tokens(uuid,integer,text,text) from public, anon, authenticated, service_role;
 
+create or replace function public.zagraj_cover_available(p_user uuid, p_item text) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.zagraj_shop_owned o where o.user_id=p_user and o.item_id=p_item)
+  or exists(select 1 from public.zagraj_shop_items i where i.id=p_item and i.active and i.category='cover' and i.unlock_level is not null
+   and i.unlock_level <= coalesce((select verified_level from public.zagraj_reward_levels where user_id=p_user),1))
+$$;
+revoke all on function public.zagraj_cover_available(uuid,text) from public, anon, authenticated;
+
 create or replace function public.zagraj_shop_buy(p_item text) returns integer
 language plpgsql security definer set search_path='' as $$
 declare v_user uuid := public.zagraj_require_player(); v_item record; v_left integer;
 begin
- select * into v_item from public.zagraj_shop_items where id=p_item and active and category='cover';
+ select * into v_item from public.zagraj_shop_items where id=p_item and active and category='cover' and unlock_level is null;
  if not found then raise exception 'ITEM_NOT_FOUND'; end if;
  perform pg_advisory_xact_lock(hashtextextended('zagraj_tokens:'||v_user::text, 0));
  if exists(select 1 from public.zagraj_shop_owned where user_id=v_user and item_id=p_item) then raise exception 'ALREADY_OWNED'; end if;
@@ -101,7 +119,7 @@ language plpgsql security definer set search_path='' as $$
 declare v_user uuid := public.zagraj_require_player();
 begin
  if p_item is null then delete from public.zagraj_profile_cover where user_id=v_user; return; end if;
- if not exists(select 1 from public.zagraj_shop_owned where user_id=v_user and item_id=p_item) then raise exception 'NOT_OWNED'; end if;
+ if not public.zagraj_cover_available(v_user,p_item) then raise exception 'NOT_OWNED'; end if;
  insert into public.zagraj_profile_cover(user_id,item_id) values(v_user,p_item) on conflict(user_id) do update set item_id=excluded.item_id;
 end $$;
 revoke all on function public.zagraj_shop_set_cover(text) from public, anon, authenticated;
@@ -142,8 +160,9 @@ language sql stable security definer set search_path='' as $$
  select case when auth.uid() is null or coalesce(auth.jwt()->>'is_anonymous','true')<>'false' then null else jsonb_build_object(
   'balance', coalesce((select sum(amount) from public.zagraj_token_ledger where user_id=auth.uid()),0),
   'cover', (select item_id from public.zagraj_profile_cover where user_id=auth.uid()),
-  'items', coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'category',i.category,'name',i.name,'price',i.price,
-     'owned', exists(select 1 from public.zagraj_shop_owned o where o.user_id=auth.uid() and o.item_id=i.id)) order by i.category, i.sort_order)
+  'level', coalesce((select verified_level from public.zagraj_reward_levels where user_id=auth.uid()),1),
+  'items', coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'category',i.category,'name',i.name,'price',i.price,'unlockLevel',i.unlock_level,
+     'owned', public.zagraj_cover_available(auth.uid(),i.id)) order by i.category, i.sort_order)
    from public.zagraj_shop_items i where i.active),'[]'::jsonb),
   'giftsSentToday', (select count(*) from public.zagraj_gifts where sender_id=auth.uid() and created_at>now()-interval '1 day')
  ) end
@@ -181,7 +200,7 @@ begin
   'canMessage', p_user<>v_me and (coalesce(s.contact_mode,'none')='everyone' or v_friend='friend'),
   'active', p_user<>v_me and v_friend='friend' and coalesce(s.share_activity,false)
             and exists(select 1 from public.zagadaj_activity a where a.user_id=p_user and a.seen_at>now()-interval '90 seconds'),
-  'cover', (select c.item_id from public.zagraj_profile_cover c join public.zagraj_shop_owned o on o.user_id=c.user_id and o.item_id=c.item_id where c.user_id=p_user),
+  'cover', (select c.item_id from public.zagraj_profile_cover c where c.user_id=p_user and public.zagraj_cover_available(p_user,c.item_id)),
   'giftsTotal', (select count(*) from public.zagraj_gifts gf where gf.recipient_id=p_user and not gf.hidden),
   'gifts', coalesce((select jsonb_agg(jsonb_build_object('id',x.id,'item',x.item_id,'at',x.created_at,
       'fromId', case when x.blocked then null else x.sender_id end,

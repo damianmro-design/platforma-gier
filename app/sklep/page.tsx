@@ -126,41 +126,29 @@ export default function ShopPage() {
 
             {tab === "cover" && (
               <>
-                <p className="mt-4 text-sm text-zinc-400">Okładka to tło nad Twoim profilem. Kupujesz ją raz i możesz zmieniać w dowolnej chwili.</p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <article className={card + " overflow-hidden"}>
-                    <div className="h-28" style={{ background: coverStyle(null) }} />
-                    <div className="p-4">
-                      <h3 className="font-black">Podstawowa</h3>
-                      <p className="mt-1 text-sm text-zinc-400">Darmowa okładka zaGRAj.</p>
-                      <button type="button" disabled={!state.cover || Boolean(busy)} onClick={() => void setCover(null)}
-                        className="mt-4 min-h-11 w-full rounded-full bg-white/[.08] text-sm font-bold disabled:opacity-60">
-                        {!state.cover ? "✓ Ustawiona" : "Ustaw"}
-                      </button>
-                    </div>
-                  </article>
-                  {items.map((item) => {
-                    const active = state.cover === item.id;
+                <p className="mt-4 text-sm text-zinc-400">Okładka to tło nad Twoim profilem. Część odblokowujesz za darmo, awansując na kolejne poziomy, a część kupujesz za żetony. Zmieniasz je w dowolnej chwili.</p>
+                <h2 className="mt-6 text-sm font-black uppercase tracking-[0.16em] text-zinc-400">Za poziom · darmowe</h2>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <CoverCard name="Podstawowa" style={coverStyle(null)} note="Dla każdego" active={!state.cover}
+                    action={!state.cover ? null : { text: "Ustaw na profilu", onClick: () => void setCover(null) }} busy={Boolean(busy)} />
+                  {items.filter((item) => item.unlockLevel).map((item) => (
+                    <CoverCard key={item.id} name={item.name} style={coverStyle(item.id)} active={state.cover === item.id} busy={Boolean(busy)}
+                      note={item.owned ? "Odblokowana" : `🔒 od poziomu ${item.unlockLevel}`}
+                      action={item.owned && state.cover !== item.id ? { text: "Ustaw na profilu", onClick: () => void setCover(item.id) } : null}
+                      locked={!item.owned} />
+                  ))}
+                </div>
+                <h2 className="mt-8 text-sm font-black uppercase tracking-[0.16em] text-zinc-400">Za żetony</h2>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.filter((item) => !item.unlockLevel).map((item) => {
                     const affordable = state.balance >= item.price;
+                    const active = state.cover === item.id;
                     return (
-                      <article key={item.id} className={card + " overflow-hidden" + (active ? " ring-2 ring-violet-400" : "")}>
-                        <div className="h-28" style={{ background: coverStyle(item.id) }} />
-                        <div className="p-4">
-                          <h3 className="font-black">{item.name}</h3>
-                          <p className="mt-1 text-sm text-zinc-400">{item.owned ? "Twoja okładka" : `${item.price} żetonów`}</p>
-                          {item.owned ? (
-                            <button type="button" disabled={active || Boolean(busy)} onClick={() => void setCover(item.id)}
-                              className="mt-4 min-h-11 w-full rounded-full bg-emerald-500/15 text-sm font-bold text-emerald-200 disabled:opacity-80">
-                              {active ? "✓ Ustawiona" : "Ustaw na profilu"}
-                            </button>
-                          ) : (
-                            <button type="button" disabled={!affordable || Boolean(busy)} onClick={() => void buy(item)}
-                              className="mt-4 min-h-11 w-full rounded-full bg-violet-600 text-sm font-bold text-white hover:bg-violet-500 disabled:bg-white/[.06] disabled:text-zinc-400">
-                              {busy === item.id ? "Kupowanie…" : affordable ? `Kup za ${item.price} Ż` : `${item.price} Ż · za mało`}
-                            </button>
-                          )}
-                        </div>
-                      </article>
+                      <CoverCard key={item.id} name={item.name} style={coverStyle(item.id)} active={active} busy={Boolean(busy)}
+                        note={item.owned ? "Twoja okładka" : `${item.price} żetonów`}
+                        action={item.owned
+                          ? active ? null : { text: "Ustaw na profilu", onClick: () => void setCover(item.id) }
+                          : { text: busy === item.id ? "Kupowanie…" : affordable ? `Kup za ${item.price} Ż` : `${item.price} Ż · za mało`, onClick: () => void buy(item), primary: true, disabled: !affordable }} />
                     );
                   })}
                 </div>
@@ -191,5 +179,28 @@ export default function ShopPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function CoverCard({ name, style, note, active, action, busy, locked = false }: {
+  name: string; style: string; note: string; active: boolean; busy: boolean; locked?: boolean;
+  action: { text: string; onClick: () => void; primary?: boolean; disabled?: boolean } | null;
+}) {
+  return (
+    <article className={card + " overflow-hidden" + (active ? " ring-2 ring-violet-400" : "")}>
+      <div className={"relative h-28" + (locked ? " opacity-50 grayscale-[40%]" : "")} style={{ background: style }}>
+        {active && <span className="absolute left-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs font-bold backdrop-blur">✓ Na Twoim profilu</span>}
+      </div>
+      <div className="p-4">
+        <h3 className="font-black">{name}</h3>
+        <p className="mt-1 text-sm text-zinc-400">{note}</p>
+        {action && (
+          <button type="button" disabled={busy || action.disabled} onClick={action.onClick}
+            className={"mt-4 min-h-11 w-full rounded-full text-sm font-bold disabled:opacity-60 " + (action.primary ? "bg-violet-600 text-white hover:bg-violet-500 disabled:bg-white/[.06] disabled:text-zinc-400" : "bg-white/[.08] hover:bg-white/[.12]")}>
+            {action.text}
+          </button>
+        )}
+      </div>
+    </article>
   );
 }
