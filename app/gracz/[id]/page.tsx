@@ -9,6 +9,8 @@ import { openChat, setBlock } from "@/lib/zagadaj-client";
 import { getPartyPlayGameMeta } from "@/lib/partyplay-games";
 import { moodText } from "@/lib/zagraj-moods";
 import { memberSinceLabel, shortDateLabel, type PublicProfile } from "@/lib/zagraj-public-profile";
+import { coverStyle, giftIcon } from "@/lib/zagraj-shop";
+import GiftDialog from "@/components/gift-dialog";
 
 type LoadState =
   | { kind: "loading" }
@@ -25,9 +27,12 @@ export default function PublicProfilePage() {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [revision, setRevision] = useState(0);
 
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
-    setState({ kind: "loading" });
+    // Przy odświeżeniu tego samego profilu (np. po wysłaniu prezentu) nie chowamy go na czas ładowania.
+    if (loadedId !== id) setState({ kind: "loading" });
     void (async () => {
       try {
         const client = createPartyPlayAuthClient();
@@ -49,6 +54,7 @@ export default function PublicProfilePage() {
         }
         if (!response.ok) return setState({ kind: "error" });
         setState({ kind: "ready", profile: (await response.json()) as PublicProfile });
+        setLoadedId(id);
       } catch {
         if (active) setState({ kind: "error" });
       }
@@ -56,6 +62,7 @@ export default function PublicProfilePage() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, revision]);
 
   useEffect(() => {
@@ -117,6 +124,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [menu, setMenu] = useState(false);
+  const [gift, setGift] = useState(false);
   const self = profile.friendStatus === "self";
   const mood = moodText(profile.moodPreset, profile.moodCustom);
   const favorite = profile.favoriteGame ? getPartyPlayGameMeta(profile.favoriteGame) : null;
@@ -167,6 +175,13 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
     }
   }
 
+  async function hideGift(giftId: number) {
+    if (!window.confirm("Ukryć ten prezent na Twoim profilu?")) return;
+    const { error } = await createPartyPlayAuthClient().rpc("zagraj_hide_gift", { p_gift: giftId });
+    if (error) setFeedback("Nie udało się ukryć prezentu.");
+    else onChanged();
+  }
+
   const friendButton =
     profile.friendStatus === "friend"
       ? { text: "✓ Znajomi", action: "remove" as const, confirm: "Usunąć z grona znajomych?" }
@@ -181,11 +196,12 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
   return (
     <>
       <section className={card + " overflow-hidden"}>
-        <div className="relative h-36 bg-[radial-gradient(circle_at_20%_20%,#c026d3_0,transparent_45%),linear-gradient(120deg,#7c3aed,#4338ca_45%,#0891b2)] sm:h-48">
+        <div className="relative h-36 sm:h-48" style={{ background: coverStyle(profile.cover) }}>
           {self && (
-            <Link href="/profil#profil-publiczny" className="absolute right-4 top-4 rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur hover:bg-black/60">
-              ✏️ Edytuj profil
-            </Link>
+            <div className="absolute right-4 top-4 flex gap-2">
+              <Link href="/sklep" className="rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur hover:bg-black/60">🎨 Zmień okładkę</Link>
+              <Link href="/profil#profil-publiczny" className="rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur hover:bg-black/60">✏️ Edytuj profil</Link>
+            </div>
           )}
         </div>
         <div className="flex flex-col gap-5 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">
@@ -236,6 +252,9 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
               >
                 {friendButton.text}
               </button>
+              <button type="button" disabled={busy} onClick={() => setGift(true)} className={pill + " border border-amber-300/30 bg-amber-300/10 text-amber-100 hover:bg-amber-300/20"}>
+                🎁 Prezent
+              </button>
               <div className="relative">
                 <button type="button" aria-label="Więcej opcji" aria-expanded={menu} onClick={() => setMenu((value) => !value)} className="h-11 w-11 rounded-full border border-white/15 bg-white/[.04] text-lg hover:bg-white/10">
                   ⋯
@@ -251,13 +270,17 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
             </div>
           )}
         </div>
+        {gift && (
+          <GiftDialog recipientId={profile.userId} recipientName={profile.displayName} onClose={() => setGift(false)}
+            onSent={() => { setGift(false); setFeedback("🎁 Prezent wysłany!"); onChanged(); }} />
+        )}
         {feedback && <p role="status" className="px-5 pb-5 text-sm text-amber-200 sm:px-8">{feedback}</p>}
         <dl className="grid grid-cols-2 border-t border-white/[.08] sm:grid-cols-4">
           {[
             [profile.stats.games, "rozegrane gry"],
             [profile.stats.wins, profile.stats.wins === 1 ? "wygrana" : "wygrane"],
             [profile.stats.badges, "odznak"],
-            [profile.stats.distinctGames, "różnych gier"],
+            [profile.giftsTotal, "prezentów"],
           ].map(([value, text], index) => (
             <div key={String(text)} className={"px-6 py-4 " + (index % 2 ? "border-l border-white/[.08] " : "") + (index === 2 ? "border-t border-white/[.08] sm:border-l sm:border-t-0 " : "") + (index === 3 ? "border-t border-white/[.08] sm:border-t-0" : "")}>
               <dt className="sr-only">{text}</dt>
@@ -303,6 +326,27 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
           )}
         </div>
         <div className="flex flex-col gap-5">
+          <section className={card + " p-6"}>
+            <h2 className={label}>Prezenty · {profile.giftsTotal}</h2>
+            {profile.gifts.length ? (
+              <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+                {profile.gifts.map((item) => (
+                  <li key={item.id} className="group relative rounded-2xl bg-white/[.04] p-3 text-center">
+                    <span className="text-3xl" aria-hidden="true">{giftIcon(item.item)}</span>
+                    <p className="mt-1 truncate text-xs text-zinc-400">
+                      od {item.fromId ? <Link href={`/gracz/${item.fromId}`} className="font-bold text-zinc-100 hover:text-violet-300">{item.fromName}</Link> : <strong className="text-zinc-100">{item.fromName}</strong>}
+                    </p>
+                    {self && (
+                      <button type="button" onClick={() => void hideGift(item.id)} aria-label="Ukryj prezent" title="Ukryj prezent na profilu"
+                        className="absolute right-1 top-1 hidden h-6 w-6 rounded-full bg-black/50 text-xs group-hover:block group-focus-within:block">×</button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-zinc-500">{self ? "Nie masz jeszcze prezentów. Znajomi mogą Ci je wysłać z Twojego profilu." : "Bądź pierwszą osobą, która wyśle prezent!"}</p>
+            )}
+          </section>
           <section className={card + " p-6"}>
             <h2 className={label}>Odznaki · {profile.badges.length}</h2>
             {profile.badges.length ? (

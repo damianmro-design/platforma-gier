@@ -19,6 +19,9 @@ export type PublicProfile = {
   recent: Array<{ gameSlug: string; placement: number | null; won: boolean; completedAt: string }>;
   topGames: Array<{ gameSlug: string; gamesCompleted: number; wins: number }>;
   statsAvailable: boolean;
+  cover: string | null;
+  giftsTotal: number;
+  gifts: Array<{ id: number; item: string; at: string; fromId: string | null; fromName: string }>;
 };
 
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];

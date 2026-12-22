@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { coverStyle, giftIcon, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
+import { TOKEN_RULES } from "@/components/token-wallet";
+
+const card = "rounded-[28px] border border-white/[.08] bg-[#0d0f1e]";
+
+export default function ShopPage() {
+  const [state, setState] = useState<ShopState | null>(null);
+  const [status, setStatus] = useState<"loading" | "guest" | "ready" | "error">("loading");
+  const [tab, setTab] = useState<"cover" | "gift">("cover");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [myId, setMyId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const client = createPartyPlayAuthClient();
+      const { data } = await client.auth.getUser();
+      if (!data.user || data.user.is_anonymous) return setStatus("guest");
+      setMyId(data.user.id);
+      const { data: shop, error } = await client.rpc("zagraj_shop_state");
+      if (error || !shop) throw error ?? new Error("shop");
+      setState(shop as ShopState);
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function buy(item: ShopItem) {
+    if (busy) return;
+    if (!window.confirm(`Kupić okładkę „${item.name}” za ${item.price} żetonów?`)) return;
+    setBusy(item.id);
+    setNotice(null);
+    const { error } = await createPartyPlayAuthClient().rpc("zagraj_shop_buy", { p_item: item.id });
+    setBusy(null);
+    if (error) return setNotice({ ok: false, text: shopErrorMessage(error.message) });
+    setNotice({ ok: true, text: `Okładka „${item.name}” jest Twoja i już zdobi Twój profil.` });
+    void load();
+  }
+
+  async function setCover(item: string | null) {
+    if (busy) return;
+    setBusy(item ?? "default");
+    setNotice(null);
+    const { error } = await createPartyPlayAuthClient().rpc("zagraj_shop_set_cover", { p_item: item });
+    setBusy(null);
+    if (error) return setNotice({ ok: false, text: shopErrorMessage(error.message) });
+    void load();
+  }
+
+  const items = state?.items.filter((item) => item.category === tab) ?? [];
+
+  return (
+    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-5 text-zinc-100 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <nav className="mb-6 flex items-center justify-between gap-3">
+          <Link href="/" className="text-xl font-black tracking-tight" aria-label="zaGRAj – strona główna">
+            za<span className="text-violet-400">GRA</span>j
+          </Link>
+          <div className="flex gap-2 text-sm font-bold">
+            {myId && <Link href={`/gracz/${myId}`} className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil publiczny</Link>}
+            <Link href="/profil" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil</Link>
+          </div>
+        </nav>
+
+        <header className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-300">Sklep zaGRAj</p>
+            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Wydaj żetony zdobyte w grach</h1>
+            <p className="mt-2 max-w-xl text-zinc-400">Żetonów nie da się kupić. Zdobywasz je za granie i wydajesz na wygląd profilu oraz prezenty dla innych graczy.</p>
+          </div>
+          <div className={card + " flex items-center gap-3 px-5 py-4"}>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-amber-500 text-xl font-black text-amber-950" aria-hidden="true">Ż</span>
+            <div>
+              <strong className="block text-3xl font-black leading-none">{state?.balance ?? "…"}</strong>
+              <span className="text-xs text-zinc-400">Twoje żetony</span>
+            </div>
+          </div>
+        </header>
+
+        <section className={card + " mt-6 p-5"}>
+          <h2 className="text-xs font-black uppercase tracking-[0.18em] text-zinc-400">Jak zdobywać żetony</h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {TOKEN_RULES.map((rule) => (
+              <div key={rule.text} className="rounded-2xl bg-white/[.04] p-3">
+                <strong className="block text-xl font-black text-amber-200">+{rule.amount}</strong>
+                <span className="text-xs text-zinc-400">{rule.text}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-zinc-500">Za gry i wygrane najwyżej 200 żetonów dziennie. Żetony naliczają się, gdy otworzysz Mój profil.</p>
+        </section>
+
+        {status === "loading" && <p className="mt-8 text-zinc-400">Wczytujemy sklep…</p>}
+        {status === "guest" && (
+          <section className={card + " mt-8 p-8 text-center"}>
+            <p className="text-lg font-bold">Zaloguj się, aby korzystać ze sklepu.</p>
+            <Link href="/login?next=/sklep" className="mt-4 inline-block rounded-full bg-violet-600 px-6 py-3 font-bold">Zaloguj się</Link>
+          </section>
+        )}
+        {status === "error" && <p className="mt-8 text-amber-200">Nie udało się wczytać sklepu. Odśwież stronę.</p>}
+
+        {status === "ready" && state && (
+          <>
+            <div className="mt-8 flex gap-2" role="tablist" aria-label="Kategorie sklepu">
+              {([["cover", "Wygląd profilu"], ["gift", "Prezenty"]] as const).map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+                  className={"rounded-full px-5 py-2.5 text-sm font-bold " + (tab === id ? "bg-violet-600 text-white" : "bg-white/[.06] text-zinc-200 hover:bg-white/10")}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {notice && (
+              <p role="status" className={"mt-4 rounded-2xl p-3 text-sm font-bold " + (notice.ok ? "bg-emerald-400/10 text-emerald-200" : "bg-red-400/10 text-red-200")}>{notice.text}</p>
+            )}
+
+            {tab === "cover" && (
+              <>
+                <p className="mt-4 text-sm text-zinc-400">Okładka to tło nad Twoim profilem. Kupujesz ją raz i możesz zmieniać w dowolnej chwili.</p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <article className={card + " overflow-hidden"}>
+                    <div className="h-28" style={{ background: coverStyle(null) }} />
+                    <div className="p-4">
+                      <h3 className="font-black">Podstawowa</h3>
+                      <p className="mt-1 text-sm text-zinc-400">Darmowa okładka zaGRAj.</p>
+                      <button type="button" disabled={!state.cover || Boolean(busy)} onClick={() => void setCover(null)}
+                        className="mt-4 min-h-11 w-full rounded-full bg-white/[.08] text-sm font-bold disabled:opacity-60">
+                        {!state.cover ? "✓ Ustawiona" : "Ustaw"}
+                      </button>
+                    </div>
+                  </article>
+                  {items.map((item) => {
+                    const active = state.cover === item.id;
+                    const affordable = state.balance >= item.price;
+                    return (
+                      <article key={item.id} className={card + " overflow-hidden" + (active ? " ring-2 ring-violet-400" : "")}>
+                        <div className="h-28" style={{ background: coverStyle(item.id) }} />
+                        <div className="p-4">
+                          <h3 className="font-black">{item.name}</h3>
+                          <p className="mt-1 text-sm text-zinc-400">{item.owned ? "Twoja okładka" : `${item.price} żetonów`}</p>
+                          {item.owned ? (
+                            <button type="button" disabled={active || Boolean(busy)} onClick={() => void setCover(item.id)}
+                              className="mt-4 min-h-11 w-full rounded-full bg-emerald-500/15 text-sm font-bold text-emerald-200 disabled:opacity-80">
+                              {active ? "✓ Ustawiona" : "Ustaw na profilu"}
+                            </button>
+                          ) : (
+                            <button type="button" disabled={!affordable || Boolean(busy)} onClick={() => void buy(item)}
+                              className="mt-4 min-h-11 w-full rounded-full bg-violet-600 text-sm font-bold text-white hover:bg-violet-500 disabled:bg-white/[.06] disabled:text-zinc-400">
+                              {busy === item.id ? "Kupowanie…" : affordable ? `Kup za ${item.price} Ż` : `${item.price} Ż · za mało`}
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {tab === "gift" && (
+              <>
+                <p className="mt-4 text-sm text-zinc-400">
+                  Prezent wysyłasz z profilu innego gracza przyciskiem <strong className="text-white">🎁 Prezent</strong>. Prezenty widać na profilu obdarowanej osoby.
+                  Dziennie możesz wysłać 10 prezentów, a jednej osobie najwyżej 3. Dziś wysłano: {state.giftsSentToday}/10.
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {items.map((item) => (
+                    <article key={item.id} className={card + " p-4 text-center"}>
+                      <span className="text-4xl" aria-hidden="true">{giftIcon(item.id)}</span>
+                      <h3 className="mt-2 font-black">{item.name}</h3>
+                      <p className="text-sm text-amber-200">{item.price} Ż</p>
+                    </article>
+                  ))}
+                </div>
+                <Link href="/wiadomosci" className="mt-5 inline-block rounded-full bg-white/[.08] px-5 py-3 text-sm font-bold hover:bg-white/10">
+                  👥 Wybierz znajomego w zaGADAj
+                </Link>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
