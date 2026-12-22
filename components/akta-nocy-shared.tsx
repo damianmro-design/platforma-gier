@@ -218,6 +218,9 @@ export function AktaAudio({
   const available = useAudioAvailable(src);
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+
+  // Etap może się zmienić w trakcie nagrania. Tło wraca wtedy do głośności.
+  useEffect(() => () => duckAmbience(false), []);
   const [progress, setProgress] = useState(0);
 
   if (!src || !available) return null;
@@ -228,8 +231,14 @@ export function AktaAudio({
         ref={ref}
         src={src}
         preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPlay={() => {
+          setPlaying(true);
+          duckAmbience(true);
+        }}
+        onPause={() => {
+          setPlaying(false);
+          duckAmbience(false);
+        }}
         onEnded={() => {
           setPlaying(false);
           setProgress(0);
@@ -266,39 +275,57 @@ export function AktaAudio({
   );
 }
 
-// Ciche tło dla wspólnego ekranu. Włącza je prowadzący.
+// Ciche tło dla wspólnego ekranu. Włącza je prowadzący. Dźwięk żyje poza
+// komponentem, żeby nie urywał się przy przejściu do kolejnego etapu.
+const AMBIENCE_VOLUME = 0.6;
+let ambience: HTMLAudioElement | null = null;
+let ambienceMounts = 0;
+
+function duckAmbience(quiet: boolean) {
+  if (ambience) ambience.volume = quiet ? 0.12 : AMBIENCE_VOLUME;
+}
+
 export function AktaAmbience({ src }: { src: string }) {
   const available = useAudioAvailable(src);
-  const ref = useRef<HTMLAudioElement>(null);
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(() => Boolean(ambience && !ambience.paused));
+
+  useEffect(() => {
+    ambienceMounts += 1;
+    return () => {
+      ambienceMounts -= 1;
+      // Po zamknięciu sprawy przycisk znika na stałe, więc wyłączamy też tło.
+      window.setTimeout(() => {
+        if (ambienceMounts === 0) ambience?.pause();
+      }, 500);
+    };
+  }, []);
 
   if (!available) return null;
 
   return (
-    <>
-      <audio ref={ref} src={src} loop preload="none" />
-      <button
-        type="button"
-        aria-pressed={on}
-        onClick={() => {
-          const audio = ref.current;
-          if (!audio) return;
-          if (on) {
-            audio.pause();
-            setOn(false);
-            return;
-          }
-          audio.volume = 0.25;
-          void audio
-            .play()
-            .then(() => setOn(true))
-            .catch(() => setOn(false));
-        }}
-        className="inline-flex rounded-full border border-white/10 px-4 py-2.5 text-xs font-bold text-white/60"
-      >
-        {on ? "🔊 Wyłącz odgłosy tła" : "🔈 Włącz odgłosy tła"}
-      </button>
-    </>
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => {
+        if (on) {
+          ambience?.pause();
+          setOn(false);
+          return;
+        }
+        if (!ambience) {
+          ambience = new Audio(src);
+          ambience.loop = true;
+        }
+        duckAmbience(false);
+        void ambience
+          .play()
+          .then(() => setOn(true))
+          .catch(() => setOn(false));
+      }}
+      className="inline-flex rounded-full border border-white/10 px-4 py-2.5 text-xs font-bold text-white/60"
+    >
+      {on ? "🔊 Wyłącz odgłosy tła" : "🔈 Włącz odgłosy tła"}
+    </button>
   );
 }
 
@@ -418,12 +445,17 @@ export function CulpritCurtain({
     void play(voiceSrc);
     const nameTimer = window.setTimeout(() => {
       setNamed(true);
-      void play(AKTA_NOCY_STAMP_SOUND);
     }, wait);
+    // Dźwięk ma trafić w chwilę, gdy pieczątka uderza w ekran.
+    const stampTimer = window.setTimeout(
+      () => void play(AKTA_NOCY_STAMP_SOUND),
+      wait + (reduced ? 0 : 900),
+    );
     const endTimer = window.setTimeout(close, wait + 4200);
 
     return () => {
       window.clearTimeout(nameTimer);
+      window.clearTimeout(stampTimer);
       window.clearTimeout(endTimer);
       sounds.forEach((audio) => audio.pause());
     };
