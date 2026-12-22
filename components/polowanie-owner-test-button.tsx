@@ -49,7 +49,7 @@ export default function PolowanieOwnerTestButton() {
   return (
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/15 bg-amber-300/[.045] px-5 py-3 text-white sm:px-8">
       <div>
-        <span className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">
+        <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">
           NARZĘDZIA WŁAŚCICIELA
         </span>
         <p className="mt-1 text-xs text-zinc-500">
@@ -57,7 +57,7 @@ export default function PolowanieOwnerTestButton() {
         </p>
       </div>
       <div className="flex items-center gap-3">
-        {message && <span className="max-w-xs text-[10px] font-bold text-amber-200">{message}</span>}
+        {message && <span className="max-w-xs text-[11px] font-bold text-amber-200">{message}</span>}
         <button
           type="button"
           disabled={busy}

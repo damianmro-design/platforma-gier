@@ -61,7 +61,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "ZASIĘG",
+    "title": "Zasięg",
     "eyebrow": "Rozszerz swój zasięg",
     "description": "Pojedynkuj się w kategoriach, przejmuj sąsiednie terytoria i rozszerzaj wpływy, aż cała mapa będzie należała do Ciebie.",
     "players": "4–20 graczy",
@@ -95,7 +95,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "CO LUDZIE POWIEDZĄ",
+    "title": "Co ludzie powiedzą",
     "eyebrow": "Grywalna beta",
     "description": "Przewiduj najpopularniejsze odpowiedzi i sprawdź, czy naprawdę znasz swoją ekipę. Najlepiej działa przy 6–10 osobach.",
     "players": "4–14 graczy",
@@ -222,7 +222,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "TYLKO MY",
+    "title": "Tylko My",
     "eyebrow": "Gra dla 2 osób",
     "description": "Gra dla 2 osób na 2 telefonach. Przewidujcie swoje wybory, szukajcie zgodności i sprawdzajcie momenty telepatii, bez wspólnego ekranu.",
     "players": "2 graczy",
@@ -253,7 +253,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "SZYFR",
+    "title": "Szyfr",
     "eyebrow": "Kooperacyjna misja",
     "description": "Każdy widzi inne informacje. Rozmawiajcie, łączcie tropy i rozwiązujcie kody, zanim skończy się czas.",
     "players": "2–6 graczy",
@@ -285,7 +285,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "isVisible": true
   },
   {
-    "title": "VA BANQUE",
+    "title": "Va Banque",
     "eyebrow": "Licytacja i ryzyko",
     "description": "Licytuj kategorię, przejmuj pytania i decyduj, ile jesteś gotów postawić. Wiedza to dopiero połowa gry.",
     "players": "2–8 graczy",

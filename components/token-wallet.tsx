@@ -91,7 +91,7 @@ export default function TokenWallet() {
     <section id="zetony" className="mt-5 scroll-mt-6 rounded-[2rem] border border-amber-300/20 bg-gradient-to-br from-amber-300/[.07] via-[#0a0d1c]/92 to-[#0a0d1c]/92 p-6 sm:p-8" aria-label="Żetony">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-amber-300">ŻETONY zaGRAj</span>
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-amber-300">ŻETONY zaGRAj</span>
           <h2 className="mt-2 text-2xl font-black">Zdobywasz je za granie</h2>
           <p className="mt-1 text-sm text-zinc-400">Żetonów nie da się kupić. Wydasz je w sklepie na okładkę profilu i prezenty dla innych graczy.</p>
           <Link href="/sklep" className="mt-3 inline-block rounded-full bg-amber-300 px-5 py-2.5 text-sm font-black text-amber-950 hover:bg-amber-200">🛒 Przejdź do sklepu</Link>

@@ -147,7 +147,7 @@ try {
 
   await host.goto(`${baseURL}/gry/szyfr`, { waitUntil: "networkidle" });
   await host.screenshot({ path: `${artifacts}/01-landing.png`, fullPage: true });
-  await host.getByRole("button", { name: /Utwórz operację/ }).click();
+  await host.getByRole("button", { name: /Utwórz pokój/ }).click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4}$/);
   const code = host.url().split("/").pop();
   assert(code && code.length === 4, "Room code not created");

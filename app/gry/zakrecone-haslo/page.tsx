@@ -34,7 +34,7 @@ export default async function ZakreconeHasloPage() {
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_.9fr] lg:items-center lg:pt-20">
         <div>
-          <span className="inline-flex rounded-full border border-violet-300/20 bg-violet-300/10 px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-violet-200">
+          <span className="inline-flex rounded-full border border-violet-300/20 bg-violet-300/10 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-violet-200">
             LEKKI TELETURNIEJ SŁOWNY
           </span>
 
@@ -75,7 +75,7 @@ export default async function ZakreconeHasloPage() {
           <div className="relative rounded-[2rem] border border-white/12 bg-black/30 p-5 shadow-2xl backdrop-blur-xl">
             <div className="rounded-[1.6rem] border border-violet-300/15 bg-[radial-gradient(circle_at_50%_30%,rgba(167,139,250,.32),transparent_38%),linear-gradient(145deg,#190b35,#43157a_58%,#111827)] p-6">
               <div className="flex items-center justify-between">
-                <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black text-violet-800">FILMY</span>
+                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-black text-violet-800">FILMY</span>
                 <span className="text-xs font-black text-violet-200">RUNDA 4/6</span>
               </div>
 
@@ -88,12 +88,12 @@ export default async function ZakreconeHasloPage() {
 
               <div className="mx-auto mt-6 grid aspect-square max-w-[310px] place-items-center rounded-full border-[14px] border-white/10 bg-[conic-gradient(from_-10deg,#8b5cf6_0_20deg,#ec4899_20deg_40deg,#22d3ee_40deg_60deg,#f59e0b_60deg_80deg,#7c3aed_80deg_100deg,#10b981_100deg_120deg,#e11d48_120deg_140deg,#3b82f6_140deg_160deg,#a855f7_160deg_180deg,#f97316_180deg_200deg,#06b6d4_200deg_220deg,#8b5cf6_220deg_240deg,#ec4899_240deg_260deg,#22c55e_260deg_280deg,#f59e0b_280deg_300deg,#7c3aed_300deg_320deg,#ef4444_320deg_340deg,#3b82f6_340deg_360deg)] shadow-[0_20px_60px_rgba(0,0,0,.45)]">
                 <div className="grid h-24 w-24 place-items-center rounded-full border-8 border-white/15 bg-[#120a25] text-center shadow-xl">
-                  <span className="text-[10px] font-black text-violet-300">WYNIK</span>
+                  <span className="text-[11px] font-black text-violet-300">WYNIK</span>
                   <strong className="text-2xl font-black">500</strong>
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[10px] font-black">
+              <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-black">
                 <span className="rounded-xl bg-white/8 px-2 py-3">500</span>
                 <span className="rounded-xl bg-red-500/20 px-2 py-3 text-red-200">BANKRUT</span>
                 <span className="rounded-xl bg-white/8 px-2 py-3">1000</span>
@@ -108,7 +108,7 @@ export default async function ZakreconeHasloPage() {
       <section id="zasady" className="relative z-10 border-y border-white/8 bg-white/[.018]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
           <div className="max-w-2xl">
-            <span className="text-[10px] font-black uppercase tracking-[.26em] text-fuchsia-300">ZASADY</span>
+            <span className="text-[11px] font-black uppercase tracking-[.26em] text-fuchsia-300">ZASADY</span>
             <h2 className="mt-2 text-4xl font-black tracking-[-.055em]">Proste do wyjaśnienia. Trudniejsze do wygrania.</h2>
           </div>
 

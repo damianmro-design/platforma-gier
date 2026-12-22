@@ -25,9 +25,9 @@ const GAME_LABELS: Record<string, string> = {
   "polowanie-na-milionera": "Polowanie na Milionera",
   "pod-przykrywka": "Pod Przykrywką",
   "akta-nocy": "Akta Nocy",
-  "szyfr": "SZYFR",
-  "tylko-my": "TYLKO MY",
-  "va-banque": "VA BANQUE",
+  "szyfr": "Szyfr",
+  "tylko-my": "Tylko My",
+  "va-banque": "Va Banque",
 };
 
 type Profile = {
@@ -400,7 +400,7 @@ export default function ProfilePage() {
               <FramedAvatar id={avatar} size={86} frameId={frameId} verifiedLevel={platformStats?.verifiedRewardLevel??1}/>
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-violet-300">
                 KONTO zaGRAj
               </span>
               <h1 className="mt-2 truncate text-4xl font-black tracking-[-.055em]">
@@ -414,7 +414,7 @@ export default function ProfilePage() {
             <div className="mt-7 rounded-3xl border border-violet-300/18 bg-gradient-to-br from-violet-400/[.08] via-fuchsia-400/[.04] to-cyan-300/[.05] p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-[9px] font-black uppercase tracking-[.18em] text-violet-300">
+                  <span className="text-[11px] font-black uppercase tracking-[.18em] text-violet-300">
                     POZIOM zaGRAj
                   </span>
                   <div className="mt-2 flex items-baseline gap-3">
@@ -430,7 +430,7 @@ export default function ProfilePage() {
                   <strong className="block text-2xl font-black">
                     {platformStats.progression.xp} XP
                   </strong>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     {platformStats.progression.xpToNextLevel > 0
                       ? `${platformStats.progression.xpToNextLevel} XP do kolejnego poziomu`
                       : "Maksymalny poziom"}
@@ -445,25 +445,25 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <p className="mt-3 text-[10px] leading-5 text-zinc-500">
+              <p className="mt-3 text-[11px] leading-5 text-zinc-500">
                 XP zdobywasz za ukończone gry, zwycięstwa i odznaki. Wynik punktowy
                 konkretnej gry nie wpływa bezpośrednio na poziom.
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded-xl border border-white/8 bg-black/15 p-3">
-                  <small className="text-[8px] font-black text-zinc-600">XP ZA GRY</small>
+                  <small className="text-[11px] font-black text-zinc-600">XP ZA GRY</small>
                   <strong className="mt-1 block text-lg font-black">{platformStats.progression.xpBreakdown.games}</strong>
                 </div>
                 <div className="rounded-xl border border-white/8 bg-black/15 p-3">
-                  <small className="text-[8px] font-black text-zinc-600">XP ZA WYGRANE</small>
+                  <small className="text-[11px] font-black text-zinc-600">XP ZA WYGRANE</small>
                   <strong className="mt-1 block text-lg font-black">{platformStats.progression.xpBreakdown.wins}</strong>
                 </div>
                 <div className="rounded-xl border border-white/8 bg-black/15 p-3">
-                  <small className="text-[8px] font-black text-zinc-600">ODZNAKI zaGRAj</small>
+                  <small className="text-[11px] font-black text-zinc-600">ODZNAKI zaGRAj</small>
                   <strong className="mt-1 block text-lg font-black">{platformStats.progression.xpBreakdown.partyPlayBadges}</strong>
                 </div>
                 <div className="rounded-xl border border-white/8 bg-black/15 p-3">
-                  <small className="text-[8px] font-black text-zinc-600">ODZNAKI POLOWANIA</small>
+                  <small className="text-[11px] font-black text-zinc-600">ODZNAKI POLOWANIA</small>
                   <strong className="mt-1 block text-lg font-black">{platformStats.progression.xpBreakdown.polowanieBadges}</strong>
                 </div>
               </div>
@@ -483,7 +483,7 @@ export default function ProfilePage() {
                   <div key={item.emoji} className={`rounded-xl border p-2 text-center ${item.unlocked?"border-violet-400/40 bg-violet-500/10":"border-white/10 bg-black/20"}`}>
                     <span className={`block text-2xl ${item.unlocked?"":"opacity-50"}`}>{item.emoji}</span>
                     <span className="block text-xs font-bold">{item.label}</span>
-                    <span className="block text-[10px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
+                    <span className="block text-[11px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
                   </div>
                 ))}
               </div>
@@ -492,19 +492,19 @@ export default function ProfilePage() {
           {platformStats && <ProfileFramePicker avatar={avatar} onSelected={setFrameId} verifiedLevel={platformStats.verifiedRewardLevel??null}/>}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-              <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.15em] text-zinc-600">
                 ROZEGRANE GRY
               </span>
               <strong className="mt-2 block text-3xl font-black">{totalGames}</strong>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-              <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.15em] text-zinc-600">
                 ZWYCIĘSTWA
               </span>
               <strong className="mt-2 block text-3xl font-black">{totalWins}</strong>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-              <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.15em] text-zinc-600">
                 ODZNAKI
               </span>
               <strong className="mt-2 block text-3xl font-black">
@@ -513,7 +513,7 @@ export default function ProfilePage() {
               </strong>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-              <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.15em] text-zinc-600">
                 RÓŻNE GRY
               </span>
               <strong className="mt-2 block text-3xl font-black">
@@ -526,7 +526,7 @@ export default function ProfilePage() {
           <form onSubmit={save} className="mt-8 border-t border-white/8 pt-7">
             <label
               htmlFor="displayName"
-              className="text-[9px] font-black uppercase tracking-[.16em] text-zinc-500"
+              className="text-[11px] font-black uppercase tracking-[.16em] text-zinc-500"
             >
               Nazwa gracza
             </label>
@@ -540,14 +540,14 @@ export default function ProfilePage() {
 
             <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.16em] text-zinc-500">
+                <p className="text-[11px] font-black uppercase tracking-[.16em] text-zinc-500">
                   Avatar
                 </p>
-                <p className="mt-1 text-[10px] text-zinc-600">
+                <p className="mt-1 text-[11px] text-zinc-600">
                   6 dostępnych od startu, kolejne odblokowują się wraz z poziomem.
                 </p>
               </div>
-              <span className="rounded-full border border-violet-300/15 bg-violet-300/[.05] px-3 py-1.5 text-[9px] font-black text-violet-200">
+              <span className="rounded-full border border-violet-300/15 bg-violet-300/[.05] px-3 py-1.5 text-[11px] font-black text-violet-200">
                 POZIOM {currentLevel}
               </span>
             </div>
@@ -585,7 +585,7 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="mt-2 flex min-h-7 items-center justify-between gap-2">
-                      <span className={`truncate text-[9px] font-black uppercase tracking-[.1em] ${
+                      <span className={`truncate text-[11px] font-black uppercase tracking-[.1em] ${
                         unlocked ? "text-zinc-400" : "text-zinc-700"
                       }`}>
                         {index < 6 ? "START" : `LVL ${item.unlockLevel}`}
@@ -627,7 +627,7 @@ export default function ProfilePage() {
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <section className="rounded-3xl border border-amber-300/15 bg-amber-300/[.04] p-5">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">
               POLOWANIE NA MILIONERA
             </span>
             <button
@@ -639,25 +639,25 @@ export default function ProfilePage() {
             </button>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">GRY</small>
+                <small className="text-[11px] font-black text-zinc-600">GRY</small>
                 <strong className="mt-1 block text-2xl font-black">
                   {polowanie?.games_completed ?? 0}
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">WYGRANE</small>
+                <small className="text-[11px] font-black text-zinc-600">WYGRANE</small>
                 <strong className="mt-1 block text-2xl font-black">
                   {polowanie?.wins ?? 0}
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">FINAŁY</small>
+                <small className="text-[11px] font-black text-zinc-600">FINAŁY</small>
                 <strong className="mt-1 block text-2xl font-black">
                   {polowanie?.finals_reached ?? 0}
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">
+                <small className="text-[11px] font-black text-zinc-600">
                   TRAFNE GŁOSY
                 </small>
                 <strong className="mt-1 block text-2xl font-black">
@@ -665,13 +665,13 @@ export default function ProfilePage() {
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">PUNKTY ŁOWCY</small>
+                <small className="text-[11px] font-black text-zinc-600">PUNKTY ŁOWCY</small>
                 <strong className="mt-1 block text-2xl font-black">
                   {polowanie?.hunter_points ?? 0}
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                <small className="text-[8px] font-black text-zinc-600">ODZNAKI</small>
+                <small className="text-[11px] font-black text-zinc-600">ODZNAKI</small>
                 <strong className="mt-1 block text-2xl font-black">
                   {polowanie?.badges_count ?? 0}
                 </strong>
@@ -680,7 +680,7 @@ export default function ProfilePage() {
           </section>
 
           <section className="rounded-3xl border border-violet-300/15 bg-violet-300/[.04] p-5">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-violet-300">
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-violet-300">
               POZOSTAŁE GRY zaGRAj
             </span>
             <div className="mt-4 space-y-2">
@@ -694,12 +694,12 @@ export default function ProfilePage() {
                       <strong className="block text-sm font-black">
                         {gameLabel(game.gameSlug)}
                       </strong>
-                      <span className="mt-1 block text-[10px] text-zinc-500">
+                      <span className="mt-1 block text-[11px] text-zinc-500">
                         {game.gamesCompleted} gier · {game.wins} zwycięstw
                       </span>
                     </div>
                     <div className="text-right">
-                      <small className="block text-[8px] font-black text-zinc-600">
+                      <small className="block text-[11px] font-black text-zinc-600">
                         NAJLEPSZE MIEJSCE
                       </small>
                       <strong className="text-xl font-black text-violet-200">
@@ -720,7 +720,7 @@ export default function ProfilePage() {
 
         {platformStats?.podPrzykrywka && platformStats.podPrzykrywka.gamesCompleted > 0 && (
           <section className="mt-5 rounded-3xl border border-cyan-300/15 bg-cyan-300/[.035] p-5">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-300">
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-cyan-300">
               STATYSTYKI POD PRZYKRYWKĄ
             </span>
             <h2 className="mt-1 text-xl font-black">Twoja kartoteka</h2>
@@ -734,7 +734,7 @@ export default function ProfilePage() {
                 ["GORĄCE KRZESŁO", platformStats.podPrzykrywka.hotSeatAppearances],
               ].map(([label, value]) => (
                 <div key={String(label)} className="rounded-2xl border border-white/8 bg-black/15 p-3">
-                  <small className="text-[8px] font-black text-zinc-600">{label}</small>
+                  <small className="text-[11px] font-black text-zinc-600">{label}</small>
                   <strong className="mt-1 block text-2xl font-black">{value}</strong>
                 </div>
               ))}
@@ -746,7 +746,7 @@ export default function ProfilePage() {
           <section className="mt-5 rounded-3xl border border-white/8 bg-white/[.025] p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <span className="text-[9px] font-black uppercase tracking-[.18em] text-zinc-600">
+                <span className="text-[11px] font-black uppercase tracking-[.18em] text-zinc-600">
                   ODZNAKI zaGRAj
                 </span>
                 <h2 className="mt-1 text-xl font-black">
@@ -755,7 +755,7 @@ export default function ProfilePage() {
               </div>
               <Link
                 href="/profil/odznaki"
-                className="rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 py-2 text-[10px] font-black text-violet-200 transition hover:bg-violet-300/[.10]"
+                className="rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 py-2 text-[11px] font-black text-violet-200 transition hover:bg-violet-300/[.10]"
               >
                 Wszystkie odznaki →
               </Link>
@@ -789,7 +789,7 @@ export default function ProfilePage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <strong className="block text-sm font-black">{badge.title}</strong>
-                          <p className="mt-1 text-[10px] leading-4 text-zinc-500">
+                          <p className="mt-1 text-[11px] leading-4 text-zinc-500">
                             {badge.description}
                           </p>
                         </div>
@@ -814,7 +814,7 @@ export default function ProfilePage() {
         <section className="mt-5 rounded-3xl border border-white/8 bg-white/[.025] p-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-zinc-600">
                 OSTATNIE ROZGRYWKI
               </span>
               <h2 className="mt-1 text-xl font-black">
@@ -823,7 +823,7 @@ export default function ProfilePage() {
             </div>
             <Link
               href="/profil/historia"
-              className="rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 py-2 text-[10px] font-black text-violet-200 transition hover:bg-violet-300/[.10]"
+              className="rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 py-2 text-[11px] font-black text-violet-200 transition hover:bg-violet-300/[.10]"
             >
               Pełna historia →
             </Link>
@@ -843,7 +843,7 @@ export default function ProfilePage() {
                     <strong className="block truncate text-sm font-black">
                       {gameLabel(item.game_slug)}
                     </strong>
-                    <span className="text-[10px] text-zinc-600">
+                    <span className="text-[11px] text-zinc-600">
                       {formatDate(item.completed_at)}
                       {item.team ? ` · drużyna ${item.team}` : ""}
                     </span>
@@ -857,7 +857,7 @@ export default function ProfilePage() {
                       {item.won ? "ZWYCIĘSTWO" : item.placement ? `#${item.placement}` : "UKOŃCZONO"}
                     </strong>
                     {item.final_score != null && (
-                      <span className="text-[10px] text-zinc-600">
+                      <span className="text-[11px] text-zinc-600">
                         {item.final_score} {item.game_slug === "polowanie-na-milionera" ? "Punktów Łowcy" : "pkt"}
                       </span>
                     )}

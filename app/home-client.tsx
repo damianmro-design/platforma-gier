@@ -169,6 +169,19 @@ async function openFloorWithAccount(href: string) {
   );
 }
 
+// Czego potrzeba poza telefonami. Pokazujemy to na karcie, żeby nikt nie zaczynał gry bez telewizora.
+const SCREEN_NEEDS: Record<string, { text: string; strong: boolean }> = {
+  "zakrecone-haslo": { text: "📺 potrzebny TV lub laptop", strong: true },
+  "floor-party": { text: "📺 potrzebny TV lub laptop", strong: true },
+  "co-ludzie-powiedza": { text: "📺 przyda się TV lub laptop", strong: false },
+  "pod-przykrywka": { text: "📺 przyda się TV lub laptop", strong: false },
+  "polowanie-na-milionera": { text: "📺 TV lub prowadzący", strong: false },
+  "tylko-my": { text: "📱 wystarczą telefony", strong: false },
+  "szyfr": { text: "📱 wystarczą telefony", strong: false },
+  "va-banque": { text: "📱 wystarczą telefony", strong: false },
+  "akta-nocy": { text: "📱 wystarczą telefony", strong: false },
+};
+
 function GameCard(props: GameCardProps) {
   const accent = accentMap[props.accent];
   const statusLabel =
@@ -185,24 +198,29 @@ function GameCard(props: GameCardProps) {
           </div>
         ) : <GameArt type={props.art} />}
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${accent.glow}`} />
-        <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[10px] font-black uppercase tracking-[.16em] text-white backdrop-blur-md">
+        <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-black uppercase tracking-[.16em] text-white backdrop-blur-md">
           {statusLabel}
         </span>
       </div>
 
       <div className="p-5">
-        <p className={`text-[10px] font-black uppercase tracking-[.24em] ${accent.label}`}>{props.eyebrow}</p>
+        <p className={`text-[11px] font-black uppercase tracking-[.24em] ${accent.label}`}>{props.eyebrow}</p>
         <h3 className="mt-2 text-2xl font-black tracking-[-.04em] text-white">{props.title}</h3>
         <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">{props.description}</p>
 
         <div className="mt-4 flex flex-wrap gap-4 text-xs font-bold text-zinc-300">
           <span className="inline-flex items-center gap-1.5"><UsersIcon />{props.players}</span>
           <span className="inline-flex items-center gap-1.5"><ClockIcon />{props.time}</span>
+          {SCREEN_NEEDS[props.slug] && (
+            <span className={"inline-flex items-center gap-1.5 " + (SCREEN_NEEDS[props.slug].strong ? "text-amber-200" : "text-zinc-300")}>
+              {SCREEN_NEEDS[props.slug].text}
+            </span>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {props.tags.map((tag) => (
-            <span key={tag} className="rounded-full border border-white/10 bg-white/[.035] px-2.5 py-1 text-[10px] font-bold text-zinc-400">
+            <span key={tag} className="rounded-full border border-white/10 bg-white/[.035] px-2.5 py-1 text-[11px] font-bold text-zinc-400">
               {tag}
             </span>
           ))}
@@ -399,7 +417,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
 
         <section id="top" className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pb-20 lg:pt-20">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/8 px-3 py-2 text-[10px] font-black uppercase tracking-[.22em] text-violet-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/8 px-3 py-2 text-[11px] font-black uppercase tracking-[.22em] text-violet-200">
               <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_14px_#67e8f9]" />
               Gry na wspólny wieczór
             </div>
@@ -428,7 +446,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 ["03", "Wiecie, jak grać", "Przed startem zobaczycie role, urządzenia i zasady."],
               ].map(([step, title, copy]) => (
                 <div key={step} className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-                  <p className="text-[10px] font-black tracking-[.24em] text-violet-300">{step}</p>
+                  <p className="text-[11px] font-black tracking-[.24em] text-violet-300">{step}</p>
                   <p className="mt-2 text-sm font-black text-white">{title}</p>
                   <p className="mt-1 text-xs leading-5 text-zinc-500">{copy}</p>
                 </div>
@@ -451,7 +469,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             <div className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#0a0d1c]/92 p-5 shadow-[0_30px_100px_rgba(0,0,0,.55)] backdrop-blur-xl sm:p-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[.25em] text-cyan-300">Dołącz do ekipy</p>
+                  <p className="text-[11px] font-black uppercase tracking-[.25em] text-cyan-300">Dołącz do ekipy</p>
                   <h2 className="mt-2 text-3xl font-black tracking-[-.05em]">Masz kod pokoju?</h2>
                   <p className="mt-2 text-sm leading-6 text-zinc-500">Wpisz kod z zaproszenia, platforma sama odnajdzie właściwą grę.</p>
                 </div>
@@ -486,7 +504,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
             <div className="grid gap-4 lg:grid-cols-[.55fr_1fr_1fr_1.35fr_auto] lg:items-center">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.22em] text-fuchsia-300">Nie wiesz?</p>
+                <p className="text-[11px] font-black uppercase tracking-[.22em] text-fuchsia-300">Nie wiesz?</p>
                 <p className="mt-1 text-sm font-black">Znajdź klimat</p>
               </div>
 
@@ -562,7 +580,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                     setMaxTime("");
                     setMood("");
                   }}
-                  className="text-[10px] font-black uppercase tracking-[.14em] text-zinc-500 transition hover:text-white"
+                  className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-500 transition hover:text-white"
                 >
                   Wyczyść dobór
                 </button>
@@ -574,11 +592,11 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
         <section id="gry" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.28em] text-violet-300">Biblioteka</p>
+              <p className="text-[11px] font-black uppercase tracking-[.28em] text-violet-300">Biblioteka</p>
               <h2 className="mt-2 text-4xl font-black tracking-[-.055em] sm:text-5xl">W co dzisiaj gramy?</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">Każdy tytuł ma własny świat, tempo i rodzaj emocji.</p>
             </div>
-            <div className="flex flex-wrap gap-2 text-[10px] font-black text-zinc-400">
+            <div className="flex flex-wrap gap-2 text-[11px] font-black text-zinc-400">
               {([
                 ["all", "Wszystkie"],
                 ["funny", "Śmieszne"],
@@ -620,7 +638,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(110deg,rgba(124,58,237,.18),rgba(236,72,153,.12),rgba(14,165,233,.14))] p-7 sm:p-10">
             <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.25em] text-cyan-200">Zasada platformy</p>
+                <p className="text-[11px] font-black uppercase tracking-[.25em] text-cyan-200">Zasada platformy</p>
                 <h2 className="mt-3 text-3xl font-black tracking-[-.045em] sm:text-4xl">Mniej patrzenia w telefon. Więcej grania ze sobą.</h2>
                 <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">
                   Telefon jest kontrolerem, sekretną kartą i miejscem odpowiedzi. Najważniejsze rzeczy dzieją się między ludźmi.
@@ -643,7 +661,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
 
         <footer className="border-t border-white/7 px-5 py-8 text-center text-xs text-zinc-600">
           <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[.12em]">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[.12em]">
             <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
             <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>

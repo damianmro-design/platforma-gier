@@ -60,7 +60,7 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-11 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pt-20">
         <div>
-          <span className="inline-flex rounded-full border border-teal-300/20 bg-teal-300/[.08] px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-teal-200">
+          <span className="inline-flex rounded-full border border-teal-300/20 bg-teal-300/[.08] px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-teal-200">
             KOOPERACJA · DEDUKCJA · KOMUNIKACJA
           </span>
           <h1 className="mt-6 text-6xl font-black leading-[.82] tracking-[-.075em] sm:text-7xl lg:text-8xl">
@@ -86,8 +86,8 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
             <form action={createRoom} className="rounded-2xl border border-teal-300/16 bg-teal-300/[.055] p-4">
               <input type="hidden" name="gameSlug" value="szyfr" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-teal-200">NOWA OPERACJA</span>
-              <h2 className="mt-1 text-base font-black">Utwórz grę</h2>
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-teal-200">NOWA OPERACJA</span>
+              <h2 className="mt-1 text-base font-black">Utwórz pokój</h2>
               <p className="mt-1 text-xs leading-5 text-cyan-50/60">
                 Dostaniesz kod pokoju. Każda osoba dołącza na własnym telefonie.
               </p>
@@ -95,13 +95,13 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
                 type="submit"
                 className="mt-4 w-full rounded-xl bg-gradient-to-r from-teal-300 via-cyan-300 to-sky-400 px-5 py-3.5 text-sm font-black text-[#032024] shadow-[0_18px_55px_rgba(45,212,191,.15)] transition hover:brightness-110"
               >
-                Utwórz operację →
+                Utwórz pokój →
               </button>
             </form>
 
             <form id="dolacz" action={joinRoom} className="rounded-2xl border border-cyan-300/12 bg-cyan-300/[.04] p-4">
               <input type="hidden" name="returnPath" value="/gry/szyfr" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-200">MASZ KOD?</span>
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-cyan-200">MASZ KOD?</span>
               <h2 className="mt-1 text-base font-black">Dołącz do operacji</h2>
               <p className="mt-1 text-xs leading-5 text-cyan-50/60">
                 Wpisz kod pokoju i dołącz do zespołu.
@@ -135,15 +135,15 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
             <div className="relative min-h-[470px] overflow-hidden rounded-[1.8rem] border border-cyan-200/10 bg-[radial-gradient(circle_at_50%_10%,rgba(45,212,191,.18),transparent_31%),linear-gradient(145deg,#0b2428,#071519_55%,#030b0e)] p-6">
               <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(45,212,191,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(45,212,191,.18)_1px,transparent_1px)] [background-size:26px_26px]" />
               <div className="relative z-10 flex items-center justify-between">
-                <span className="rounded-full border border-teal-200/12 bg-black/25 px-3 py-2 text-[9px] font-black uppercase tracking-[.2em] text-teal-200">
+                <span className="rounded-full border border-teal-200/12 bg-black/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.2em] text-teal-200">
                   TRANSMISJA 07-A
                 </span>
-                <span className="rounded-full border border-cyan-200/12 bg-cyan-300/[.08] px-3 py-2 text-[10px] font-black text-cyan-100">
+                <span className="rounded-full border border-cyan-200/12 bg-cyan-300/[.08] px-3 py-2 text-[11px] font-black text-cyan-100">
                   31:42
                 </span>
               </div>
               <div className="relative z-10 mt-10">
-                <p className="text-[10px] font-black uppercase tracking-[.28em] text-teal-300/55">TWÓJ PRYWATNY FRAGMENT</p>
+                <p className="text-[11px] font-black uppercase tracking-[.28em] text-teal-300/55">TWÓJ PRYWATNY FRAGMENT</p>
                 <div className="mt-3 rounded-2xl border border-teal-200/15 bg-black/30 p-5 shadow-[inset_0_0_35px_rgba(45,212,191,.04)]">
                   <p className="font-mono text-lg font-bold leading-8 text-teal-100">
                     „Druga cyfra jest o 3 większa od pierwszej.”
@@ -161,7 +161,7 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
                 ))}
               </div>
               <div className="relative z-10 mt-5 rounded-2xl border border-teal-300/12 bg-teal-300/[.05] p-4">
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-teal-200">ZASADA OPERACJI</p>
+                <p className="text-[11px] font-black uppercase tracking-[.2em] text-teal-200">ZASADA OPERACJI</p>
                 <p className="mt-1 text-sm font-black">Nikt nie ma całego obrazu. Mówcie, porównujcie i łączcie fakty.</p>
               </div>
             </div>
@@ -173,12 +173,12 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
 
       <section className="relative z-10 border-y border-cyan-200/7 bg-white/[.015]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-          <span className="text-[10px] font-black uppercase tracking-[.25em] text-teal-300">JAK TO DZIAŁA</span>
+          <span className="text-[11px] font-black uppercase tracking-[.25em] text-teal-300">JAK TO DZIAŁA</span>
           <h2 className="mt-3 text-3xl font-black tracking-[-.045em] sm:text-4xl">Informacja jest rozproszona celowo.</h2>
           <div className="mt-7 grid gap-3 md:grid-cols-3">
             {howRules.map(([n, title, copy]) => (
               <div key={n} className="rounded-2xl border border-cyan-200/8 bg-[#061519]/70 p-5">
-                <p className="text-[10px] font-black tracking-[.24em] text-teal-300">{n}</p>
+                <p className="text-[11px] font-black tracking-[.24em] text-teal-300">{n}</p>
                 <h3 className="mt-2 text-base font-black">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-cyan-50/50">{copy}</p>
               </div>
@@ -190,7 +190,7 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
       <section className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-[.25em] text-cyan-300">OPERACJA</span>
+            <span className="text-[11px] font-black uppercase tracking-[.25em] text-cyan-300">OPERACJA</span>
             <h2 className="mt-3 text-4xl font-black tracking-[-.05em]">4 misje i finał.</h2>
             <p className="mt-4 text-sm leading-7 text-cyan-50/50">
               Przed startem przejdziecie krótki trening. Później macie 40 minut.
@@ -213,7 +213,7 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
 
       <GamePageCmsSections slug="szyfr" />
       <footer className="relative z-10 border-t border-cyan-200/7 px-5 py-8 text-center text-xs text-cyan-50/30">
-        <Link href="/">zaGRAj</Link> · SZYFR · 2026
+        <Link href="/">zaGRAj</Link> · Szyfr · 2026
       </footer>
     </main>
   );

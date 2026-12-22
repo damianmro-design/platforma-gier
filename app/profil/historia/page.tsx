@@ -128,13 +128,13 @@ export default function PartyPlayHistoryPage() {
           >
             ← Profil zaGRAj
           </Link>
-          <span className="text-[9px] font-black uppercase tracking-[.2em] text-violet-300">
+          <span className="text-[11px] font-black uppercase tracking-[.2em] text-violet-300">
             HISTORIA
           </span>
         </div>
 
         <header className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-violet-300">
             TWOJE ROZGRYWKI
           </span>
           <h1 className="mt-3 text-4xl font-black tracking-[-.055em] sm:text-5xl">
@@ -154,7 +154,7 @@ export default function PartyPlayHistoryPage() {
                   setFilter(item.slug);
                   setPage(0);
                 }}
-                className={`rounded-full border px-3 py-2 text-[10px] font-black transition ${
+                className={`rounded-full border px-3 py-2 text-[11px] font-black transition ${
                   filter === item.slug
                     ? "border-violet-300/35 bg-violet-300/10 text-violet-100"
                     : "border-white/8 bg-white/[.025] text-zinc-500 hover:text-white"
@@ -169,14 +169,14 @@ export default function PartyPlayHistoryPage() {
         <section className="mt-5 rounded-3xl border border-white/8 bg-white/[.025] p-5 sm:p-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-zinc-600">
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-zinc-600">
                 WYNIKI
               </span>
               <h2 className="mt-1 text-xl font-black">
                 {data?.historyTotal ?? 0} rozgrywek
               </h2>
             </div>
-            <span className="text-[10px] text-zinc-600">
+            <span className="text-[11px] text-zinc-600">
               Strona {Math.min(page + 1, totalPages)} z {totalPages}
             </span>
           </div>
@@ -211,7 +211,7 @@ export default function PartyPlayHistoryPage() {
                             <strong className="block text-sm font-black">
                               {meta.label}
                             </strong>
-                            <span className="mt-1 block text-[10px] text-zinc-600">
+                            <span className="mt-1 block text-[11px] text-zinc-600">
                               {formatDate(item.completed_at)}
                               {item.team ? ` · drużyna ${item.team}` : ""}
                             </span>
@@ -232,7 +232,7 @@ export default function PartyPlayHistoryPage() {
                                   : "UKOŃCZONO"}
                             </strong>
                             {item.final_score != null && (
-                              <span className="text-[10px] text-zinc-600">
+                              <span className="text-[11px] text-zinc-600">
                                 {item.final_score}{" "}
                                 {isPolowanie ? "Punktów Łowcy" : "pkt"}
                               </span>
@@ -243,12 +243,12 @@ export default function PartyPlayHistoryPage() {
                         {isPolowanie && item.result_data && (
                           <div className="mt-3 flex flex-wrap gap-2">
                             {Boolean(item.result_data.reachedFinal) && (
-                              <span className="rounded-full border border-amber-300/15 bg-amber-300/[.05] px-2.5 py-1 text-[9px] font-black text-amber-200">
+                              <span className="rounded-full border border-amber-300/15 bg-amber-300/[.05] px-2.5 py-1 text-[11px] font-black text-amber-200">
                                 FINAŁ
                               </span>
                             )}
                             {Number(item.result_data.correctMillionaireVotes ?? 0) > 0 && (
-                              <span className="rounded-full border border-white/8 bg-white/[.025] px-2.5 py-1 text-[9px] font-black text-zinc-400">
+                              <span className="rounded-full border border-white/8 bg-white/[.025] px-2.5 py-1 text-[11px] font-black text-zinc-400">
                                 🎯 {Number(item.result_data.correctMillionaireVotes)} trafnych głosów
                               </span>
                             )}

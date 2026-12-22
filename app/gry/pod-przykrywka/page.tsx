@@ -34,7 +34,7 @@ export default async function PodPrzykrywkaPage() {
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_.9fr] lg:items-center lg:pt-20">
         <div>
-          <span className="inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-cyan-200">
+          <span className="inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-cyan-200">
             DEDUKCJA I BLEF
           </span>
 
@@ -75,7 +75,7 @@ export default async function PodPrzykrywkaPage() {
           <div className="relative rounded-[2rem] border border-white/12 bg-black/30 p-5 shadow-2xl backdrop-blur-xl">
             <div className="rounded-[1.6rem] border border-cyan-300/15 bg-[radial-gradient(circle_at_50%_28%,rgba(34,211,238,.25),transparent_35%),linear-gradient(145deg,#06151e,#07324a_58%,#02070b)] p-6">
               <div className="flex items-center justify-between">
-                <span className="rounded-full border border-cyan-200/20 bg-cyan-200/10 px-3 py-1 text-[10px] font-black text-cyan-100">MISJA 3/5</span>
+                <span className="rounded-full border border-cyan-200/20 bg-cyan-200/10 px-3 py-1 text-[11px] font-black text-cyan-100">MISJA 3/5</span>
                 <span className="text-xs font-black text-cyan-200">6/8 odpowiedzi</span>
               </div>
 
@@ -83,7 +83,7 @@ export default async function PodPrzykrywkaPage() {
                 <div className="mx-auto h-16 w-24 rounded-t-full bg-black/80 shadow-[0_0_48px_rgba(34,211,238,.38)]" />
                 <div className="mx-auto -mt-1 h-24 w-28 rounded-[50%_50%_18%_18%] bg-black/90" />
                 <div className="mx-auto -mt-[58px] h-2 w-14 rounded-full bg-cyan-300/70" />
-                <p className="mt-20 text-[10px] font-black uppercase tracking-[.28em] text-cyan-300">KTO GRA PODWÓJNĄ GRĘ?</p>
+                <p className="mt-20 text-[11px] font-black uppercase tracking-[.28em] text-cyan-300">KTO GRA PODWÓJNĄ GRĘ?</p>
                 <h2 className="mt-3 text-3xl font-black tracking-[-.05em]">Każda odpowiedź zostawia ślad.</h2>
               </div>
 
@@ -102,7 +102,7 @@ export default async function PodPrzykrywkaPage() {
       <section id="zasady" className="relative z-10 border-y border-white/8 bg-white/[.018]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
           <div className="max-w-3xl">
-            <span className="text-[10px] font-black uppercase tracking-[.26em] text-cyan-300">PRZEBIEG GRY</span>
+            <span className="text-[11px] font-black uppercase tracking-[.26em] text-cyan-300">PRZEBIEG GRY</span>
             <h2 className="mt-2 text-4xl font-black tracking-[-.055em]">Nie wystarczy mieć rację. Trzeba jeszcze przekonać innych.</h2>
           </div>
 
