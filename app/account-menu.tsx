@@ -78,8 +78,8 @@ export default function AccountMenu() {
   if (signedIn) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/wiadomosci" className="rounded-xl border border-violet-300/25 bg-violet-400/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-400/15">💬 zaGADAj {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-white">{unread > 99 ? "99+" : unread}</span>}</Link>
-        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+totalNotifications} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-black text-white">🔔 {totalNotifications>0&&<span className="rounded-full bg-violet-600 px-2 py-0.5">{totalNotifications>99?"99+":totalNotifications}</span>}</Link>
+        <Link href="/wiadomosci" className="whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-400/15">💬 zaGADAj {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-white">{unread > 99 ? "99+" : unread}</span>}</Link>
+        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+totalNotifications} className="whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-black text-white">🔔 {totalNotifications>0&&<span className="rounded-full bg-violet-600 px-2 py-0.5">{totalNotifications>99?"99+":totalNotifications}</span>}</Link>
         <Link
           href="/ranking"
           className="whitespace-nowrap rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-3 py-2.5 text-xs font-black sm:px-4 text-amber-200 transition hover:bg-amber-300/[.1]"
