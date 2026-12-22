@@ -51,7 +51,7 @@ export const EVENINGS: Evening[] = [
     slug: "wieczor-tylko-we-dwoje", title: "Wieczór tylko we dwoje", cover: "tylko-my",
     lead: "Godzina dla dwóch osób i dwóch telefonów. Sprawdzicie, jak dobrze się znacie, i dowiecie się czegoś nowego.",
     seoTitle: "Gra dla dwojga: plan wieczoru we dwoje | zaGRAj",
-    description: "Pomysł na wieczór we dwoje: gra TYLKO MY na dwóch telefonach i pytania na dłuższą rozmowę. Bez telewizora i bez przygotowań.",
+    description: "Pomysł na wieczór we dwoje: gra Tylko My na dwóch telefonach i pytania na dłuższą rozmowę. Bez telewizora i bez przygotowań.",
     minPeople: 2, maxPeople: 2, minutes: 60, duration: "około godziny", mood: "laugh",
     checks: ["Dwa naładowane telefony", "Wyciszone powiadomienia", "Coś dobrego do picia lub jedzenia"],
     steps: [
@@ -91,7 +91,7 @@ export const EVENINGS: Evening[] = [
     slug: "misja-na-kilka-telefonow", title: "Misja na kilka telefonów", cover: "szyfr",
     lead: "Dla 2–6 osób, które wolą grać razem niż przeciw sobie. Bez telewizora, za to z dużą ilością gadania.",
     seoTitle: "Gra kooperacyjna na telefony: plan misji | zaGRAj",
-    description: "Plan na wieczór dla 2–6 osób: kooperacyjna gra SZYFR na telefonach, w której każdy widzi inne informacje. Bez telewizora i prowadzącego.",
+    description: "Plan na wieczór dla 2–6 osób: kooperacyjna gra Szyfr na telefonach, w której każdy widzi inne informacje. Bez telewizora i prowadzącego.",
     minPeople: 2, maxPeople: 6, minutes: 75, duration: "około 75 minut", mood: "think",
     checks: ["Każdy ma własny telefon", "Kartka i długopis na notatki", "Siedzicie tak, żeby dobrze się słyszeć"],
     steps: [
@@ -104,7 +104,7 @@ export const EVENINGS: Evening[] = [
     slug: "quiz-o-wszystko", title: "Quiz o wszystko", cover: "va-banque",
     lead: "Godzina dla 2–8 osób, które lubią mieć rację. Wiedza to połowa sukcesu, druga połowa to odwaga.",
     seoTitle: "Wieczór quizowy w domu: plan na godzinę | zaGRAj",
-    description: "Plan wieczoru quizowego dla 2–8 osób: pięć pytań na rozgrzewkę z odpowiedziami i VA BANQUE, quiz z licytacją na telefonach.",
+    description: "Plan wieczoru quizowego dla 2–8 osób: pięć pytań na rozgrzewkę z odpowiedziami i Va Banque, quiz z licytacją na telefonach.",
     minPeople: 2, maxPeople: 8, minutes: 60, duration: "około godziny", mood: "think",
     checks: ["Każdy ma naładowany telefon", "Symboliczna nagroda dla zwycięzcy"],
     steps: [
@@ -117,7 +117,7 @@ export const EVENINGS: Evening[] = [
     slug: "duza-ekipa-szybki-start", title: "Duża ekipa, szybki start", cover: "floor-party",
     lead: "Dla 8–20 osób, gdy trzeba szybko porwać cały pokój. Jedna gra, jedna mapa i mnóstwo krótkich pojedynków.",
     seoTitle: "Gra dla dużej grupy: plan dla 8–20 osób | zaGRAj",
-    description: "Pomysł na zabawę dla dużej grupy, 8–20 osób: gra ZASIĘG z pojedynkami w różnych kategoriach. Plan na godzinę i lista przygotowań.",
+    description: "Pomysł na zabawę dla dużej grupy, 8–20 osób: gra Zasięg z pojedynkami w różnych kategoriach. Plan na godzinę i lista przygotowań.",
     minPeople: 8, maxPeople: 20, minutes: 60, duration: "około godziny", mood: "laugh",
     checks: ["Telefony naładowane", "Wszyscy w zasięgu głosu", "Zdecydowane, czy gracie z prowadzącym"],
     steps: [
