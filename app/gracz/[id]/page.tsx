@@ -294,7 +294,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
                     <li key={game.gameSlug} className="flex items-center gap-3">
                       <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[.06] text-lg" aria-hidden="true">{meta.icon}</span>
                       <span className="min-w-0 flex-1 truncate font-bold">{meta.label}</span>
-                      <span className="text-sm text-zinc-400">{game.gamesCompleted} {game.gamesCompleted === 1 ? "gra" : "gier"}</span>
+                      <span className="text-sm text-zinc-400">{game.gamesCompleted} {gamesWord(game.gamesCompleted)}</span>
                     </li>
                   );
                 })}
@@ -351,4 +351,11 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
       </p>
     </>
   );
+}
+
+function gamesWord(count: number) {
+  if (count === 1) return "gra";
+  const last = count % 10;
+  const lastTwo = count % 100;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? "gry" : "gier";
 }
