@@ -30,6 +30,29 @@ const GAME_LABELS: Record<string, string> = {
   "va-banque": "Licytacja",
 };
 
+function plural(n: number, one: string, few: string, many: string) {
+  const d = n % 10;
+  const t = n % 100;
+  const word = n === 1 ? one : d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+  return `${n} ${word}`;
+}
+
+type ProfileTab = "przeglad" | "wyglad" | "kolekcja";
+
+const PROFILE_TABS: { id: ProfileTab; icon: string; label: string }[] = [
+  { id: "przeglad", icon: "📊", label: "Przegląd" },
+  { id: "wyglad", icon: "🎨", label: "Wygląd" },
+  { id: "kolekcja", icon: "🪙", label: "Żetony" },
+];
+
+const HASH_TO_TAB: Record<string, ProfileTab> = {
+  przeglad: "przeglad",
+  wyglad: "wyglad",
+  "profil-publiczny": "wyglad",
+  kolekcja: "kolekcja",
+  zetony: "kolekcja",
+};
+
 type Profile = {
   display_name: string | null;
   avatar: string | null;
@@ -172,6 +195,18 @@ export default function ProfilePage() {
   const [frameId,setFrameId]=useState("classic");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [tab, setTab] = useState<ProfileTab>("przeglad");
+  useEffect(() => {
+    if (loading) return;
+    const hash = window.location.hash.replace("#", "");
+    const fromHash = HASH_TO_TAB[hash];
+    if (!fromHash) return;
+    setTab(fromHash);
+    if (hash !== fromHash) {
+      window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    }
+  }, [loading]);
   const [polowanie, setPolowanie] = useState<PolowanieCareer | null>(null);
   const [platformStats, setPlatformStats] = useState<PlatformStatsResponse | null>(null);
 
@@ -201,6 +236,7 @@ export default function ProfilePage() {
         router.replace("/login?next=/profil");
         return;
       }
+      setUserId(userData.user.id);
 
       setEmail(userData.user.email ?? "");
 
@@ -355,6 +391,13 @@ export default function ProfilePage() {
     router.refresh();
   }
 
+  function selectTab(next: ProfileTab) {
+    setTab(next);
+    try {
+      window.history.replaceState(null, "", next === "przeglad" ? "/profil" : `/profil#${next}`);
+    } catch {}
+  }
+
   if (loading) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#050713] text-white">
@@ -409,7 +452,19 @@ export default function ProfilePage() {
               <p className="mt-2 truncate text-sm text-zinc-500">{email}</p>
             </div>
           </div>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {userId && <Link href={`/gracz/${userId}`} className="rounded-xl border border-cyan-300/25 bg-cyan-300/[.07] px-3.5 py-2 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/[.12]">👀 Zobacz, jak widzą Cię inni</Link>}
+            <Link href="/sklep" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-3.5 py-2 text-xs font-black text-amber-100 transition hover:bg-amber-300/[.12]">🛍️ Sklep</Link>
+          </div>
+          <div role="tablist" aria-label="Sekcje profilu" className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-black/25 p-1">
+            {PROFILE_TABS.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => selectTab(t.id)} className={`rounded-xl px-2 py-2.5 text-xs font-black transition sm:text-sm ${tab === t.id ? "bg-violet-500 text-white shadow-[0_6px_20px_rgba(139,92,246,.35)]" : "text-zinc-400 hover:bg-white/[.05] hover:text-white"}`}>
+                <span aria-hidden="true">{t.icon}</span> {t.label}
+              </button>
+            ))}
+          </div>
 
+          {tab === "przeglad" && (<>
           {platformStats?.progression && (
             <div className="mt-7 rounded-3xl border border-violet-300/18 bg-gradient-to-br from-violet-400/[.08] via-fuchsia-400/[.04] to-cyan-300/[.05] p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
@@ -469,27 +524,6 @@ export default function ProfilePage() {
               </div>
             </div>
           )}
-
-          {platformStats?.progression && (
-            <section className="mt-7 rounded-2xl border border-white/10 bg-white/[.025] p-4" aria-label="Kolekcja reakcji">
-              <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>
-              <p className="mt-1 text-sm text-zinc-400">{unlockedReactions}/{reactionRewards.length} odblokowanych</p>
-              {platformStats.verifiedRewardLevel == null && <p className="mt-2 text-xs text-zinc-400">Podgląd kolekcji. Synchronizacja nagród nie została potwierdzona.</p>}
-              <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-label="Odblokowane reakcje" aria-valuenow={unlockedReactions} aria-valuemax={reactionRewards.length} aria-valuemin={0}>
-                <div className="h-full rounded-full bg-violet-500" style={{width: `${100*unlockedReactions/reactionRewards.length}%`}} />
-              </div>
-              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {reactionRewards.map(item => (
-                  <div key={item.emoji} className={`rounded-xl border p-2 text-center ${item.unlocked?"border-violet-400/40 bg-violet-500/10":"border-white/10 bg-black/20"}`}>
-                    <span className={`block text-2xl ${item.unlocked?"":"opacity-50"}`}>{item.emoji}</span>
-                    <span className="block text-xs font-bold">{item.label}</span>
-                    <span className="block text-[11px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-          {platformStats && <ProfileFramePicker avatar={avatar} onSelected={setFrameId} verifiedLevel={platformStats.verifiedRewardLevel??null}/>}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
               <span className="text-[11px] font-black uppercase tracking-[.15em] text-zinc-600">
@@ -522,7 +556,9 @@ export default function ProfilePage() {
               </strong>
             </div>
           </div>
-
+          </>)}
+          {tab === "wyglad" && (<>
+          {platformStats && <ProfileFramePicker avatar={avatar} onSelected={setFrameId} verifiedLevel={platformStats.verifiedRewardLevel??null}/>}
           <form onSubmit={save} className="mt-8 border-t border-white/8 pt-7">
             <label
               htmlFor="displayName"
@@ -620,11 +656,34 @@ export default function ProfilePage() {
               {saving ? "Zapisywanie…" : "Zapisz profil"}
             </button>
           </form>
+          </>)}
         </div>
 
+        {tab === "kolekcja" && (<>
         <TokenWallet />
-        <PublicProfileEditor />
+          {platformStats?.progression && (
+            <section className="mt-5 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 sm:p-8" aria-label="Kolekcja reakcji">
+              <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>
+              <p className="mt-1 text-sm text-zinc-400">{unlockedReactions}/{reactionRewards.length} odblokowanych</p>
+              {platformStats.verifiedRewardLevel == null && <p className="mt-2 text-xs text-zinc-400">Podgląd kolekcji. Synchronizacja nagród nie została potwierdzona.</p>}
+              <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-label="Odblokowane reakcje" aria-valuenow={unlockedReactions} aria-valuemax={reactionRewards.length} aria-valuemin={0}>
+                <div className="h-full rounded-full bg-violet-500" style={{width: `${100*unlockedReactions/reactionRewards.length}%`}} />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {reactionRewards.map(item => (
+                  <div key={item.emoji} className={`rounded-xl border p-2 text-center ${item.unlocked?"border-violet-400/40 bg-violet-500/10":"border-white/10 bg-black/20"}`}>
+                    <span className={`block text-2xl ${item.unlocked?"":"opacity-50"}`}>{item.emoji}</span>
+                    <span className="block text-xs font-bold">{item.label}</span>
+                    <span className="block text-[11px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </>)}
+        {tab === "wyglad" && <PublicProfileEditor />}
 
+        {tab === "przeglad" && (<>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <section className="rounded-3xl border border-amber-300/15 bg-amber-300/[.04] p-5">
             <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">
@@ -695,7 +754,7 @@ export default function ProfilePage() {
                         {gameLabel(game.gameSlug)}
                       </strong>
                       <span className="mt-1 block text-[11px] text-zinc-500">
-                        {game.gamesCompleted} gier · {game.wins} zwycięstw
+                        {plural(game.gamesCompleted, "gra", "gry", "gier")} · {plural(game.wins, "zwycięstwo", "zwycięstwa", "zwycięstw")}
                       </span>
                     </div>
                     <div className="text-right">
@@ -871,6 +930,7 @@ export default function ProfilePage() {
             )}
           </div>
         </section>
+        </>)}
       </section>
     </main>
   );
