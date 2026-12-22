@@ -12,6 +12,7 @@ export type PublicProfile = {
   favoriteGame: string | null;
   friendStatus: "self" | "friend" | "outgoing" | "incoming" | "none";
   canMessage: boolean;
+  canFriend: boolean;
   active: boolean;
   level: { level: number; title: string };
   stats: { games: number; wins: number; badges: number; distinctGames: number };

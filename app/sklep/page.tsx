@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 import { useCallback, useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { coverStyle, giftIcon, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
@@ -60,23 +61,17 @@ export default function ShopPage() {
   const items = state?.items.filter((item) => item.category === tab) ?? [];
 
   return (
-    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-5 text-zinc-100 sm:px-6">
+    <>
+    <SiteHeader />
+    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-6 text-zinc-100 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <nav className="mb-6 flex items-center justify-between gap-3">
-          <Link href="/" className="text-xl font-black tracking-tight" aria-label="zaGRAj – strona główna">
-            za<span className="text-violet-400">GRA</span>j
-          </Link>
-          <div className="flex gap-2 text-sm font-bold">
-            {myId && <Link href={`/gracz/${myId}`} className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil publiczny</Link>}
-            <Link href="/profil" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil</Link>
-          </div>
-        </nav>
 
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-300">Sklep zaGRAj</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Wydaj żetony zdobyte w grach</h1>
             <p className="mt-2 max-w-xl text-zinc-400">Żetonów nie da się kupić. Zdobywasz je za granie i wydajesz na wygląd profilu oraz prezenty dla innych graczy.</p>
+            {myId && <Link href={`/gracz/${myId}`} className="mt-3 inline-block text-sm font-bold text-violet-300 hover:text-violet-200">👀 Zobacz mój profil publiczny →</Link>}
           </div>
           <div className={card + " flex items-center gap-3 px-5 py-4"}>
             <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-amber-500 text-xl font-black text-amber-950" aria-hidden="true">Ż</span>
@@ -179,6 +174,7 @@ export default function ShopPage() {
         )}
       </div>
     </main>
+    </>
   );
 }
 

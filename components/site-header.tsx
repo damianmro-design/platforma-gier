@@ -8,9 +8,9 @@ const LINKS = [
 ];
 
 // Nagłówek podstron, zgodny z nagłówkiem strony głównej.
-export default function SiteHeader() {
+export default function SiteHeader({ active }: { active?: "inspiracje" } = {}) {
   return (
-    <header className="border-b border-white/8 bg-[#050713]">
+    <header className="relative z-20 border-b border-white/8 bg-[#050713]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center" aria-label="zaGRAj, strona główna">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -20,7 +20,11 @@ export default function SiteHeader() {
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="py-2.5 transition hover:text-white">{link.label}</Link>
           ))}
-          <Link href="/inspiracje" className="py-2.5 text-white! underline! decoration-cyan-300! decoration-2! underline-offset-8" aria-current="true">Inspiracje</Link>
+          {active === "inspiracje" ? (
+            <Link href="/inspiracje" className="py-2.5 text-white! underline! decoration-cyan-300! decoration-2! underline-offset-8" aria-current="true">Inspiracje</Link>
+          ) : (
+            <Link href="/inspiracje" className="py-2.5 transition hover:text-white">Inspiracje</Link>
+          )}
         </nav>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-3 py-2.5 text-xs font-black text-zinc-200 transition hover:bg-white/[.08] sm:px-4">Mam kod</Link>
