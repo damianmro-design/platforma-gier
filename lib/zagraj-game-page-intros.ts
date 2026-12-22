@@ -2,7 +2,7 @@
 // Used only when the published CMS override is empty. Mechanics and rule text
 // continue to belong to the corresponding game's versioned engine.
 export const GAME_PAGE_INTRO_FALLBACK: Record<string, string> = {
-  "akta-nocy": "Każdy ma rolę. Każdy ma sekret. Jedna osoba zna prawdę o zbrodni. Odtwarzacie noc z zeznań, dokumentów, śladów cyfrowych i kolejnych paczek dowodów.",
+  "akta-nocy": "Każdy ma rolę. Każdy ma sekret. Jedna osoba zna prawdę. Rozmawiacie, odkrywacie dowody i próbujecie wskazać sprawcę, zanim on wskaże Wam kogoś innego.",
   "co-ludzie-powiedza": "Nie musisz znać odpowiedzi. Musisz przewidzieć ludzi. Raz próbujecie odgadnąć wyniki puli ankietowej, a raz odpowiedzi osób siedzących obok Was.",
   "pod-przykrywka": "W grupie ukrywa się Oszust. W każdej misji Agenci poznają tajne hasło, a Oszust widzi tylko jego kategorię i to samo pytanie. Musi blefować tak, jakby znał odpowiedź. Reszta porównuje tropy, dyskutuje i buduje listę podejrzanych.",
   "szyfr": "Przechwycono zaszyfrowaną transmisję. System usunie dane, jeśli nie odzyskacie klucza. Każdy z Was dostał inną część informacji, więc najważniejszym narzędziem jest rozmowa.",

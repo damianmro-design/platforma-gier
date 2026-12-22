@@ -30,11 +30,11 @@ export const OSTATNI_KURS_SOLUTION = {
       eyebrow: "UJAWNIENIE · CZĘŚĆ 1",
       title: "Najmocniejsze alibi było tylko alibi telefonu.",
       body:
-        "Paragon z 00:49 i połączenie telefonu z Wi‑Fi W3 wyglądały jak dwa niezależne potwierdzenia obecności Kamila w restauracyjnym. W rzeczywistości oba dotyczyły rzeczy pozostawionych przy stoliku. Zamówienie powstało o 00:34, a telefon ładował się bez właściciela.",
+        "Paragon z 00:49 i telefon w sieci W3 wyglądały jak dwa mocne alibi tej samej osoby. W rzeczywistości mówiły tylko o rzeczach zostawionych przy stoliku 4. Zamówienie złożono o 00:34, a telefon ładował się bez właściciela.",
       bullets: [
         "Paragon został wydrukowany dopiero podczas późniejszej synchronizacji terminala.",
-        "Telefon pozostał połączony z ORION-W3, ale urządzenie nie jest człowiekiem.",
-        "Jan widział Kamila wracającego do stolika dopiero około 00:56.",
+        "Telefon cały czas był w W3, ale jego właściciel już nie.",
+        "Właściciel wrócił po telefon dopiero około 00:56.",
       ],
     },
     step2: {
@@ -55,8 +55,8 @@ export const OSTATNI_KURS_SOLUTION = {
       body:
         "Kradzież M-1 i log strefy serwisowej wyjaśniają, po co ktoś potrzebował wagonu W6. O 00:45 otwarto przejście z W5, o 00:47 naruszono plombę szafy S-3, a po odjeździe klucz ponownie otworzył przejście w stronę W5.",
       bullets: [
-        "Brak klucza Marty był prawdziwym zaniedbaniem, ale nie dowodem jej udziału.",
-        "Damian korzystał z W6 wcześniej, lecz nie w kluczowym przedziale.",
+        "Klucz zniknął przez zaniedbanie Marty, ale ona nie brała w tym udziału.",
+        "W szafie S-3 ukryto Adriana.",
         "Reset W3↔W4 przypadkiem utrudnił powrót sprawcy do wagonu restauracyjnego.",
       ],
     },
@@ -67,8 +67,8 @@ export const OSTATNI_KURS_SOLUTION = {
       body:
         "Adrian odkrył, że Northbridge Consulting było wykorzystywane do wyprowadzania pieniędzy z Vektor Cargo, a część przelewów prowadziła do Kamila. Kamil spotkał się z nim w W5, żeby odzyskać dokumenty. Podczas gwałtownej konfrontacji Adrian doznał śmiertelnego urazu. Kamil zabrał kartę pamięci, przeniósł ciało do S-3 w W6 i stworzył fałszywy obraz wysiadania w Brzezinach.",
       whyItFits: [
-        "Adrian miał zapisane spotkanie: „Kamil — 00:40, W5”.",
-        "Nina widziała Kamila opuszczającego W3 około 00:36.",
+        "Adrian zapisał spotkanie z „zewnętrznym doradcą” o 00:40. Kamil przedstawiał się jako konsultant.",
+        "Nina widziała, jak około 00:36 wychodzi z W3 w stronę W4.",
         "Paragon z 00:49 nie był dowodem jego obecności.",
         "Telefon pozostał w W3, kiedy Kamil mógł przejść do W5.",
         "Drugi kąt kamery pokazuje powrót osoby w płaszczu do W6.",
@@ -97,6 +97,12 @@ export const OSTATNI_KURS_SOLUTION = {
         { name: "Damian Sowa", truth: "Korzystał wcześniej z W6, żeby ukryć nieprawidłowo zadeklarowaną przesyłkę." },
         { name: "Radosław Kruk", truth: "Reset W3↔W4 był wynikiem błędu technicznego, nie częścią planu." },
         { name: "Iga Wolska", truth: "Próbowała zatrzymać materiały prawnie, ale nie uczestniczyła w zniknięciu." },
+        { name: "Nina Sadowska", truth: "Potajemnie nagrywała korytarz W5, choć Adrian prosił, żeby tego nie robić." },
+        { name: "Filip Gajda", truth: "Wszedł do strefy służbowej, żeby sfotografować panel techniczny." },
+        { name: "Ola Bednarek", truth: "Paliła w niedozwolonym miejscu i dlatego nie przyznała się, że była w W5." },
+        { name: "Julia Banas", truth: "Ukryła część nagrania, bo sponsor zabronił jej filmować zaplecze." },
+        { name: "Jan Pióro", truth: "Od tygodni nie zgłaszał, że terminal w W3 się psuje." },
+        { name: "Agnieszka Socha", truth: "Kłóciła się z bratem o spadek, ale nie zrobiła mu krzywdy." },
       ],
     },
   },

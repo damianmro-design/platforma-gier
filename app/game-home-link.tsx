@@ -5,7 +5,11 @@ import { usePathname } from "next/navigation";
 
 export default function GameHomeLink() {
   const pathname = usePathname();
-  const show = pathname.startsWith("/gra/") || pathname.startsWith("/pokoj/");
+  // W Aktach Nocy wyjście jest na dole strony i pyta o potwierdzenie,
+  // żeby pływający przycisk nie zasłaniał formularzy.
+  const show =
+    (pathname.startsWith("/gra/") && !pathname.startsWith("/gra/akta-nocy/")) ||
+    pathname.startsWith("/pokoj/");
 
   if (!show) return null;
 

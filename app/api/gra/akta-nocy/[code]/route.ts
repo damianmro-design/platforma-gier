@@ -34,6 +34,7 @@ import {
   getAktaNocyRoleByKey,
 } from "@/lib/akta-nocy";
 import { AKTA_NOCY_SOLUTION } from "@/lib/akta-nocy-solution";
+import { groupVerdict, shuffleForRoom } from "@/lib/akta-nocy-order";
 
 type RouteContext = {
   params: Promise<{ code: string }>;
@@ -84,6 +85,7 @@ function publicCastForRows(
 function buildReconstructionSummary(
   rows: Awaited<ReturnType<typeof getAktaNocyReconstructionHost>>,
   cast: ReturnType<typeof publicCastForRows>,
+  code: string,
 ) {
   const submittedRows = rows.filter((row) => row.submitted);
   const suspectCounts = new Map<string, number>();
@@ -139,7 +141,7 @@ function buildReconstructionSummary(
     }))
     .sort((a, b) => b.count - a.count || a.displayName.localeCompare(b.displayName));
 
-  const motiveRanking = AKTA_NOCY_MOTIVE_OPTIONS
+  const motiveRanking = shuffleForRoom(AKTA_NOCY_MOTIVE_OPTIONS, code)
     .map((option) => ({
       key: option.key,
       label: option.label,
@@ -147,7 +149,7 @@ function buildReconstructionSummary(
     }))
     .sort((a, b) => b.count - a.count);
 
-  const coverupRanking = AKTA_NOCY_COVERUP_OPTIONS
+  const coverupRanking = shuffleForRoom(AKTA_NOCY_COVERUP_OPTIONS, code)
     .map((option) => ({
       key: option.key,
       label: option.label,
@@ -199,7 +201,17 @@ function revealPayloadForPhase(
     return { step: 3, content: AKTA_NOCY_SOLUTION.reveal.step3, culprit };
   }
 
-  return { step: 4, content: AKTA_NOCY_SOLUTION.reveal.step4, culprit };
+  // Pokazujemy tylko sekrety postaci, które naprawdę brały udział w grze.
+  const inPlay = new Set(cast.map((item) => item.characterName));
+  const { redHerrings, ...step4 } = AKTA_NOCY_SOLUTION.reveal.step4;
+  return {
+    step: 4,
+    content: {
+      ...step4,
+      redHerrings: redHerrings.filter((item) => inPlay.has(item.name)),
+    },
+    culprit,
+  };
 }
 
 function buildAccusationSummary(
@@ -234,6 +246,7 @@ function buildAccusationSummary(
       playerId: row.player_id,
       displayName: row.display_name,
       avatar: row.avatar,
+      isCulprit: row.player_id === culprit?.playerId,
       suspect,
       motiveKey: row.motive_key,
       motiveLabel: motiveByKey.get(row.motive_key) ?? row.motive_key,
@@ -247,12 +260,15 @@ function buildAccusationSummary(
     };
   });
 
+  const detectives = results.filter((item) => !item.isCulprit);
+
   return {
-    total: results.length,
-    correctSuspect: results.filter((item) => item.suspectCorrect).length,
-    correctMotive: results.filter((item) => item.motiveCorrect).length,
-    correctEvidence: results.filter((item) => item.evidenceCorrect).length,
-    fullyCorrect: results.filter((item) => item.fullyCorrect).length,
+    total: detectives.length,
+    correctSuspect: detectives.filter((item) => item.suspectCorrect).length,
+    correctMotive: detectives.filter((item) => item.motiveCorrect).length,
+    correctEvidence: detectives.filter((item) => item.evidenceCorrect).length,
+    fullyCorrect: detectives.filter((item) => item.fullyCorrect).length,
+    verdict: groupVerdict(results, culprit?.playerId ?? null),
     results,
   };
 }
@@ -347,6 +363,8 @@ export async function GET(_request: Request, context: RouteContext) {
       playerId: string;
       displayName: string;
       avatar: string;
+      characterName: string;
+      characterLabel: string;
       headline: string;
       prompts: string[];
       pressurePoint: string;
@@ -357,12 +375,15 @@ export async function GET(_request: Request, context: RouteContext) {
       interrogations = rows
         .map((row) => {
           const guide = getAktaNocyInterrogationByRole(row.role_key);
-          if (!guide) return null;
+          const role = getAktaNocyRoleByKey(row.role_key);
+          if (!guide || !role) return null;
 
           return {
             playerId: row.player_id,
             displayName: row.display_name,
             avatar: row.avatar,
+            characterName: role.name,
+            characterLabel: role.shortLabel,
             headline: guide.headline,
             prompts: guide.prompts,
             pressurePoint: guide.pressurePoint,
@@ -394,13 +415,13 @@ export async function GET(_request: Request, context: RouteContext) {
               })),
               summary:
                 room.game_phase === "rekonstrukcja_wynik"
-                  ? buildReconstructionSummary(reconstructionRows, cast)
+                  ? buildReconstructionSummary(reconstructionRows, cast, code)
                   : null,
             }
           : null,
-      reconstructionEvents: AKTA_NOCY_RECONSTRUCTION_EVENTS,
-      motiveOptions: AKTA_NOCY_MOTIVE_OPTIONS,
-      coverupOptions: AKTA_NOCY_COVERUP_OPTIONS,
+      reconstructionEvents: shuffleForRoom(AKTA_NOCY_RECONSTRUCTION_EVENTS, code),
+      motiveOptions: shuffleForRoom(AKTA_NOCY_MOTIVE_OPTIONS, code),
+      coverupOptions: shuffleForRoom(AKTA_NOCY_COVERUP_OPTIONS, code),
       accusation:
         room.game_phase === "akt_oskarzenia" ||
         room.game_phase?.startsWith("ujawnienie_")
@@ -507,9 +528,9 @@ export async function GET(_request: Request, context: RouteContext) {
       evidence,
       cast,
       reconstruction,
-      reconstructionEvents: AKTA_NOCY_RECONSTRUCTION_EVENTS,
-      motiveOptions: AKTA_NOCY_MOTIVE_OPTIONS,
-      coverupOptions: AKTA_NOCY_COVERUP_OPTIONS,
+      reconstructionEvents: shuffleForRoom(AKTA_NOCY_RECONSTRUCTION_EVENTS, code),
+      motiveOptions: shuffleForRoom(AKTA_NOCY_MOTIVE_OPTIONS, code),
+      coverupOptions: shuffleForRoom(AKTA_NOCY_COVERUP_OPTIONS, code),
       accusation,
       accusationVerdict: playerAccusationVerdict,
       reveal: revealPayloadForPhase(room.game_phase, cast),

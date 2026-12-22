@@ -494,7 +494,7 @@ function aktaNocyGuidance(root: JsonObject): Guidance | null {
   if (phase === "rekonstrukcja") {
     return {
       key: phase,
-      now: role === "host" ? "Poczekaj na indywidualne rekonstrukcje wszystkich graczy." : "Ułóż własną rekonstrukcję, wskaż podejrzanego, motyw i upozorowanie.",
+      now: role === "host" ? "Poczekaj na indywidualne rekonstrukcje wszystkich graczy." : "Ułóż własną rekonstrukcję, wskaż podejrzanego, motyw i to, co miało Was zmylić.",
       who: role === "host" ? "Każdy gracz pracuje samodzielnie." : "Ty pracujesz samodzielnie.",
       where: "Tylko na własnym telefonie. Nie konsultujcie wyborów.",
       next: "Po zebraniu wszystkich odpowiedzi system pokaże wspólną teorię grupy, jeszcze bez rozwiązania.",
@@ -662,6 +662,23 @@ export default function LiveGameGuidance() {
     );
   }
 
+  // Akta Nocy mają na telefonie dużo tekstu. Podpowiedź pokazuje się tam sama
+  // tylko jako wąski pasek na dole, a pełną instrukcję otwiera gracz.
+  if (route.slug === "akta-nocy" && !manuallyOpened) {
+    return (
+      <button
+        type="button"
+        onClick={() => setManuallyOpened(true)}
+        className="fixed inset-x-3 bottom-3 z-[115] mx-auto max-w-xl rounded-2xl border border-cyan-300/25 bg-[#07131a]/97 px-4 py-3 text-left text-white shadow-[0_12px_40px_rgba(0,0,0,.5)]"
+        aria-live="polite"
+        aria-label="Pokaż pełną instrukcję etapu"
+      >
+        <span className="block text-[11px] font-black uppercase tracking-[.16em] text-emerald-300">Teraz</span>
+        <span className="mt-0.5 block text-sm font-bold leading-5">{guidance.now}</span>
+      </button>
+    );
+  }
+
   return (
     <aside
       className="fixed right-3 top-[68px] z-[115] w-[min(92vw,430px)] overflow-hidden rounded-2xl border border-cyan-300/20 bg-[#07131a]/96 text-white shadow-[0_20px_70px_rgba(0,0,0,.5)] backdrop-blur-xl sm:right-5"
@@ -670,7 +687,7 @@ export default function LiveGameGuidance() {
     >
       <div className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
         <div>
-          <span className="block text-[11px] font-black uppercase tracking-[.2em] text-cyan-300/60">ZA GRAJ · POMOC W GRZE</span>
+          <span className="block text-[11px] font-black uppercase tracking-[.2em] text-cyan-300/60">zaGRAj · pomoc w grze</span>
           <strong className="mt-0.5 block text-sm font-black">Co robimy teraz?</strong>
         </div>
         <button

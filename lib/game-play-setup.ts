@@ -46,7 +46,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Apartament 214: wymagany (+1 osoba, która nie gra). Ostatni Kurs: prowadzący albo tryb automatyczny, w którym grają wszyscy",
     screen: "Z prowadzącym: zalecany wspólny ekran. Ostatni Kurs bez prowadzącego: niepotrzebny",
     phones: "Każdy gracz potrzebuje własnego telefonu. Prowadzący może użyć laptopa lub TV jako wspólnego ekranu",
-    privacy: "Tak, postacie, sekrety i prywatne odpowiedzi oglądacie wyłącznie na własnym telefonie",
+    privacy: "Tak. Postać, sekret i swoje odpowiedzi każdy widzi tylko na własnym telefonie",
     control: "Apartament 214 prowadzi prowadzący. W Ostatnim Kursie prowadzi prowadzący albo system po gotowości graczy",
     steps: [
       "Wybierzcie sprawę: Apartament 214 zawsze gra z prowadzącym, Ostatni Kurs może działać także bez prowadzącego.",

@@ -13,6 +13,24 @@ import {
   OstatniKursStageArtwork,
   OstatniKursTrainMap,
 } from "@/components/akta-nocy-ostatni-kurs-artwork";
+import {
+  AktaAmbience,
+  AktaAudio,
+  AktaSheet,
+  CaseBriefing,
+  CaseToolbar,
+  CastList,
+  CulpritCurtain,
+  ExitGameLink,
+  GroupVerdict,
+  plural,
+  useDraft,
+  useScrollTopOnChange,
+} from "@/components/akta-nocy-shared";
+import { AKTA_NOCY_AUDIO, AKTA_NOCY_EVIDENCE_AUDIO } from "@/lib/akta-nocy-audio";
+import { OSTATNI_KURS_BRIEFING } from "@/lib/akta-nocy-briefing";
+
+const AUDIO = AKTA_NOCY_AUDIO["ostatni-kurs"];
 
 type Evidence = {
   id: string;
@@ -86,10 +104,12 @@ type AccusationSummary = {
   correctEvidence: number;
   correctDisappearance: number;
   fullyCorrect: number;
+  verdict?: { detectives: number; correct: number; groupWins: boolean };
   results: Array<{
     playerId: string;
     displayName: string;
     avatar: string;
+    isCulprit?: boolean;
     suspect: CastMember | null;
     motiveLabel: string;
     evidenceNo: string;
@@ -113,7 +133,7 @@ type CommonState = {
   accusations: AccusationSummary;
   reveal: { step: number; content: any } | null;
   map: { rules: string[] };
-  reconstructionOptions: Array<{ key: string; title: string; time?: string; copy: string }>;
+  reconstructionOptions: Array<{ key: string; title: string; copy: string }>;
   motiveOptions: Array<{ key: string; label: string }>;
   disappearanceOptions: Array<{ key: string; label: string }>;
   evidenceOptions: Array<{ id: string; no: string; title: string }>;
@@ -209,6 +229,8 @@ export default function OstatniKursClient({ code }: { code: string }) {
     return () => window.clearInterval(timer);
   }, [load]);
 
+  useScrollTopOnChange(data?.room.phase);
+
   async function send(action: string, payload: Record<string, unknown> = {}) {
     setBusy(true);
     setError("");
@@ -301,7 +323,7 @@ function HostView({
   if (phase === "ok_akta_osobowe") {
     const opened = data.progress.filter((p) => p.dossier_opened).length;
     return (
-      <Shell>
+      <Shell ambience>
         <Header code={data.room.code} phase="00 · AKTA OSOBOWE" />
         <section className="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
           <Panel>
@@ -310,8 +332,9 @@ function HostView({
               Każdy czyta swoją rolę w tajemnicy.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400">
-              Nie pytaj jeszcze o sekrety. Poczekaj, aż wszyscy otworzą akta. Ty nie widzisz, kto odpowiada za zniknięcie.
+              Przeczytaj głośno, co się stało. Potem poczekaj, aż wszyscy otworzą akta. Ty też nie wiesz, kto odpowiada za zniknięcie.
             </p>
+            <CaseBriefing briefing={OSTATNI_KURS_BRIEFING} audioSrc={AUDIO.intro} />
             <OstatniKursCover className="mt-6" />
           </Panel>
           <Panel>
@@ -321,7 +344,7 @@ function HostView({
               {data.progress.map((p) => (
                 <div key={p.player_id} className="flex items-center justify-between rounded-xl border border-white/7 bg-white/[.025] px-4 py-3">
                   <strong>{p.display_name}</strong>
-                  <span className={p.dossier_opened ? "text-emerald-300" : "text-slate-600"}>
+                  <span className={p.dossier_opened ? "text-emerald-300" : "text-slate-400"}>
                     {p.dossier_opened ? "✓ AKTA OTWARTE" : "CZEKA"}
                   </span>
                 </div>
@@ -345,7 +368,7 @@ function HostView({
         data={data}
         eyebrow="01 · OSTATNI RAZ WIDZIANY"
         title="Każdy składa pierwsze, krótkie zeznanie."
-        copy="Po kolei poproś każdego: gdzie byłeś, kiedy ostatni raz widziałeś Adriana i co wtedy robiłeś. Na tym etapie nie wolno czytać prywatnych sekretów innych osób."
+        copy="Po kolei poproś każdego: gdzie był tej nocy, kiedy ostatni raz widział Adriana i co wtedy robił. Nikt nie pokazuje swojego ekranu."
         busy={busy}
         error={error}
         onAdvance={onAdvance}
@@ -356,9 +379,10 @@ function HostView({
             "Mówcie po maksymalnie 45 sekund.",
             "Nie przerywajcie sobie podczas pierwszego zeznania.",
             "Można zatajać własny sekret, ale nie wolno wymyślać faktów spoza akt.",
-            "Zapiszcie pierwsze sprzeczności. Za chwilę pojawią się dokumenty.",
+            "Zapamiętajcie, co się nie zgadza. Za chwilę pojawią się dokumenty.",
           ]}
         />
+        <CastList cast={data.cast} />
       </HostStage>
     );
   }
@@ -372,7 +396,7 @@ function HostView({
         data={data}
         eyebrow={isTwist ? "06 · NOWY TROP" : phase.startsWith("ok_a_") ? "02 · PACZKA DOWODOWA A" : "05 · PACZKA DOWODOWA B"}
         title={isTwist ? "Pierwszy kadr nie pokazywał końca historii." : latest?.title ?? "Materiał dowodowy"}
-        copy={isTwist ? "Pokaż grupie drugi kąt kamery. Nie tłumacz jeszcze, kto jest na nagraniu. Niech sami przeformułują teorię zniknięcia." : "Ten materiał widzą wszyscy. Przeczytajcie go wspólnie, a potem odpowiedzcie na pytanie śledcze."}
+        copy={isTwist ? "Pokaż grupie drugi kąt kamery. Niczego nie podpowiadaj. Niech sami powiedzą, co to zmienia." : "Ten materiał widzą wszyscy. Przeczytajcie go wspólnie, a potem odpowiedzcie na pytanie śledcze."}
         busy={busy}
         error={error}
         onAdvance={onAdvance}
@@ -391,13 +415,13 @@ function HostView({
 
   if (phase === "ok_mapa") {
     return (
-      <Shell>
+      <Shell ambience>
         <Header code={data.room.code} phase="03 · PIERWSZA REKONSTRUKCJA" />
         <Panel>
           <Eyebrow>INTERAKTYWNA MAPA</Eyebrow>
           <h1 className="mt-3 font-serif text-4xl font-black">Które trasy są naprawdę możliwe?</h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-400">
-            Grupa porównuje zeznania z fizycznym układem składu. Klikajcie wagony, które tworzą rozważaną trasę.
+            Porównajcie zeznania z planem pociągu. Klikajcie wagony, żeby zaznaczyć trasę, o której rozmawiacie.
           </p>
           <LocalMap />
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -414,10 +438,10 @@ function HostView({
 
   if (phase === "ok_przesluchania") {
     return (
-      <Shell>
+      <Shell ambience>
         <Header code={data.room.code} phase="04 · PRZESŁUCHANIA" />
         <Panel>
-          <Eyebrow>PYTANIA SYSTEMOWE</Eyebrow>
+          <Eyebrow>PYTANIA DO KAŻDEJ POSTACI</Eyebrow>
           <h1 className="mt-3 font-serif text-4xl font-black">Dopytajcie o miejsca, minuty i powody milczenia.</h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-400">
             Pytania są jawne. Odpowiedzi muszą wynikać z prywatnych akt postaci. Jeśli ktoś nie zna odpowiedzi, mówi wprost, że jego postać tego nie wie.
@@ -471,7 +495,7 @@ function HostView({
       <WaitingHost
         data={data}
         title="Akt oskarżenia jest prywatny."
-        copy="Każdy wskazuje osobę odpowiedzialną, motyw, sposób upozorowania zniknięcia i jeden kluczowy dowód."
+        copy="Każdy wskazuje osobę odpowiedzialną, motyw, sposób zniknięcia i jeden kluczowy dowód."
         current={data.submissionProgress.accusation}
         total={data.submissionProgress.total}
         busy={busy}
@@ -502,11 +526,11 @@ function HostView({
   if (phase.startsWith("ok_ujawnienie_")) {
     const final = phase === "ok_ujawnienie_5";
     return (
-      <Shell>
+      <Shell ambience>
         <Header code={data.room.code} phase={`09 · UJAWNIENIE ${data.reveal?.step ?? ""}/5`} />
         <Panel>
           <OstatniKursStageArtwork kind={final ? "closed" : "reveal"} />
-          <RevealContent reveal={data.reveal} cast={data.cast} accusations={final ? data.accusations : null} />
+          <RevealContent code={data.room.code} withSound reveal={data.reveal} cast={data.cast} accusations={final ? data.accusations : null} />
           <div className="mt-7 flex justify-end">
             <PrimaryButton disabled={busy} onClick={final ? onClose : onAdvance}>
               {final ? "ZAMKNIJ SPRAWĘ →" : "KOLEJNA CZĘŚĆ UJAWNIENIA →"}
@@ -551,17 +575,18 @@ function PlayerView({
           <Eyebrow>TYLKO DLA CIEBIE · NIE POKAZUJ EKRANU</Eyebrow>
           {!data.player.dossierOpened ? (
             <>
-              <h1 className="mt-3 font-serif text-4xl font-black">Twoje akta są zapieczętowane.</h1>
+              <h1 className="mt-3 font-serif text-3xl font-black sm:text-4xl">Twoje akta są zapieczętowane.</h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400">
-                W środku znajdziesz postać, sekret, wiedzę i dokładną oś czasu. Czytaj w tajemnicy.
+                W środku znajdziesz postać, sekret i to, co wiesz tylko Ty. Czytaj w tajemnicy.
               </p>
-              <OstatniKursCover className="mt-6" />
+              <CaseBriefing briefing={OSTATNI_KURS_BRIEFING} audioSrc={AUDIO.intro} />
               <div className="mt-6"><PrimaryButton disabled={busy} onClick={onOpen}>OTWÓRZ MOJE AKTA</PrimaryButton></div>
+              <OstatniKursCover className="mt-6" />
             </>
           ) : (
             <>
               <Dossier role={data.roleCard} />
-              {auto && <ReadyBlock ready={data.ready} busy={busy} onReady={onReady} label="PRZECZYTAŁEM AKTA · JESTEM GOTOWY" />}
+              {auto && <ReadyBlock ready={data.ready} busy={busy} onReady={onReady} label="AKTA PRZECZYTANE · GOTOWE" />}
             </>
           )}
         </Panel>
@@ -578,9 +603,10 @@ function PlayerView({
         </p>
         <div className="mt-5 rounded-2xl border border-amber-300/12 bg-amber-300/[.04] p-5">
           <strong className="block text-lg">{data.roleCard.name} · {data.roleCard.shortLabel}</strong>
-          <p className="mt-2 text-sm leading-6 text-slate-400">{data.roleCard.timeline[0]}</p>
-          <p className="mt-2 text-sm leading-6 text-slate-400">{data.roleCard.timeline[1]}</p>
+          <p className="mt-2 text-sm leading-6 text-slate-300">{data.roleCard.publicBio}</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Swoją oś czasu i sekret sprawdzisz przyciskiem „Moja postać”.</p>
         </div>
+        <CastList cast={data.cast} ownPlayerId={data.player.playerId} />
       </PlayerStage>
     );
   }
@@ -612,10 +638,6 @@ function PlayerView({
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {data.interrogation.map((item) => <InterrogationCard key={item.playerId} item={item} />)}
         </div>
-        <details className="mt-5 rounded-xl border border-white/8 bg-white/[.025] p-4">
-          <summary className="cursor-pointer text-sm font-black">Podejrzyj własne akta</summary>
-          <Dossier role={data.roleCard} compact />
-        </details>
       </PlayerStage>
     );
   }
@@ -626,7 +648,9 @@ function PlayerView({
         <Header code={data.room.code} phase="07 · TWOJA REKONSTRUKCJA" />
         <Panel>
           <OstatniKursStageArtwork kind="reconstruction" />
+          <PlayerTools data={data} />
           <ReconstructionEditor
+            draftKey={`akta-002:${data.room.code}:${data.player.playerId}:rekonstrukcja`}
             options={data.reconstructionOptions}
             submitted={Boolean(data.ownReconstruction?.submitted_at)}
             busy={busy}
@@ -652,7 +676,9 @@ function PlayerView({
         <Header code={data.room.code} phase="08 · AKT OSKARŻENIA" />
         <Panel>
           <OstatniKursStageArtwork kind="accusation" />
+          <PlayerTools data={data} />
           <AccusationEditor
+            draftKey={`akta-002:${data.room.code}:${data.player.playerId}:oskarzenie`}
             cast={data.cast}
             motives={data.motiveOptions}
             methods={data.disappearanceOptions}
@@ -682,7 +708,14 @@ function PlayerView({
         <Header code={data.room.code} phase={`09 · UJAWNIENIE ${data.reveal?.step ?? ""}/5`} />
         <Panel>
           <OstatniKursStageArtwork kind={final ? "closed" : "reveal"} />
-          <RevealContent reveal={data.reveal} cast={data.cast} accusations={final ? data.accusations : null} />
+          <RevealContent
+            code={data.room.code}
+            withSound={auto && [...data.cast].map((x) => x.playerId).sort()[0] === data.player.playerId}
+            reveal={data.reveal}
+            cast={data.cast}
+            accusations={final ? data.accusations : null}
+          />
+          <PlayerTools data={data} />
           {auto && !final && <ReadyBlock ready={data.ready} busy={busy} onReady={onReady} label="GOTOWY NA KOLEJNĄ CZĘŚĆ" />}
           {auto && final && <div className="mt-7"><PrimaryButton disabled={busy} onClick={onClose}>ZAMKNIJ SPRAWĘ →</PrimaryButton></div>}
         </Panel>
@@ -718,7 +751,8 @@ function PlayerStage({
       <Header code={data.room.code} phase={eyebrow} />
       <Panel>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-3 font-serif text-4xl font-black">{title}</h1>
+        <h1 className="mt-3 font-serif text-3xl font-black sm:text-4xl">{title}</h1>
+        <PlayerTools data={data} />
         <div className="mt-6">{children}</div>
         {auto && <ReadyBlock ready={data.ready} busy={busy} onReady={onReady} label="GOTOWY · MOŻEMY IŚĆ DALEJ" />}
       </Panel>
@@ -749,7 +783,7 @@ function HostStage({
   children: ReactNode;
 }) {
   return (
-    <Shell>
+    <Shell ambience>
       <Header code={data.room.code} phase={eyebrow} />
       <Panel>
         <Eyebrow>{eyebrow}</Eyebrow>
@@ -785,13 +819,13 @@ function WaitingHost({
   button: string;
 }) {
   return (
-    <Shell>
+    <Shell ambience>
       <Header code={data.room.code} phase="PRYWATNE ODPOWIEDZI" />
       <Panel>
         <h1 className="font-serif text-4xl font-black">{title}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-400">{copy}</p>
         <div className="mt-7 rounded-2xl border border-amber-300/12 bg-amber-300/[.04] p-6">
-          <span className="text-[10px] font-black uppercase tracking-[.2em] text-amber-300/60">ODDANE</span>
+          <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-300/85">ODDANE</span>
           <strong className="mt-2 block text-5xl">{current}/{total}</strong>
         </div>
         <div className="mt-6 flex justify-end">
@@ -804,19 +838,31 @@ function WaitingHost({
 }
 
 function EvidenceCard({ evidence }: { evidence: Evidence }) {
+  const [zoomed, setZoomed] = useState(false);
   return (
     <article className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
-      <OstatniKursEvidenceArtwork id={evidence.id} />
+      <div className="min-w-0">
+        <OstatniKursEvidenceArtwork id={evidence.id} />
+        <button type="button" onClick={() => setZoomed(true)} className="mt-2 min-h-11 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-2 text-xs font-black text-slate-200">
+          Powiększ dokument ↗
+        </button>
+        <AktaAudio src={AKTA_NOCY_EVIDENCE_AUDIO[evidence.id]} label="Odtwórz nagranie" hint="Najlepiej na jednym urządzeniu, na głos." />
+      </div>
+      {zoomed && (
+        <AktaSheet title={`${evidence.no} · ${evidence.title}`} onClose={() => setZoomed(false)}>
+          <div className="[zoom:1.15] sm:[zoom:1.4]"><OstatniKursEvidenceArtwork id={evidence.id} /></div>
+        </AktaSheet>
+      )}
       <div className="rounded-2xl border border-white/8 bg-white/[.025] p-5">
-        <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300/60">{evidence.no} · {evidence.time ?? "bez znacznika czasu"}</span>
+        <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-300/85">{evidence.no} · {evidence.time ?? "bez znacznika czasu"}</span>
         <h3 className="mt-2 text-2xl font-black">{evidence.title}</h3>
-        <p className="mt-2 text-xs font-bold uppercase tracking-[.08em] text-slate-600">{evidence.source}</p>
+        <p className="mt-2 text-xs font-bold uppercase tracking-[.08em] text-slate-400">{evidence.source}</p>
         <p className="mt-5 text-sm leading-7 text-slate-300">{evidence.summary}</p>
         <ul className="mt-5 space-y-2">
           {evidence.details.map((d) => <li key={d} className="rounded-xl border border-white/7 bg-black/15 px-4 py-3 text-sm leading-6 text-slate-400">{d}</li>)}
         </ul>
         <div className="mt-5 rounded-xl border border-red-300/15 bg-red-500/[.05] p-4">
-          <span className="text-[9px] font-black uppercase tracking-[.18em] text-red-300/70">PYTANIE ŚLEDCZE</span>
+          <span className="text-[11px] font-black uppercase tracking-[.18em] text-red-300/70">PYTANIE ŚLEDCZE</span>
           <p className="mt-2 font-serif text-lg font-bold italic">{evidence.question}</p>
         </div>
       </div>
@@ -824,11 +870,11 @@ function EvidenceCard({ evidence }: { evidence: Evidence }) {
   );
 }
 
-function Dossier({ role, compact = false }: { role: RoleCard; compact?: boolean }) {
+function Dossier({ role }: { role: RoleCard }) {
   return (
-    <div className={compact ? "mt-5" : "mt-6"}>
+    <div className="mt-6">
       <div className="rounded-2xl border border-amber-200/12 bg-[#15100b] p-5">
-        <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300/60">POSTAĆ PRYWATNA</span>
+        <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-300/85">POSTAĆ PRYWATNA</span>
         <h2 className="mt-2 font-serif text-3xl font-black">{role.name}</h2>
         <strong className="mt-1 block text-amber-200/75">{role.shortLabel}</strong>
         <p className="mt-4 text-sm leading-7 text-slate-400">{role.publicBio}</p>
@@ -840,7 +886,7 @@ function Dossier({ role, compact = false }: { role: RoleCard; compact?: boolean 
       </div>
       {role.isCulprit && role.culpritBriefing && (
         <div className="mt-4 rounded-2xl border-2 border-red-500/35 bg-red-950/35 p-5">
-          <span className="text-[10px] font-black uppercase tracking-[.2em] text-red-300">JESTEŚ ODPOWIEDZIALNY ZA TO, CO SIĘ WYDARZYŁO</span>
+          <span className="text-[11px] font-black uppercase tracking-[.2em] text-red-300">TO TWOJA POSTAĆ ODPOWIADA ZA TO, CO SIĘ STAŁO</span>
           <p className="mt-3 text-sm leading-7 text-red-50/80">{role.culpritBriefing}</p>
         </div>
       )}
@@ -851,25 +897,52 @@ function Dossier({ role, compact = false }: { role: RoleCard; compact?: boolean 
         <ListBlock title="CHCESZ UKRYĆ" items={role.wantsToHide} />
       </div>
       <div className="mt-4 rounded-xl border border-white/8 bg-white/[.025] p-4 text-sm leading-6 text-slate-400">
-        <b className="text-slate-200">Dlaczego nie powiedziałeś tego od razu?</b> {role.whyNotEarlier}
+        <b className="text-slate-200">Dlaczego Twoja postać nie powiedziała tego od razu?</b> {role.whyNotEarlier}
       </div>
     </div>
   );
 }
 
+function PlayerTools({ data }: { data: PlayerState }) {
+  const [open, setOpen] = useState<"akta" | "dowody" | null>(null);
+  return (
+    <>
+      <CaseToolbar
+        evidenceCount={data.evidence.length}
+        onDossier={() => setOpen("akta")}
+        onEvidence={() => setOpen("dowody")}
+      />
+      {open === "akta" && (
+        <AktaSheet title="Moja postać · nie pokazuj ekranu" onClose={() => setOpen(null)}>
+          <Dossier role={data.roleCard} />
+        </AktaSheet>
+      )}
+      {open === "dowody" && (
+        <AktaSheet title="Wszystkie dowody" onClose={() => setOpen(null)}>
+          <div className="space-y-10">
+            {data.evidence.map((item) => <EvidenceCard key={item.id} evidence={item} />)}
+          </div>
+        </AktaSheet>
+      )}
+    </>
+  );
+}
+
 function ReconstructionEditor({
+  draftKey,
   options,
   submitted,
   busy,
   onSubmit,
 }: {
-  options: Array<{ key: string; title: string; time?: string; copy: string }>;
+  draftKey: string;
+  options: Array<{ key: string; title: string; copy: string }>;
   submitted: boolean;
   busy: boolean;
   onSubmit: (eventOrder: string[], route: string[]) => Promise<boolean>;
 }) {
-  const [events, setEvents] = useState<string[]>([]);
-  const [route, setRoute] = useState<string[]>([]);
+  const [events, setEvents] = useDraft<string[]>(`${draftKey}:wydarzenia`, []);
+  const [route, setRoute] = useDraft<string[]>(`${draftKey}:trasa`, []);
 
   const addEvent = (key: string) => {
     if (events.includes(key) || events.length >= 9) return;
@@ -886,7 +959,8 @@ function ReconstructionEditor({
 
   return (
     <div className="mt-6">
-      <Eyebrow>KROK 1 · WYBIERZ 9 WYDARZEŃ W KOLEJNOŚCI</Eyebrow>
+      <Eyebrow>KROK 1 · WYBIERZ 9 Z 11 WYDARZEŃ, PO KOLEI</Eyebrow>
+      <p className="mt-2 text-sm leading-6 text-slate-300">Dwa wydarzenia są fałszywe. Klikaj w takiej kolejności, w jakiej Twoim zdaniem się działy. Wybrano {events.length} z 9.</p>
       <div className="mt-4 rounded-2xl border border-white/8 bg-black/15 p-4">
         <div className="flex flex-wrap gap-2">
           {events.map((key, i) => {
@@ -902,16 +976,16 @@ function ReconstructionEditor({
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {options.map((item) => (
           <button key={item.key} type="button" disabled={events.includes(item.key) || events.length>=9} onClick={() => addEvent(item.key)} className="rounded-xl border border-white/8 bg-white/[.025] p-4 text-left disabled:opacity-35">
-            <span className="text-[9px] font-black text-amber-300/60">{item.time ?? "?"}</span>
-            <strong className="mt-1 block">{item.title}</strong>
-            <small className="mt-2 block leading-5 text-slate-500">{item.copy}</small>
+            <strong className="block">{item.title}</strong>
+            <small className="mt-2 block leading-5 text-slate-400">{item.copy}</small>
           </button>
         ))}
       </div>
 
       <Eyebrow className="mt-7">KROK 2 · TRASA OSOBY ODPOWIEDZIALNEJ</Eyebrow>
+      <p className="mt-2 text-sm leading-6 text-slate-300">Od wagonu, w którym zaczęła, do wagonu, w którym skończyła. Miejsca mogą się powtarzać. Wagonów, przez które tylko przeszła, nie trzeba dodawać. Najwyżej 7 miejsc.</p>
       <div className="mt-3 flex min-h-14 flex-wrap items-center gap-2 rounded-2xl border border-white/8 bg-black/15 p-4">
-        {route.length ? route.map((key,i)=><span key={`${key}-${i}`} className="rounded-full bg-slate-800 px-3 py-2 text-xs font-black">{i+1}. {routeOptions.find((x)=>x[0]===key)?.[1]}</span>) : <span className="text-sm text-slate-600">Dodaj kolejne miejsca…</span>}
+        {route.length ? route.map((key,i)=><span key={`${key}-${i}`} className="rounded-full bg-slate-800 px-3 py-2 text-xs font-black">{i+1}. {routeOptions.find((x)=>x[0]===key)?.[1]}</span>) : <span className="text-sm text-slate-400">Dodaj kolejne miejsca…</span>}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {routeOptions.map(([key,label])=>(
@@ -928,6 +1002,7 @@ function ReconstructionEditor({
 }
 
 function AccusationEditor({
+  draftKey,
   cast,
   motives,
   methods,
@@ -936,6 +1011,7 @@ function AccusationEditor({
   busy,
   onSubmit,
 }: {
+  draftKey: string;
   cast: CastMember[];
   motives: Array<{ key: string; label: string }>;
   methods: Array<{ key: string; label: string }>;
@@ -944,22 +1020,22 @@ function AccusationEditor({
   busy: boolean;
   onSubmit: (payload: Record<string, unknown>) => Promise<boolean>;
 }) {
-  const [suspect, setSuspect] = useState("");
-  const [motive, setMotive] = useState("");
-  const [method, setMethod] = useState("");
-  const [evidenceId, setEvidenceId] = useState("");
+  const [suspect, setSuspect] = useDraft(`${draftKey}:osoba`, "");
+  const [motive, setMotive] = useDraft(`${draftKey}:motyw`, "");
+  const [method, setMethod] = useDraft(`${draftKey}:sposob`, "");
+  const [evidenceId, setEvidenceId] = useDraft(`${draftKey}:dowod`, "");
 
   if (submitted) return <SubmittedBox title="Akt oskarżenia złożony" copy="Twoja teoria jest zamknięta. Poczekaj, aż pozostali oddadzą swoje odpowiedzi." />;
 
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-2">
       <Choice title="1 · Kto odpowiada za sprawę?">
-        {cast.map((p)=><ChoiceButton key={p.playerId} active={suspect===p.playerId} onClick={()=>setSuspect(p.playerId)}>{p.characterName}<small>{p.displayName} · {p.characterLabel}</small></ChoiceButton>)}
+        {cast.map((p)=><ChoiceButton key={p.playerId} active={suspect===p.playerId} onClick={()=>setSuspect(p.playerId)}>{p.characterName}<small className="mt-1 block font-normal text-slate-400">{p.displayName} · {p.characterLabel}</small></ChoiceButton>)}
       </Choice>
       <Choice title="2 · Jaki był motyw?">
         {motives.map((x)=><ChoiceButton key={x.key} active={motive===x.key} onClick={()=>setMotive(x.key)}>{x.label}</ChoiceButton>)}
       </Choice>
-      <Choice title="3 · Jak upozorowano zniknięcie?">
+      <Choice title="3 · Jak doszło do zniknięcia?">
         {methods.map((x)=><ChoiceButton key={x.key} active={method===x.key} onClick={()=>setMethod(x.key)}>{x.label}</ChoiceButton>)}
       </Choice>
       <Choice title="4 · Najważniejszy dowód">
@@ -973,25 +1049,25 @@ function AccusationEditor({
 }
 
 function ReconstructionSummaryView({ summary }: { summary: ReconstructionSummary }) {
-  if (!summary) return <p className="text-sm text-slate-500">Czekamy na rekonstrukcje.</p>;
+  if (!summary) return <p className="text-sm text-slate-400">Czekamy na rekonstrukcje.</p>;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="rounded-2xl border border-white/8 bg-white/[.025] p-5">
         <Eyebrow>WSPÓLNA OŚ CZASU</Eyebrow>
         <div className="mt-4 space-y-2">
-          {summary.consensusTimeline.map((x,i)=><div key={x.key} className="flex gap-3 rounded-xl bg-black/15 p-3"><span className="font-black text-amber-300">{i+1}</span><div><strong className="text-sm">{x.title}</strong><small className="mt-1 block text-slate-600">{x.count}/{summary.total} osób umieściło ten punkt</small></div></div>)}
+          {summary.consensusTimeline.map((x,i)=><div key={x.key} className="flex gap-3 rounded-xl bg-black/15 p-3"><span className="font-black text-amber-300">{i+1}</span><div><strong className="text-sm">{x.title}</strong><small className="mt-1 block text-slate-400">{x.count}/{summary.total} osób umieściło ten punkt</small></div></div>)}
         </div>
       </div>
       <div className="rounded-2xl border border-white/8 bg-white/[.025] p-5">
         <Eyebrow>NAJCZĘSTSZE TRASY</Eyebrow>
-        <div className="mt-4 space-y-2">{summary.routes.map((x)=><div key={x.route} className="rounded-xl bg-black/15 p-3"><strong className="text-sm">{x.route}</strong><small className="mt-1 block text-slate-600">{x.count} głosów</small></div>)}</div>
+        <div className="mt-4 space-y-2">{summary.routes.map((x)=><div key={x.route} className="rounded-xl bg-black/15 p-3"><strong className="text-sm">{x.route}</strong><small className="mt-1 block text-slate-400">{plural(x.count, "głos", "głosy", "głosów")}</small></div>)}</div>
       </div>
     </div>
   );
 }
 
 function AccusationSummaryView({ summary, showCorrectness }: { summary: AccusationSummary; showCorrectness: boolean }) {
-  if (!summary) return <p className="text-sm text-slate-500">Czekamy na oskarżenia.</p>;
+  if (!summary) return <p className="text-sm text-slate-400">Czekamy na oskarżenia.</p>;
   return (
     <div className="mt-4 space-y-3">
       {summary.results.map((x)=>(
@@ -1001,35 +1077,46 @@ function AccusationSummaryView({ summary, showCorrectness }: { summary: Accusati
             {showCorrectness && <span className={x.fullyCorrect?"text-emerald-300":"text-amber-300"}>{x.fullyCorrect?"PEŁNE TRAFIENIE":"CZĘŚCIOWO / BŁĘDNIE"}</span>}
           </div>
           <p className="mt-2 text-sm text-slate-400">{x.suspect?.characterName ?? "?"} · {x.motiveLabel}</p>
-          <p className="mt-1 text-xs text-slate-600">{x.disappearanceLabel}</p>
-          <p className="mt-1 text-xs text-slate-600">{x.evidenceNo} · {x.evidenceTitle}</p>
+          <p className="mt-1 text-xs text-slate-400">{x.disappearanceLabel}</p>
+          <p className="mt-1 text-xs text-slate-400">{x.evidenceNo} · {x.evidenceTitle}</p>
         </div>
       ))}
     </div>
   );
 }
 
-function RevealContent({ reveal, cast, accusations }: { reveal: any; cast: CastMember[]; accusations: AccusationSummary }) {
+function RevealContent({ code, withSound, reveal, cast, accusations }: { code: string; withSound: boolean; reveal: any; cast: CastMember[]; accusations: AccusationSummary }) {
   if (!reveal) return null;
   const c = reveal.content;
   const culprit = cast.find((x)=>x.characterName==="Kamil Drzewiecki");
   return (
     <div className="mt-6">
+      {reveal.step === 4 && (
+        <CulpritCurtain
+          code={code}
+          name={c.title}
+          label={c.subtitle ?? ""}
+          playedBy={culprit?.displayName}
+          voiceSrc={AUDIO.reveal}
+          withSound={withSound}
+        />
+      )}
       <Eyebrow>{c.eyebrow}</Eyebrow>
       <h1 className="mt-3 font-serif text-4xl font-black sm:text-5xl">{c.title}</h1>
-      {c.subtitle && <p className="mt-2 text-lg font-black text-amber-200/75">{c.subtitle}{culprit ? ` · grany przez ${culprit.displayName}` : ""}</p>}
+      {c.subtitle && <p className="mt-2 text-lg font-black text-amber-200/75">{c.subtitle}{culprit ? ` · w tej roli: ${culprit.displayName}` : ""}</p>}
       {c.body && <p className="mt-5 max-w-4xl text-sm leading-7 text-slate-300">{c.body}</p>}
       {c.bullets && <ListBlock title="CO TO WYJAŚNIA" items={c.bullets} />}
       {c.whyItFits && <ListBlock title="DLACZEGO TO PASUJE" items={c.whyItFits} />}
       {c.timeline && <div className="mt-6 space-y-2">{c.timeline.map((x:any)=><div key={x.time} className="grid grid-cols-[70px_1fr] gap-3 rounded-xl border border-white/8 bg-white/[.025] p-3"><strong className="text-amber-300">{x.time}</strong><span className="text-sm leading-6 text-slate-300">{x.text}</span></div>)}</div>}
       {c.redHerrings && <div className="mt-6 grid gap-3 sm:grid-cols-2">{c.redHerrings.map((x:any)=><div key={x.name} className="rounded-xl border border-red-300/10 bg-red-500/[.035] p-4"><strong>{x.name}</strong><p className="mt-2 text-sm leading-6 text-slate-400">{x.truth}</p></div>)}</div>}
+      {accusations && <GroupVerdict verdict={accusations.verdict} culpritName={culprit?.displayName ?? "sprawca"} />}
       {accusations && <div className="mt-8"><Eyebrow>JAK POSZŁO GRUPIE</Eyebrow><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">{[
         ["Sprawca",accusations.correctSuspect],
         ["Motyw",accusations.correctMotive],
         ["Dowód",accusations.correctEvidence],
         ["Sposób",accusations.correctDisappearance],
         ["Pełne",accusations.fullyCorrect],
-      ].map(([label,value])=><div key={String(label)} className="rounded-xl border border-white/8 bg-white/[.025] p-4"><span className="text-xs text-slate-500">{label}</span><strong className="mt-1 block text-2xl">{value}/{accusations.total}</strong></div>)}</div></div>}
+      ].map(([label,value])=><div key={String(label)} className="rounded-xl border border-white/8 bg-white/[.025] p-4"><span className="text-xs text-slate-400">{label}</span><strong className="mt-1 block text-2xl">{value}/{accusations.total}</strong></div>)}</div></div>}
     </div>
   );
 }
@@ -1037,10 +1124,10 @@ function RevealContent({ reveal, cast, accusations }: { reveal: any; cast: CastM
 function InterrogationCard({ item }: { item: Interrogation }) {
   return (
     <article className="rounded-2xl border border-white/8 bg-white/[.025] p-5">
-      <span className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300/60">{item.characterName} · {item.displayName}</span>
+      <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300/85">{item.characterName} · {item.displayName}</span>
       <h3 className="mt-2 text-xl font-black">{item.headline}</h3>
       <ol className="mt-4 space-y-2">{item.prompts.map((p,i)=><li key={p} className="rounded-xl bg-black/15 p-3 text-sm leading-6 text-slate-300"><b className="mr-2 text-amber-300">{i+1}.</b>{p}</li>)}</ol>
-      <p className="mt-4 border-l-2 border-red-400/35 pl-3 text-xs leading-5 text-slate-500">{item.pressurePoint}</p>
+      <p className="mt-4 border-l-2 border-red-400/35 pl-3 text-sm leading-6 text-slate-300"><b>Na koniec:</b> {item.pressurePoint}</p>
     </article>
   );
 }
@@ -1058,7 +1145,7 @@ function DiscussionTimer({ minutes }: { minutes: number }) {
       <strong className="font-mono text-2xl">{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</strong>
       <button type="button" onClick={()=>setRunning((x)=>!x)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-black">{running?"PAUZA":"START"}</button>
       <button type="button" onClick={()=>{setSeconds(minutes*60);setRunning(false);}} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-black">RESET</button>
-      <span className="text-xs text-slate-500">Timer jest pomocniczy. Nie blokuje przejścia dalej.</span>
+      <span className="text-xs text-slate-400">Timer jest pomocniczy. Nie blokuje przejścia dalej.</span>
     </div>
   );
 }
@@ -1067,7 +1154,7 @@ function ReadyBlock({ ready, busy, onReady, label }: { ready: ReadyProgress; bus
   if (!ready) return null;
   return (
     <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-emerald-300/10 bg-emerald-300/[.035] p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div><strong className="block">{ready.ready_players}/{ready.total_players} gotowych</strong><span className="text-xs text-slate-500">Gdy ostatnia osoba zatwierdzi etap, śledztwo przejdzie dalej automatycznie.</span></div>
+      <div><strong className="block">{ready.ready_players}/{ready.total_players} gotowych</strong><span className="text-xs text-slate-400">Gdy ostatnia osoba zatwierdzi etap, śledztwo przejdzie dalej automatycznie.</span></div>
       <PrimaryButton disabled={busy || ready.player_ready} onClick={onReady}>{ready.player_ready?"✓ GOTOWY":label}</PrimaryButton>
     </div>
   );
@@ -1078,7 +1165,7 @@ function LocalMap() {
   return (
     <div className="mt-5">
       <OstatniKursTrainMap selected={selected} onToggle={(key)=>setSelected((x)=>x.includes(key)?x.filter((v)=>v!==key):[...x,key])} />
-      <button type="button" onClick={()=>setSelected([])} className="mt-2 text-xs font-black text-slate-500">WYCZYŚĆ ZAZNACZENIA</button>
+      <button type="button" onClick={()=>setSelected([])} className="mt-2 text-xs font-black text-slate-400">WYCZYŚĆ ZAZNACZENIA</button>
     </div>
   );
 }
@@ -1092,7 +1179,7 @@ function TestHostView({ data }: { data: TestHostState }) {
         <h1 className="mt-3 font-serif text-4xl font-black">Wejdź w ekran jednego z testerów.</h1>
         <p className="mt-4 text-sm leading-7 text-slate-400">Boty tworzą pełną obsadę. Przełącz widok na dowolnego gracza, aby wykonywać jego ruchy. Gdy zatwierdzisz prosty etap, pozostałe boty zrobią to automatycznie.</p>
         <OstatniKursCover className="mt-6" />
-        <p className="mt-5 text-xs text-slate-500">Przełącznik testowy znajduje się u góry ekranu.</p>
+        <p className="mt-5 text-xs text-slate-400">Przełącznik testowy znajduje się u góry ekranu.</p>
       </Panel>
     </Shell>
   );
@@ -1119,7 +1206,7 @@ function ClosedView({ code }: { code: string }) {
         <OstatniKursStageArtwork kind="closed" />
         <h1 className="mt-6 font-serif text-5xl font-black">N417 dotarł do końca trasy.</h1>
         <p className="mt-4 text-sm leading-7 text-slate-400">Ostatni Kurs został formalnie zakończony. Wszystkie odpowiedzi są zamknięte.</p>
-        <a href="/" className="mt-7 inline-flex rounded-xl bg-gradient-to-r from-red-700 to-amber-600 px-6 py-4 text-sm font-black text-white">WRÓĆ DO zaGRAJ</a>
+        <a href="/" className="mt-7 inline-flex rounded-xl bg-gradient-to-r from-red-700 to-amber-600 px-6 py-4 text-sm font-black text-white">WRÓĆ DO zaGRAj</a>
       </Panel>
     </Shell>
   );
@@ -1148,7 +1235,7 @@ function TestSwitcher({ code }: { code: string }) {
   }
 
   return (
-    <div className="fixed inset-x-3 top-3 z-[90] mx-auto flex max-w-4xl flex-wrap items-center gap-2 rounded-2xl border border-cyan-300/20 bg-[#06131a]/95 p-3 text-xs shadow-2xl backdrop-blur">
+    <div className="relative z-[90] mx-auto flex max-w-4xl flex-wrap items-center gap-2 rounded-2xl border border-cyan-300/20 bg-[#06131a]/95 p-3 text-xs shadow-2xl backdrop-blur">
       <span className="mr-2 font-black text-cyan-200">🧪 TEST</span>
       <button type="button" onClick={()=>void switchView("host")} className="rounded-lg border border-white/10 px-3 py-2 font-black">PROWADZĄCY</button>
       {state.players.map((p)=><button key={p.id} type="button" onClick={()=>void switchView("player",p.id)} className="rounded-lg border border-white/10 px-3 py-2 font-black">{p.displayName}</button>)}
@@ -1156,11 +1243,17 @@ function TestSwitcher({ code }: { code: string }) {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, ambience = false }: { children: ReactNode; ambience?: boolean }) {
   return (
     <main className="min-h-screen bg-[#05070a] text-slate-100">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(30,64,175,.16),transparent_28rem),radial-gradient(circle_at_88%_12%,rgba(127,29,29,.17),transparent_28rem),radial-gradient(circle_at_50%_100%,rgba(180,83,9,.08),transparent_32rem)]" />
-      <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-20 sm:px-6">{children}</div>
+      <div className="relative mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pt-6">
+        {children}
+        <div className="mt-8 flex flex-wrap gap-3">
+          {ambience && <AktaAmbience src={AUDIO.ambience} />}
+          <ExitGameLink />
+        </div>
+      </div>
     </main>
   );
 }
@@ -1168,8 +1261,8 @@ function Shell({ children }: { children: ReactNode }) {
 function Header({ code, phase }: { code: string; phase: string }) {
   return (
     <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
-      <div><span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300/60">AKTA NOCY · OSTATNI KURS</span><strong className="mt-1 block text-sm text-slate-300">{phase}</strong></div>
-      <div className="rounded-xl border border-white/8 bg-white/[.025] px-4 py-3"><small className="mr-2 text-slate-600">POKÓJ</small><strong className="tracking-[.18em]">{code}</strong></div>
+      <div><span className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300/85">AKTA NOCY · OSTATNI KURS</span><strong className="mt-1 block text-sm text-slate-300">{phase}</strong></div>
+      <div className="rounded-xl border border-white/8 bg-white/[.025] px-4 py-3"><small className="mr-2 text-slate-400">POKÓJ</small><strong className="tracking-[.18em]">{code}</strong></div>
     </header>
   );
 }
@@ -1179,7 +1272,7 @@ function Panel({ children }: { children: ReactNode }) {
 }
 
 function Eyebrow({ children, className="" }: { children: ReactNode; className?:string }) {
-  return <span className={`block text-[9px] font-black uppercase tracking-[.22em] text-amber-300/60 ${className}`}>{children}</span>;
+  return <span className={`block text-[11px] font-black uppercase tracking-[.22em] text-amber-300/85 ${className}`}>{children}</span>;
 }
 
 function PrimaryButton({ children, disabled, onClick }: { children: ReactNode; disabled?: boolean; onClick: () => void }) {
@@ -1203,7 +1296,7 @@ function ListBlock({ title, items }: { title: string; items: readonly string[] }
 }
 
 function SubmittedBox({ title, copy }: { title: string; copy: string }) {
-  return <div className="mt-6 rounded-2xl border border-emerald-300/14 bg-emerald-300/[.04] p-5"><strong className="text-emerald-200">✓ {title}</strong><p className="mt-2 text-sm text-slate-500">{copy}</p></div>;
+  return <div className="mt-6 rounded-2xl border border-emerald-300/14 bg-emerald-300/[.04] p-5"><strong className="text-emerald-200">✓ {title}</strong><p className="mt-2 text-sm text-slate-400">{copy}</p></div>;
 }
 
 function Choice({ title, children }: { title: string; children: ReactNode }) {
@@ -1215,5 +1308,5 @@ function ChoiceButton({ active, onClick, children }: { active: boolean; onClick:
 }
 
 function Fallback({ phase }: { phase: string }) {
-  return <Shell><Panel><h1 className="font-serif text-4xl font-black">Ostatni Kurs</h1><p className="mt-4 text-sm text-slate-500">Aktualny etap: {phase || "nieznany"}. Odśwież stronę za chwilę.</p></Panel></Shell>;
+  return <Shell><Panel><h1 className="font-serif text-4xl font-black">Ostatni Kurs</h1><p className="mt-4 text-sm text-slate-400">Aktualny etap: {phase || "nieznany"}. Odśwież stronę za chwilę.</p></Panel></Shell>;
 }

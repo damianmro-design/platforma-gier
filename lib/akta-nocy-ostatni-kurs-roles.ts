@@ -78,12 +78,12 @@ export const OSTATNI_KURS_ROLES: OstatniKursRole[] = [
     objective:
       "Nie daj grupie połączyć Twojej prawdziwej pracy, Northbridge, braku telefonu przy Tobie i trasy przez W5/W6.",
     mayShare: [
-      "Zamówiłeś coś w W3 przed północą.",
+      "Zamówiłeś kawę i wodę w W3 około 00:34.",
       "Znałeś Adriana zawodowo, jeśli grupa już odkryje plik Northbridge.",
       "Możesz przyznać, że opuściłeś stolik na chwilę, ale próbuj minimalizować czas.",
     ],
     wantsToHide: [
-      "Pracę dla Vektor Cargo.",
+      "Pracę dla Vektor Cargo i to, że w dokumentach Adriana jesteś „zewnętrznym doradcą”.",
       "Spotkanie z Adrianem w W5.",
       "Kradzież M-1.",
       "Pozostawienie telefonu jako cyfrowego alibi.",
@@ -97,7 +97,7 @@ export const OSTATNI_KURS_ROLES: OstatniKursRole[] = [
   },
   {
     id: "ok_podcaster",
-    name: "Nina Radecka",
+    name: "Nina Sadowska",
     shortLabel: "Podcasterka śledcza",
     publicBio:
       "Prowadzisz popularny podcast o aferach gospodarczych. Adrian miał być Twoim źródłem, ale oficjalnie twierdzisz, że spotkaliście się przypadkiem.",

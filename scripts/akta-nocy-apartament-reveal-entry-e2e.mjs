@@ -370,7 +370,7 @@ try {
   assert(closedHost.room.phase === "zamknieta", `Po zamknięciu faza to ${closedHost.room.phase} zamiast zamknieta`);
   await host.getByText("Akta zostały zamknięte.", { exact: true }).waitFor({ state: "visible", timeout: 10000 });
   await host.getByText(`SPRAWA ${code} · ZAMKNIĘTA`, { exact: true }).waitFor({ state: "visible", timeout: 10000 });
-  await host.getByRole("link", { name: "WRÓĆ DO zaGRAJ", exact: true }).waitFor({ state: "visible", timeout: 10000 });
+  await host.getByRole("link", { name: "WRÓĆ DO zaGRAj", exact: true }).waitFor({ state: "visible", timeout: 10000 });
 
   for (let index = 0; index < players.length; index += 1) {
     const state = await waitPhase(players[index], code, "zamknieta");

@@ -64,16 +64,15 @@ export const AKTA_NOCY_CASES: NightCase[] = [
     duration: "75–105 min",
     difficulty: "średnia",
     premise:
-      "Znany dziennikarz śledczy zostaje znaleziony martwy w zamkniętym apartamencie. Kilkanaście minut później z jego konta wychodzi wiadomość, a korytarzowy monitoring ma 7 minut i 54 sekundy luki.",
+      "Znany dziennikarz śledczy, Marek Radecki, zostaje znaleziony martwy w swoim apartamencie o 23:05. Trzy minuty wcześniej z jego konta wyszła wiadomość, a w nagraniu z korytarza brakuje 7 minut i 54 sekund.",
     hook:
       "Każda osoba obecna tej nocy coś ukrywa. Tylko jedna ukrywa samą zbrodnię.",
     investigationMotifs: [
-      "upozorowane miejsce zdarzenia",
-      "sprzeczna oś czasu",
-      "mylący znacznik czasu wiadomości",
-      "logi wejść i monitoring",
-      "sekret finansowy",
-      "fałszywe alibi",
+      "zamknięty apartament",
+      "luka w monitoringu",
+      "tajemnicza wiadomość",
+      "zaginiony pendrive",
+      "sekrety gości gali",
     ],
   },
 ];
@@ -104,13 +103,13 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
     openingStatement: "Powiedz, że około 22:40 widziałaś Marka żywego i zdenerwowanego. Nie wspominaj od razu o usterce zamka.",
     privateKnowledge: [
       "Apartament 214 miał wcześniej problem z rejestrem zamka elektronicznego.",
-      "O 22:52 ktoś z obsługi zgłosił Ci, że na 2 piętrze przez chwilę nie działał podgląd kamer.",
+      "Tuż po 23:00 ktoś z obsługi zgłosił Ci, że w nagraniu z 2 piętra brakuje kilku minut.",
       "Marek wcześniej pytał Cię, kto może wejść do strefy VIP bez wpisywania się na listę.",
     ],
     timeline: [
       "22:40, mijasz Marka przy windzie, jest wyraźnie zdenerwowany.",
-      "22:46, schodzisz do recepcji.",
-      "22:52, odbierasz telefon od obsługi dotyczący problemu z monitoringiem.",
+      "22:46, schodzisz do recepcji i zostajesz tam do 23:05.",
+      "23:03, odbierasz telefon od obsługi: w nagraniu z 2 piętra brakuje kilku minut.",
       "23:05, słyszysz o znalezieniu Marka w apartamencie 214.",
     ],
     core: true,
@@ -121,19 +120,19 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
     name: "Paweł Lis",
     shortLabel: "Technik monitoringu",
     publicBio: "Obsługujesz monitoring, zamki elektroniczne i zaplecze techniczne hotelu.",
-    privateSecret: "To Ty ręcznie usunąłeś fragment nagrania z korytarza między 22:48 a 22:56, ale zrobiłeś to, żeby ukryć własne złamanie regulaminu, nie zbrodnię.",
-    objective: "Jak najdłużej ukrywaj fakt skasowania nagrania. Jeśli dowody zaczną wskazywać, że luka była celowa, możesz przyznać się do prawdziwego powodu.",
+    privateSecret: "To Ty skasowałeś fragment nagrania z korytarza z godzin 22:48–22:56. Kamera nagrała, jak wchodzisz do magazynku na 2 piętrze i wychodzisz z hotelowym projektorem, który chciałeś po cichu wypożyczyć znajomemu. Ze śmiercią Marka nie masz nic wspólnego.",
+    objective: "Jak najdłużej ukrywaj fakt skasowania nagrania. Jeśli dowody zaczną wskazywać, że luka była celowa, możesz przyznać się do prawdziwego powodu: projektora z magazynku.",
     openingStatement: "Twierdzisz, że awaria monitoringu była przypadkowa i zajmowałeś się serwerownią.",
     privateKnowledge: [
       "Usunięty materiał obejmuje dokładnie korytarz prowadzący do apartamentu 214.",
-      "Nie wiesz, kto w tym czasie przechodził korytarzem.",
+      "Od 22:48 do 22:56 byłeś w magazynku. Nie widziałeś, kto przechodził korytarzem, a nagrania przed skasowaniem nie obejrzałeś.",
       "System zamków odnotował nietypowy błąd synchronizacji w pokoju 214.",
     ],
     timeline: [
       "22:44, opuszczasz stanowisko monitoringu.",
-      "22:48, zaczynasz ręcznie usuwać fragment zapisu.",
-      "22:56, monitoring znowu zapisuje obraz normalnie.",
-      "23:03, wracasz do stanowiska technicznego.",
+      "22:48, wchodzisz do magazynku na 2 piętrze, w zasięgu kamery C-02.",
+      "22:56, wychodzisz z projektorem i schodzisz na dół.",
+      "22:58–23:02, przy swoim stanowisku kasujesz fragment nagrania, na którym Cię widać.",
     ],
     core: true,
     isCulprit: false,
@@ -147,14 +146,15 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
     objective: "Nie pozwól, by grupa uznała próbę zdobycia pendrive'a za dowód morderstwa.",
     openingStatement: "Przyznaj, że pokłóciliście się o pracę Marka, ale utrzymuj, że po 22:35 już do niego nie wracałaś.",
     privateKnowledge: [
-      "Marek powiedział Ci: „Jeżeli Wicher dowie się, co mam, będzie po wszystkim”.",
+      "Marek powiedział Ci: „Jeżeli on dowie się, co mam, będzie po wszystkim”. Nie zdradził, o kim mówi.",
       "Po kłótni zauważyłaś Maksa Wichra idącego w stronę wind.",
-      "Pendrive, którego szukałaś, zniknął z torby Marka.",
+      "Podczas kłótni zajrzałaś do torby Marka. Pendrive'a w niej nie było, więc musiał mieć go przy sobie.",
     ],
     timeline: [
       "22:35, kończy się Wasza głośna kłótnia.",
       "22:39, schodzisz na dół i rozmawiasz z gośćmi gali.",
       "22:47, widzisz z daleka Maksa przy windzie.",
+      "22:49–22:58, siedzisz przy barze w lobby.",
       "23:04, dowiadujesz się, że Marek nie odpowiada.",
     ],
     core: true,
@@ -177,7 +177,7 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
       "22:47, idziesz na 2 piętro, żeby porozmawiać z Markiem.",
       "22:49, Marek otwiera drzwi od środka i wpuszcza Cię do apartamentu 214.",
       "22:50–22:54, jesteś w apartamencie 214.",
-      "22:55, opuszczasz korytarz w czasie luki monitoringu.",
+      "22:55, szybko opuszczasz 2 piętro.",
     ],
     core: true,
     isCulprit: true,
@@ -210,7 +210,7 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
     name: "Sara Milewska",
     shortLabel: "Kelnerka nocnej zmiany",
     publicBio: "Obsługiwałaś strefę VIP na 2 piętrze i wielokrotnie przechodziłaś obok apartamentu 214.",
-    privateSecret: "W czasie śledztwa zataiłaś, że podczas luki monitoringu widziałaś młodego mężczyznę szybko opuszczającego korytarz.",
+    privateSecret: "Zataiłaś, że około 22:55 widziałaś młodego mężczyznę, który szybko opuszczał korytarz 2 piętra.",
     objective: "Zdecyduj, kiedy ujawnić to, co widziałaś. Boisz się, że zostaniesz oskarżona o wcześniejsze zatajenie informacji.",
     openingStatement: "Powiedz tylko, że około 22:48 zanosiłaś lód na 2 piętro.",
     privateKnowledge: [
@@ -325,7 +325,7 @@ export const APARTAMENT_214_ROLES: AktaNocyRole[] = [
     openingStatement: "Powiedz, że przed 22:32 Marek wysłał Cię po dokumenty i długo nie było Cię na 2 piętrze.",
     privateKnowledge: [
       "Marek korzystał na laptopie z tej samej aplikacji wiadomości co na telefonie.",
-      "Jeden z najnowszych plików roboczych miał w nazwie słowo „WICHER”.",
+      "Jeden z najnowszych plików roboczych miał w nazwie słowo „PODOPIECZNY”. Marek nie powiedział Ci, o kogo chodzi.",
       "Marek zawsze nosił ważne materiały na niewielkim czarnym pendrivie.",
     ],
     timeline: [
@@ -417,6 +417,7 @@ export const AKTA_NOCY_EVIDENCE_A: AktaNocyEvidence[] = [
       "22:54:09, drzwi otwarte od środka bez użycia karty.",
       "22:54:14, drzwi ponownie zamknięte.",
       "23:05:41, użyto karty głównej hotelu.",
+      "Dopisek obsługi: około 22:55 ktoś szybko wyszedł z korytarza 2 piętra. Twarzy nie zapamiętano.",
     ],
     question:
       "Kogo Marek mógł wpuścić do pokoju o 22:49 i kto opuścił apartament o 22:54?",
@@ -472,7 +473,7 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Kto poza Markiem mógł legalnie dostać się do 214?",
     ],
     pressurePoint:
-      "Jeśli unika odpowiedzi o usterkach, przypomnij, że log zamka jest jednym z kluczowych dowodów.",
+      "Dopytaj, skąd to wie i kto może to potwierdzić.",
   },
   {
     roleKey: "technician",
@@ -483,7 +484,7 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Gdzie dokładnie byłeś między 22:48 a 22:56?",
     ],
     pressurePoint:
-      "Dopytaj, czy luka mogła powstać bez ingerencji człowieka.",
+      "Dopytaj, kto jeszcze ma dostęp do nagrań.",
   },
   {
     roleKey: "partner",
@@ -494,18 +495,18 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Czy po kłótni próbowałaś wrócić do jego rzeczy lub pokoju?",
     ],
     pressurePoint:
-      "Jeśli zaprzecza znajomości pendrive'a, wróć do pustego etui znalezionego na biurku.",
+      "Dopytaj, kto widział ją po 22:35.",
   },
   {
     roleKey: "reporter",
-    headline: "Najważniejsze 8 minut",
+    headline: "Relacja z Markiem i droga na 2 piętro",
     prompts: [
-      "Gdzie byłeś dokładnie między 22:47 a 22:56?",
-      "Czy wchodziłeś na 2 piętro albo do strefy VIP?",
-      "Co robiłeś bezpośrednio po opuszczeniu 2 piętra i kto może to potwierdzić?",
+      "Jak układała się Twoja współpraca z Markiem?",
+      "Gdzie byłeś między 22:47 a 22:56?",
+      "Czy tego wieczoru wchodziłeś do strefy VIP?",
     ],
     pressurePoint:
-      "Poproś o możliwie dokładną minutową oś czasu, nie tylko ogólne alibi.",
+      "Dopytaj o godziny i o to, kto może je potwierdzić.",
   },
   {
     roleKey: "investor",
@@ -516,18 +517,18 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Kto może potwierdzić, że po 22:47 przebywałeś w lobby?",
     ],
     pressurePoint:
-      "Oddziel motyw od możliwości popełnienia zbrodni. Pytaj o oba elementy osobno.",
+      "Dopytaj, kto rozmawiał z nim w lobby.",
   },
   {
     roleKey: "waitress",
     headline: "Korytarz 2 piętra",
     prompts: [
       "Kogo widziałaś na 2 piętrze między 22:48 a 22:56?",
-      "Czy ktoś wyglądał, jakby się spieszył albo próbował nie rzucać w oczy?",
-      "Dlaczego wcześniej nie podałaś wszystkich szczegółów ochronie?",
+      "Czy coś na korytarzu wydało Ci się dziwne?",
+      "Czy powiedziałaś ochronie wszystko, co wiesz?",
     ],
     pressurePoint:
-      "Daj jej możliwość ujawnienia obserwacji bez oskarżania jej o udział w zbrodni.",
+      "Dopytaj o dokładne godziny.",
   },
   {
     roleKey: "security",
@@ -538,18 +539,18 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Czy między 22:46 a 22:53 ktoś mógł przejść niezauważony?",
     ],
     pressurePoint:
-      "Pytaj o realne możliwości wejścia, a nie tylko o procedury zapisane w regulaminie.",
+      "Dopytaj, kto widział go na posterunku.",
   },
   {
     roleKey: "lawyer",
     headline: "Próba zatrzymania publikacji",
     prompts: [
       "Dlaczego kontaktowałaś się z Markiem tuż przed zdarzeniem?",
-      "Czy materiał o Igorze był jedyną publikacją, której się obawialiście?",
-      "Co Marek miał na myśli, mówiąc o problemie „we własnym środowisku”?",
+      "Czego dotyczyły materiały, których się obawialiście?",
+      "Czy Marek mówił Ci o innych swoich problemach?",
     ],
     pressurePoint:
-      "Sprawdź, czy motyw sponsora nie jest zbyt oczywistym tropem.",
+      "Dopytaj, jak Marek zareagował na jej propozycję.",
   },
   {
     roleKey: "photographer",
@@ -557,7 +558,7 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
     prompts: [
       "Czy robiłeś zdjęcia w pobliżu 2 piętra podczas luki monitoringu?",
       "Czy na którymś zdjęciu widać odbicie korytarza albo przechodzące osoby?",
-      "Dlaczego nie przekazałeś wszystkich zdjęć od razu?",
+      "Czy pokazałeś ochronie wszystkie zdjęcia?",
     ],
     pressurePoint:
       "Poproś o dokładny znacznik czasu zdjęć.",
@@ -571,7 +572,7 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
       "Czy miejsce zdarzenia wyglądało naturalnie czy coś Cię zaniepokoiło?",
     ],
     pressurePoint:
-      "Nie pozwól, by grupa traktowała godzinę wysłania wiadomości jako automatyczny czas śmierci.",
+      "Dopytaj, czego jest pewna, a co tylko zakłada.",
   },
   {
     roleKey: "assistant",
@@ -579,21 +580,21 @@ export const AKTA_NOCY_INTERROGATIONS_A: AktaNocyInterrogation[] = [
     prompts: [
       "Czy Marek mógł wysyłać wiadomości z więcej niż jednego urządzenia?",
       "Jak wyglądał jego czarny pendrive i co zwykle na nim przechowywał?",
-      "Czy w ostatnich plikach roboczych pojawiało się nazwisko lub pseudonim kogoś z gali?",
+      "Nad czym Marek pracował w ostatnich dniach?",
     ],
     pressurePoint:
-      "Dopytaj o laptop i synchronizację wiadomości, ale nie zakładaj jeszcze, z którego urządzenia wysłano wiadomość.",
+      "Dopytaj, kto jeszcze miał dostęp do rzeczy Marka.",
   },
   {
     roleKey: "guest",
     headline: "Nagranie zza kulis",
     prompts: [
       "Czy nagrywałaś coś na 2 piętrze około 22:51?",
-      "Czy w tle nagrania słychać rozmowę lub charakterystyczne zdanie?",
-      "Dlaczego nie wspomniałaś wcześniej, że nagrywałaś w tej strefie?",
+      "Czy na nagraniu widać albo słychać coś, czego nie planowałaś?",
+      "Czy powiedziałaś nam o wszystkich swoich nagraniach?",
     ],
     pressurePoint:
-      "Skup się na dźwięku i godzinie nagrania, nie na naruszeniu zasad gali.",
+      "Dopytaj o dokładną godzinę nagrania.",
   },
 ];
 
@@ -640,7 +641,7 @@ export const AKTA_NOCY_EVIDENCE_B: AktaNocyEvidence[] = [
       "Pozostali widoczni goście znajdują się po przeciwnej stronie korytarza.",
     ],
     question:
-      "Która z obecnych osób miała identyfikator prasowy i dlaczego znalazła się wtedy na 2 piętrze?",
+      "Kto z obecnych mógł nosić taki identyfikator i czego szukał na 2 piętrze?",
   },
   {
     id: "hallway-audio",
@@ -671,7 +672,8 @@ export const AKTA_NOCY_EVIDENCE_B: AktaNocyEvidence[] = [
       "Nie da się wskazać dokładnej minuty śmierci.",
       "Najbardziej prawdopodobny przedział obejmuje około 22:50–22:55.",
       "Wiadomość wysłana o 23:02 nie może być traktowana jako dowód, że Marek wtedy żył.",
-      "Ocena jest zgodna z hipotezą, że miejsce zdarzenia zostało później upozorowane.",
+      "Przyczyna śmierci: uraz głowy po upadku na krawędź biurka. Przesunięte krzesło wskazuje na szarpaninę.",
+      "Kamera w lobby działała bez przerwy. O 22:50 i 22:54 widać na niej Igora przy stoliku sponsora i Lenę przy barze.",
     ],
     question:
       "Czyje alibi obejmuje dokładnie ten przedział i kto nie potrafi go potwierdzić?",
@@ -683,7 +685,7 @@ export const AKTA_NOCY_EVIDENCE_B: AktaNocyEvidence[] = [
     source: "Laptop Marka · katalog ROBOCZE / DO_WERYFIKACJI",
     time: "ostatnia modyfikacja 21:58",
     summary:
-      "Wśród ostatnio otwieranych dokumentów znajduje się plik oznaczony „WICHER_notatki_redakcyjne”. Nie dotyczy on sponsora gali.",
+      "Wśród ostatnio otwieranych dokumentów jest plik „PODOPIECZNY_notatki_redakcyjne”. Marek nie wpisał w nim żadnego nazwiska.",
     details: [
       "Dokument opisuje poważny konflikt zawodowy dotyczący wcześniejszego materiału reporterskiego.",
       "W notatkach Marek zapisał, że zamierza porozmawiać z osobą opisaną w pliku jeszcze tej nocy.",
@@ -691,7 +693,7 @@ export const AKTA_NOCY_EVIDENCE_B: AktaNocyEvidence[] = [
       "Część załączników z dokumentu wskazuje na nośnik zewnętrzny, którego nie znaleziono w pokoju.",
     ],
     question:
-      "Czy zaginiony pendrive zawierał właśnie materiały z tego pliku i kto najbardziej bał się ich publikacji?",
+      "Kogo Marek mógł nazywać swoim podopiecznym i co ta osoba mogła stracić?",
   },
 ];
 
@@ -713,12 +715,12 @@ export const AKTA_NOCY_RECONSTRUCTION_EVENTS: AktaNocyReconstructionEvent[] = [
   {
     key: "return_room",
     title: "Powrót do apartamentu 214",
-    copy: "Marek wraca do pokoju, a wkrótce potem w stronę 214 kieruje się osoba z identyfikatorem prasowym.",
+    copy: "Marek otwiera drzwi własną kartą. Na razie jest w pokoju sam.",
   },
   {
     key: "argument",
     title: "Rozmowa zamienia się w konflikt",
-    copy: "Pada zdanie o zniszczeniu kariery. Rozmowa staje się gwałtowna.",
+    copy: "Podniesione głosy słychać aż na korytarzu.",
   },
   {
     key: "fatal_confrontation",
@@ -738,12 +740,12 @@ export const AKTA_NOCY_RECONSTRUCTION_EVENTS: AktaNocyReconstructionEvent[] = [
   {
     key: "exit_room",
     title: "Ktoś opuszcza 214 podczas luki monitoringu",
-    copy: "Drzwi otwierają się od środka, a chwilę później znów pozostają zamknięte.",
+    copy: "Drzwi otwierają się od środka i zaraz znów się zamykają.",
   },
   {
     key: "message_sent",
     title: "Wiadomość wysyła się automatycznie",
-    copy: "O 23:02 system realizuje wcześniej ustawioną wysyłkę do Oskara.",
+    copy: "Oskar dostaje wiadomość z konta Marka.",
   },
   {
     key: "cctv_planned",

@@ -39,6 +39,21 @@ import {
   getOstatniKursRoleByKey,
 } from "@/lib/akta-nocy-ostatni-kurs-roles";
 import { OSTATNI_KURS_SOLUTION } from "@/lib/akta-nocy-ostatni-kurs-solution";
+import {
+  groupVerdict,
+  normalizeOstatniKursRoute,
+  shuffleForRoom,
+} from "@/lib/akta-nocy-order";
+
+const CORRECT_ROUTE = normalizeOstatniKursRoute(
+  OSTATNI_KURS_SOLUTION.correctRoute,
+).join("|");
+
+function routeLabel(route: readonly string[]) {
+  return route
+    .map((key) => (key === "platform" ? "peron" : key.toUpperCase()))
+    .join(" → ");
+}
 
 type RouteContext = { params: Promise<{ code: string }> };
 
@@ -95,7 +110,7 @@ function reconstructionSummary(
       current.position += index + 1;
       eventStats.set(key, current);
     });
-    const routeKey = row.route.join(" → ");
+    const routeKey = routeLabel(row.route);
     routeCounts.set(routeKey, (routeCounts.get(routeKey) ?? 0) + 1);
   });
 
@@ -123,7 +138,7 @@ function reconstructionSummary(
       (row) =>
         row.event_order.join("|") ===
           OSTATNI_KURS_SOLUTION.correctEventOrder.join("|") &&
-        row.route.join("|") === OSTATNI_KURS_SOLUTION.correctRoute.join("|"),
+        normalizeOstatniKursRoute(row.route).join("|") === CORRECT_ROUTE,
     ).length,
   };
 }
@@ -163,6 +178,7 @@ function accusationSummary(
       playerId: row.player_id,
       displayName: row.display_name,
       avatar: row.avatar,
+      isCulprit: row.player_id === culprit?.playerId,
       suspect,
       motiveKey: row.motive_key,
       motiveLabel: motiveByKey.get(row.motive_key) ?? row.motive_key,
@@ -185,13 +201,16 @@ function accusationSummary(
     };
   });
 
+  const detectives = results.filter((x) => !x.isCulprit);
+
   return {
-    total: results.length,
-    correctSuspect: results.filter((x) => x.suspectCorrect).length,
-    correctMotive: results.filter((x) => x.motiveCorrect).length,
-    correctEvidence: results.filter((x) => x.evidenceCorrect).length,
-    correctDisappearance: results.filter((x) => x.disappearanceCorrect).length,
-    fullyCorrect: results.filter((x) => x.fullyCorrect).length,
+    total: detectives.length,
+    correctSuspect: detectives.filter((x) => x.suspectCorrect).length,
+    correctMotive: detectives.filter((x) => x.motiveCorrect).length,
+    correctEvidence: detectives.filter((x) => x.evidenceCorrect).length,
+    correctDisappearance: detectives.filter((x) => x.disappearanceCorrect).length,
+    fullyCorrect: detectives.filter((x) => x.fullyCorrect).length,
+    verdict: groupVerdict(results, culprit?.playerId ?? null),
     results,
   };
 }
@@ -205,7 +224,7 @@ function publicAccusationSummary(
   // Wcześniej ujawniamy wyłącznie wybory graczy. Trafność, osoba odpowiedzialna
   // i dane rozwiązania pozostają na serwerze do ostatniej części ujawnienia.
   return {
-    total: summary.total,
+    total: summary.results.length,
     results: summary.results.map((item) => ({
       playerId: item.playerId,
       displayName: item.displayName,
@@ -219,14 +238,26 @@ function publicAccusationSummary(
   };
 }
 
-function revealForPhase(phase: string | null | undefined) {
+function revealForPhase(
+  phase: string | null | undefined,
+  cast: ReturnType<typeof safeCast>,
+) {
   if (!phase?.startsWith("ok_ujawnienie_")) return null;
   const step = Number(phase.replace("ok_ujawnienie_", ""));
   if (step === 1) return { step, content: OSTATNI_KURS_SOLUTION.reveal.step1 };
   if (step === 2) return { step, content: OSTATNI_KURS_SOLUTION.reveal.step2 };
   if (step === 3) return { step, content: OSTATNI_KURS_SOLUTION.reveal.step3 };
   if (step === 4) return { step, content: OSTATNI_KURS_SOLUTION.reveal.step4 };
-  return { step: 5, content: OSTATNI_KURS_SOLUTION.reveal.step5 };
+  // Pokazujemy tylko sekrety postaci, które naprawdę brały udział w grze.
+  const inPlay = new Set(cast.map((item) => item.characterName));
+  const { redHerrings, ...step5 } = OSTATNI_KURS_SOLUTION.reveal.step5;
+  return {
+    step: 5,
+    content: {
+      ...step5,
+      redHerrings: redHerrings.filter((item) => inPlay.has(item.name)),
+    },
+  };
 }
 
 export async function GET(_request: Request, context: RouteContext) {
@@ -372,14 +403,14 @@ export async function GET(_request: Request, context: RouteContext) {
       interrogation,
       reconstruction,
       accusations,
-      reveal: revealForPhase(room.game_phase),
+      reveal: revealForPhase(room.game_phase, cast),
       map: {
         carriages: OSTATNI_KURS_CARRIAGES,
         rules: OSTATNI_KURS_MAP_RULES,
       },
-      reconstructionOptions: OSTATNI_KURS_RECONSTRUCTION_EVENTS,
-      motiveOptions: OSTATNI_KURS_MOTIVE_OPTIONS,
-      disappearanceOptions: OSTATNI_KURS_DISAPPEARANCE_OPTIONS,
+      reconstructionOptions: shuffleForRoom(OSTATNI_KURS_RECONSTRUCTION_EVENTS, code),
+      motiveOptions: shuffleForRoom(OSTATNI_KURS_MOTIVE_OPTIONS, code),
+      disappearanceOptions: shuffleForRoom(OSTATNI_KURS_DISAPPEARANCE_OPTIONS, code),
       evidenceOptions: OSTATNI_KURS_ALL_EVIDENCE.map((item) => ({
         id: item.id,
         no: item.no,
@@ -453,14 +484,14 @@ export async function GET(_request: Request, context: RouteContext) {
     ownReconstruction,
     accusations,
     ownAccusation,
-    reveal: revealForPhase(room.game_phase),
+    reveal: revealForPhase(room.game_phase, cast),
     map: {
       carriages: OSTATNI_KURS_CARRIAGES,
       rules: OSTATNI_KURS_MAP_RULES,
     },
-    reconstructionOptions: OSTATNI_KURS_RECONSTRUCTION_EVENTS,
-    motiveOptions: OSTATNI_KURS_MOTIVE_OPTIONS,
-    disappearanceOptions: OSTATNI_KURS_DISAPPEARANCE_OPTIONS,
+    reconstructionOptions: shuffleForRoom(OSTATNI_KURS_RECONSTRUCTION_EVENTS, code),
+    motiveOptions: shuffleForRoom(OSTATNI_KURS_MOTIVE_OPTIONS, code),
+    disappearanceOptions: shuffleForRoom(OSTATNI_KURS_DISAPPEARANCE_OPTIONS, code),
     evidenceOptions: OSTATNI_KURS_ALL_EVIDENCE.map((item) => ({
       id: item.id,
       no: item.no,

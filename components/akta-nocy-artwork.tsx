@@ -92,10 +92,13 @@ function EvidenceFrame({
 }
 
 function Stamp({ x, y, text, rotate = -5 }: { x: number; y: number; text: string; rotate?: number }) {
+  // Ramka rośnie razem z tekstem i trzyma się prawej krawędzi kartki.
+  const width = Math.max(200, Math.round(text.length * 17.5 + 48));
+  const left = Math.min(x, 684 - width);
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
-      <rect width="250" height="54" rx="5" fill="none" stroke={RED} strokeWidth="4" opacity=".8" />
-      <text x="125" y="35" textAnchor="middle" fill={RED} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="19" letterSpacing="3">
+    <g transform={`translate(${left} ${y}) rotate(${rotate})`}>
+      <rect width={width} height="54" rx="5" fill="none" stroke={RED} strokeWidth="4" opacity=".8" />
+      <text x={width / 2} y="35" textAnchor="middle" fill={RED} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="19" letterSpacing="3">
         {text}
       </text>
     </g>
@@ -118,7 +121,7 @@ function Title({ title, subtitle }: { title: string; subtitle: string }) {
 
 function SmallText({ x, y, children, bold = false }: { x: number; y: number; children: ReactNode; bold?: boolean }) {
   return (
-    <text x={x} y={y} fill={INK} fontFamily="Arial, sans-serif" fontWeight={bold ? "800" : "500"} fontSize="16">
+    <text x={x} y={y} fill={INK} fontFamily="Arial, sans-serif" fontWeight={bold ? "800" : "500"} fontSize="20">
       {children}
     </text>
   );
@@ -206,41 +209,54 @@ function DoorLogArt() {
   );
 }
 
-function MessageArt({ scheduled = false }: { scheduled?: boolean }) {
+function LateMessageArt() {
   return (
-    <EvidenceFrame label={scheduled ? "Metadane zaplanowanej wiadomości" : "Wiadomość wysłana o 23:02"} number={scheduled ? "B-01" : "A-03"}>
-      <Title
-        title={scheduled ? "METADANE WIADOMOŚCI" : "WIADOMOŚĆ 23:02"}
-        subtitle={scheduled ? "EKSPORT Z SESJI LAPTOPA MARKA RADECKIEGO" : "KONTO MARKA RADECKIEGO → OSKAR DĘBSKI"}
-      />
-      <g transform="translate(120 126)">
-        <rect width="444" height="530" rx="52" fill="#171513" stroke="#45372d" strokeWidth="7" />
-        <rect x="24" y="44" width="396" height="426" rx="22" fill="#0b0b0b" />
+    <EvidenceFrame label="Wiadomość wysłana o 23:02" number="A-03">
+      <Title title="WIADOMOŚĆ 23:02" subtitle="KONTO MARKA RADECKIEGO → OSKAR DĘBSKI" />
+      <g transform="translate(120 122)">
+        <rect width="444" height="500" rx="52" fill="#171513" stroke="#45372d" strokeWidth="7" />
+        <rect x="24" y="44" width="396" height="396" rx="22" fill="#0b0b0b" />
         <circle cx="222" cy="22" r="8" fill="#3b312a" />
-        <text x="222" y="92" textAnchor="middle" fill="#d7c9b7" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="20">Oskar Dębski</text>
-        <rect x="72" y="146" width="300" height="142" rx="24" fill="#2d2b29" />
-        <text x="96" y="184" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="16">Nie publikuj nic.</text>
-        <text x="96" y="214" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="16">Muszę to sprawdzić</text>
-        <text x="96" y="244" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="16">jeszcze raz.</text>
-        <text x="96" y="274" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="16">Odezwę się rano.</text>
-        <text x="330" y="315" textAnchor="end" fill="#8b8178" fontFamily="monospace" fontSize="14">23:02</text>
-        {scheduled && (
-          <>
-            <rect x="58" y="340" width="328" height="88" rx="12" fill="#17110e" stroke={RED} strokeWidth="2" />
-            <text x="222" y="374" textAnchor="middle" fill="#cda98d" fontFamily="monospace" fontSize="13">UTWORZONO: 22:53:41</text>
-            <text x="222" y="401" textAnchor="middle" fill="#e97868" fontFamily="monospace" fontWeight="800" fontSize="13">WYŚLIJ O: 23:02:00</text>
-          </>
-        )}
+        <text x="222" y="92" textAnchor="middle" fill="#d7c9b7" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="22">Marek Radecki</text>
+        <rect x="52" y="146" width="330" height="168" rx="24" fill="#2d2b29" />
+        <text x="78" y="188" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="21">Nie publikuj nic.</text>
+        <text x="78" y="220" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="21">Muszę to sprawdzić</text>
+        <text x="78" y="252" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="21">jeszcze raz.</text>
+        <text x="78" y="284" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="21">Odezwę się rano.</text>
+        <text x="376" y="346" textAnchor="end" fill="#a39a90" fontFamily="monospace" fontSize="17">23:02</text>
       </g>
-      {scheduled ? (
-        <Stamp x={400} y={700} text="ZAPLANOWANO 22:53" rotate={-4} />
-      ) : (
-        <Stamp x={430} y={700} text="WYSŁANO 23:02" rotate={-4} />
-      )}
-      <g transform="translate(0 820)">
-        <SmallText x={0} y={0} bold>{scheduled ? "WNIOSKI Z METADANYCH" : "CO WIEMY"}</SmallText>
-        <SmallText x={0} y={42}>{scheduled ? "• wiadomość pochodziła z laptopa, nie telefonu" : "• wiadomość została dostarczona o 23:02"}</SmallText>
-        <SmallText x={0} y={76}>{scheduled ? "• ustawiono ją kilka minut wcześniej" : "• sam czas wysyłki nie dowodzi, że Marek żył"}</SmallText>
+      <Stamp x={430} y={655} text="WYSŁANO 23:02" rotate={-4} />
+      <g transform="translate(0 770)">
+        <SmallText x={0} y={0} bold>CO WIEMY</SmallText>
+        <SmallText x={0} y={38}>• wiadomość dotarła do Oskara o 23:02</SmallText>
+        <SmallText x={0} y={72}>• nie wiadomo jeszcze, z którego urządzenia ją wysłano</SmallText>
+      </g>
+    </EvidenceFrame>
+  );
+}
+
+function ScheduledMessageArt() {
+  return (
+    <EvidenceFrame label="Metadane zaplanowanej wiadomości" number="B-01">
+      <Title title="METADANE WIADOMOŚCI" subtitle="LAPTOP MARKA RADECKIEGO" />
+      <g transform="translate(22 128)">
+        <rect x="40" y="0" width="560" height="372" rx="18" fill="#171513" stroke="#45372d" strokeWidth="6" />
+        <rect x="62" y="22" width="516" height="328" rx="6" fill="#0b0b0b" />
+        <path d="M0 384h640l-26 34H26Z" fill="#2b2622" stroke="#45372d" strokeWidth="4" />
+        <text x="92" y="66" fill="#d7c9b7" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="20">Do: Oskar Dębski</text>
+        <line x1="92" y1="84" x2="548" y2="84" stroke="#3b312a" strokeWidth="2" />
+        <text x="92" y="122" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="19">Nie publikuj nic. Muszę to sprawdzić</text>
+        <text x="92" y="150" fill="#f1ece6" fontFamily="Arial, sans-serif" fontSize="19">jeszcze raz. Odezwę się rano.</text>
+        <rect x="92" y="190" width="456" height="122" rx="12" fill="#17110e" stroke={RED} strokeWidth="3" />
+        <text x="320" y="240" textAnchor="middle" fill="#cda98d" fontFamily="monospace" fontSize="21">UTWORZONO  22:53:41</text>
+        <text x="320" y="282" textAnchor="middle" fill="#e97868" fontFamily="monospace" fontWeight="800" fontSize="21">WYŚLIJ O   23:02:00</text>
+      </g>
+      <Stamp x={400} y={585} text="ZAPLANOWANO 22:53" rotate={-4} />
+      <g transform="translate(0 720)">
+        <SmallText x={0} y={0} bold>CO MÓWIĄ DANE</SmallText>
+        <SmallText x={0} y={42}>• wiadomość napisano na laptopie, nie na telefonie</SmallText>
+        <SmallText x={0} y={78}>• konto było już zalogowane</SmallText>
+        <SmallText x={0} y={114}>• ustawiono ją dziewięć minut przed wysłaniem</SmallText>
       </g>
     </EvidenceFrame>
   );
@@ -249,25 +265,28 @@ function MessageArt({ scheduled = false }: { scheduled?: boolean }) {
 function DriveArt() {
   return (
     <EvidenceFrame label="Puste etui po pendrivie" number="A-04">
-      <Title title="BRAKUJĄCY NOŚNIK" subtitle="MIEJSCE UJAWNIENIA · BIURKO W APARTAMENCIE 214" />
-      <g transform="translate(42 130)">
-        <rect x="40" y="42" width="520" height="500" rx="26" fill="#aaa08f" fillOpacity=".35" stroke="#6d5b49" strokeWidth="3" />
-        <path d="M70 85h460l34 410H34Z" fill="#d9d1c4" fillOpacity=".18" stroke="#8f8170" strokeWidth="4" />
-        <rect x="178" y="174" width="285" height="150" rx="28" fill="#151311" transform="rotate(8 320 250)" />
-        <rect x="408" y="211" width="140" height="70" rx="8" fill="#9b8b71" transform="rotate(8 478 246)" />
-        <rect x="432" y="226" width="24" height="30" fill="#292522" transform="rotate(8 444 241)" />
-        <rect x="480" y="233" width="24" height="30" fill="#292522" transform="rotate(8 492 248)" />
-        <rect x="116" y="52" width="355" height="110" rx="8" fill={PAPER} stroke="#75614d" strokeWidth="2" transform="rotate(-4 294 107)" />
-        <text x="292" y="104" textAnchor="middle" fill={INK} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="32" transform="rotate(-4 292 104)">DOWÓD A</text>
-        <text x="292" y="142" textAnchor="middle" fill={INK} fontFamily="Georgia, serif" fontSize="24" transform="rotate(-4 292 142)">PENDRIVE — BRAK</text>
-        <path d="M135 420c52-62 120-58 168-3M385 430c38-48 91-50 134-4" fill="none" stroke="#3d332c" strokeOpacity=".35" strokeWidth="8" strokeLinecap="round" />
+      <Title title="BRAKUJĄCY NOŚNIK" subtitle="BIURKO W APARTAMENCIE 214" />
+      <g transform="translate(42 126)">
+        <rect x="0" y="0" width="600" height="470" rx="14" fill="#6b4a31" stroke="#4d3321" strokeWidth="4" />
+        <path d="M0 96h600M0 212h600M0 338h600" stroke="#5a3c27" strokeWidth="3" opacity=".6" />
+        <g transform="translate(96 96) rotate(-5 200 140)">
+          <path d="M0 0h408v-26q0-22-22-22H22Q0-48 0-26Z" fill="#0f0d0c" stroke="#33291f" strokeWidth="4" />
+          <rect x="0" y="0" width="408" height="262" rx="16" fill="#151210" stroke="#33291f" strokeWidth="4" />
+          <rect x="24" y="24" width="360" height="214" rx="10" fill="#262019" />
+          <rect x="94" y="92" width="220" height="78" rx="10" fill="#0b0908" stroke="#c98b4f" strokeWidth="4" strokeDasharray="12 10" />
+          <text x="204" y="139" textAnchor="middle" fill="#c98b4f" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="22" letterSpacing="4">PUSTE</text>
+        </g>
+        <g transform="translate(392 372) rotate(4)">
+          <rect width="180" height="66" rx="5" fill={PAPER} stroke="#75614d" strokeWidth="2" />
+          <text x="90" y="42" textAnchor="middle" fill={INK} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="23">ŚLAD NR 4</text>
+        </g>
       </g>
-      <Stamp x={390} y={660} text="NOŚNIKA NIE MA" rotate={3} />
-      <g transform="translate(0 785)">
+      <Stamp x={390} y={622} text="NOŚNIKA NIE MA" rotate={3} />
+      <g transform="translate(0 742)">
         <SmallText x={0} y={0} bold>USTALENIA</SmallText>
-        <SmallText x={0} y={42}>• na biurku znaleziono puste czarne etui USB</SmallText>
-        <SmallText x={0} y={76}>• Marek używał go do przechowywania wrażliwych plików</SmallText>
-        <SmallText x={0} y={110}>• laptop i telefon pozostały na miejscu</SmallText>
+        <SmallText x={0} y={38}>• na biurku leżało otwarte, puste etui na pendrive</SmallText>
+        <SmallText x={0} y={72}>• Marek trzymał w nim najważniejsze materiały</SmallText>
+        <SmallText x={0} y={106}>• laptop i telefon zostały na miejscu</SmallText>
       </g>
     </EvidenceFrame>
   );
@@ -300,7 +319,7 @@ function MirrorArt() {
 function AudioArt() {
   return (
     <EvidenceFrame label="Nagranie audio z korytarza" number="B-03">
-      <Title title="NAGRANIE AUDIO" subtitle="PLIK VID_2251 · ŚCIEŻKA DŹWIĘKOWA · 22:51" />
+      <Title title="NAGRANIE AUDIO" subtitle="PLIK VID_2251 · DŹWIĘK W TLE FILMU" />
       <g transform="translate(0 140)">
         <rect width="684" height="330" rx="18" fill="#15110f" stroke="#66503c" strokeWidth="3" />
         <text x="38" y="54" fill="#cbb89b" fontFamily="monospace" fontSize="14">00:00:11.42 / 00:00:17.09</text>
@@ -310,19 +329,19 @@ function AudioArt() {
             return <rect key={i} x={i * 12.7} y={(120 - h) / 2} width="5" height={h} rx="2" fill={i > 15 && i < 37 ? "#c95b4c" : "#80654c"} />;
           })}
         </g>
-        <circle cx="342" cy="268" r="33" fill="#3a1511" stroke="#9e3a2f" strokeWidth="3" />
-        <path d="M330 249 330 287 360 268Z" fill="#e0c9a4" />
+        <line x1="342" y1="96" x2="342" y2="252" stroke="#e0c9a4" strokeWidth="3" />
+        <text x="342" y="290" textAnchor="middle" fill="#e0c9a4" fontFamily="monospace" fontWeight="800" fontSize="19">GODZ. 22:51:08</text>
       </g>
       <g transform="translate(32 520)">
         <rect width="620" height="162" rx="8" fill="#c7b38f" fillOpacity=".75" stroke="#84694f" strokeWidth="2" />
         <text x="30" y="42" fill="#5a4030" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="13" letterSpacing="2">TRANSKRYPCJA · FRAGMENT ROZMOWY</text>
         <text x="310" y="104" textAnchor="middle" fill={RED} fontFamily="Georgia, serif" fontStyle="italic" fontWeight="700" fontSize="31">„Nie zniszczysz mi kariery.”</text>
       </g>
-      <Stamp x={402} y={742} text="GŁOS MĘSKI" />
-      <g transform="translate(0 850)">
+      <Stamp x={402} y={704} text="GŁOS MĘSKI" />
+      <g transform="translate(0 782)">
         <SmallText x={0} y={0} bold>ANALIZA</SmallText>
-        <SmallText x={0} y={42}>Nagranie nie pozwala na pewną identyfikację głosu.</SmallText>
-        <SmallText x={0} y={76}>Treść rozmowy wskazuje jednak bezpośrednio na konflikt zawodowy.</SmallText>
+        <SmallText x={0} y={36}>Nie da się rozpoznać, kto mówi.</SmallText>
+        <SmallText x={0} y={68}>Chwilę później słychać trzask i rozmowa się urywa.</SmallText>
       </g>
     </EvidenceFrame>
   );
@@ -342,43 +361,43 @@ function MedicalArt() {
         <text x="30" y="174" fill={INK} fontFamily="Arial, sans-serif" fontWeight="800" fontSize="14">WSTĘPNY PRZEDZIAŁ CZASU ŚMIERCI</text>
         <rect x="28" y="199" width="628" height="115" rx="8" fill="#c6ad89" stroke={RED} strokeWidth="3" />
         <text x="342" y="270" textAnchor="middle" fill={RED} fontFamily="Georgia, serif" fontWeight="700" fontSize="50">22:50–22:55</text>
-        <text x="30" y="360" fill={INK} fontFamily="Arial, sans-serif" fontSize="16">Ocena orientacyjna. Nie wskazuje dokładnej minuty.</text>
-        <text x="30" y="398" fill={INK} fontFamily="Arial, sans-serif" fontSize="16">Stan ciała nie jest zgodny z aktywnością o 23:02.</text>
+        <text x="30" y="362" fill={INK} fontFamily="Arial, sans-serif" fontSize="18">Przyczyna: uraz głowy po upadku na krawędź biurka.</text>
+        <text x="30" y="402" fill={INK} fontFamily="Arial, sans-serif" fontSize="18">Przesunięte krzesło. Możliwa szarpanina.</text>
       </g>
       <Stamp x={402} y={655} text="PRZED 23:02" rotate={-5} />
       <g transform="translate(0 780)">
         <SmallText x={0} y={0} bold>ZNACZENIE DLA ŚLEDZTWA</SmallText>
-        <SmallText x={0} y={42}>Wiadomość z 23:02 nie może być traktowana jako dowód życia.</SmallText>
+        <SmallText x={0} y={42}>Gdy wysłano wiadomość z 23:02, Marek już nie żył.</SmallText>
       </g>
     </EvidenceFrame>
   );
 }
 
-function WicherArt() {
+function LastFileArt() {
   return (
-    <EvidenceFrame label="Materiały redakcyjne dotyczące Maksa Wichra" number="B-05">
-      <Title title="PLIK REDAKCYJNY" subtitle="ODZYSKANY INDEKS OSTATNIO OTWIERANYCH DOKUMENTÓW" />
-      <g transform="translate(45 132)">
-        <rect x="0" y="0" width="594" height="260" rx="10" fill="#17120f" stroke="#5b4535" strokeWidth="3" />
-        <rect x="42" y="44" width="510" height="62" rx="6" fill="#2a211b" />
-        <text x="68" y="83" fill="#d8c5a5" fontFamily="monospace" fontSize="18">WICHER_notatki_redakcyjne.docx</text>
-        <rect x="42" y="122" width="510" height="62" rx="6" fill="#211a16" />
-        <text x="68" y="161" fill="#a8957a" fontFamily="monospace" fontSize="18">SERAFIN_finanse_2026.xlsx</text>
-        <rect x="42" y="200" width="510" height="38" rx="6" fill="#211a16" />
-        <text x="68" y="226" fill="#887761" fontFamily="monospace" fontSize="15">pendrive_black / indeks</text>
+    <EvidenceFrame label="Ostatni plik roboczy Marka Radeckiego" number="B-05">
+      <Title title="OSTATNI PLIK" subtitle="LAPTOP MARKA · OSTATNIO OTWIERANE" />
+      <g transform="translate(0 126)">
+        <rect width="684" height="250" rx="10" fill="#17120f" stroke="#5b4535" strokeWidth="3" />
+        <rect x="26" y="28" width="632" height="62" rx="6" fill="#4a1d17" />
+        <text x="48" y="67" fill="#f0dcb9" fontFamily="monospace" fontWeight="700" fontSize="21">PODOPIECZNY_notatki_redakcyjne.docx</text>
+        <rect x="26" y="102" width="632" height="54" rx="6" fill="#211a16" />
+        <text x="48" y="136" fill="#a8957a" fontFamily="monospace" fontSize="19">SERAFIN_finanse_2026.xlsx</text>
+        <rect x="26" y="168" width="632" height="54" rx="6" fill="#211a16" />
+        <text x="48" y="202" fill="#a8957a" fontFamily="monospace" fontSize="19">pendrive_czarny / kopia</text>
       </g>
-      <g transform="translate(146 450) rotate(-4 190 140)">
-        <rect width="380" height="270" rx="12" fill="#5b1e18" stroke="#9a4c37" strokeWidth="4" />
-        <circle cx="190" cy="72" r="34" fill="#26100d" stroke={GOLD} strokeWidth="6" />
-        <text x="190" y="142" textAnchor="middle" fill="#efdbb9" fontFamily="Georgia, serif" fontWeight="700" fontSize="32">MAKS WICHER</text>
-        <text x="190" y="184" textAnchor="middle" fill="#c99054" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="17" letterSpacing="4">PRESS</text>
-        <text x="190" y="224" textAnchor="middle" fill="#bd9a72" fontFamily="Arial, sans-serif" fontSize="14">IDENTYFIKATOR VIP</text>
+      <g transform="translate(50 414) rotate(-1.5 290 150)">
+        <rect width="584" height="300" rx="4" fill="#efe3ca" stroke="#a58b68" strokeWidth="2" />
+        <path d="M36 88h512M36 136h512M36 184h512M36 232h512" stroke="#b9a37f" strokeWidth="1.5" />
+        <text x="40" y="78" fill="#2f2620" fontFamily="Georgia, serif" fontStyle="italic" fontSize="26">„Porozmawiam z nim jeszcze dziś.</text>
+        <text x="40" y="126" fill="#2f2620" fontFamily="Georgia, serif" fontStyle="italic" fontSize="26">Jeśli redakcja to zobaczy,</text>
+        <text x="40" y="174" fill={RED} fontFamily="Georgia, serif" fontStyle="italic" fontWeight="700" fontSize="26">jego kariera może się skończyć.”</text>
+        <text x="544" y="268" textAnchor="end" fill="#6d5543" fontFamily="Georgia, serif" fontStyle="italic" fontSize="22">M.R., godz. 21:58</text>
       </g>
-      <Stamp x={405} y={760} text="OSTATNIO OTWIERANY" />
-      <g transform="translate(0 872)">
-        <SmallText x={0} y={0} bold>PYTANIE</SmallText>
-        <text x="0" y="46" fill={RED} fontFamily="Georgia, serif" fontStyle="italic" fontWeight="700" fontSize="24">
-          Dlaczego nazwisko Wichra było w najnowszych aktach Marka?
+      <Stamp x={360} y={744} text="BRAK NAZWISKA" />
+      <g transform="translate(0 836)">
+        <text x="0" y="24" fill={RED} fontFamily="Georgia, serif" fontStyle="italic" fontWeight="700" fontSize="26">
+          Kogo Marek nazywał swoim podopiecznym?
         </text>
       </g>
     </EvidenceFrame>
@@ -393,16 +412,16 @@ export function AktaNocyEvidenceArtwork({
   className?: string;
 }) {
   return (
-    <div className={`aspect-[4/5] min-h-[320px] overflow-hidden bg-[#090605] ${className}`}>
+    <div className={`aspect-[4/5] overflow-hidden bg-[#090605] ${className}`}>
       {id === "monitoring-gap" && <MonitoringArt />}
       {id === "door-log" && <DoorLogArt />}
-      {id === "late-message" && <MessageArt />}
+      {id === "late-message" && <LateMessageArt />}
       {id === "missing-drive" && <DriveArt />}
-      {id === "scheduled-message" && <MessageArt scheduled />}
+      {id === "scheduled-message" && <ScheduledMessageArt />}
       {id === "mirror-photo" && <MirrorArt />}
       {id === "hallway-audio" && <AudioArt />}
       {id === "medical-window" && <MedicalArt />}
-      {id === "wicher-file" && <WicherArt />}
+      {id === "wicher-file" && <LastFileArt />}
       {![
         "monitoring-gap",
         "door-log",
@@ -473,33 +492,16 @@ function StageCanvas({
 
       {isReconstruction && (
         <>
-          <text x="95" y="105" fill="#c98b4f" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="18" letterSpacing="6">REKONSTRUKCJA NOCY</text>
-          <text x="95" y="175" fill="#f1e3cf" fontFamily="Georgia, serif" fontWeight="700" fontSize="60">18 minut, które zmieniają wszystko.</text>
-          <line x1="130" y1="600" x2="1360" y2="600" stroke="#7b3a2d" strokeWidth="5" />
-          {[
-            ["22:47","POWRÓT"],
-            ["22:49","ODBITIE"],
-            ["22:51","GŁOS"],
-            ["22:52","KONFRONTACJA"],
-            ["22:53","WIADOMOŚĆ"],
-            ["22:54","WYJŚCIE"],
-            ["23:02","WYSYŁKA"],
-          ].map((item, i) => {
-            const x = 150 + i * 190;
-            return (
-              <g key={item[0]} transform={`translate(${x} 0)`}>
-                <circle cx="0" cy="600" r="16" fill="#b43c30" stroke="#e2a066" strokeWidth="3" />
-                <text x="0" y="655" textAnchor="middle" fill="#e9cda5" fontFamily="monospace" fontWeight="800" fontSize="18">{item[0]}</text>
-                <text x="0" y="687" textAnchor="middle" fill="#9e8169" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="11" letterSpacing="2">{item[1]}</text>
-              </g>
-            );
-          })}
-          <g transform="translate(960 245) rotate(4 200 120)" filter={`url(#stage-shadow-${kind})`}>
-            <rect width="390" height="250" fill="#d3c0a1" />
-            <text x="28" y="55" fill={INK} fontFamily="Georgia, serif" fontWeight="700" fontSize="30">APARTAMENT 214</text>
-            <path d="M35 205h320M70 188V95h225v93M180 95v93" stroke="#624935" strokeWidth="5" fill="none" />
-            <circle cx="184" cy="142" r="28" fill="none" stroke={RED} strokeWidth="5" />
-          </g>
+          <text x="750" y="120" textAnchor="middle" fill="#c98b4f" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="24" letterSpacing="7">REKONSTRUKCJA NOCY</text>
+          <text x="750" y="215" textAnchor="middle" fill="#f1e3cf" fontFamily="Georgia, serif" fontWeight="700" fontSize="66">Co wydarzyło się naprawdę?</text>
+          <path d="M150 560C360 470 560 640 760 540S1160 470 1350 560" fill="none" stroke="#9a3328" strokeWidth="6" strokeDasharray="14 12" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <g key={i} transform={`translate(${96 + i * 188} ${i % 2 ? 420 : 360}) rotate(${[-4, 3, -2, 4, -3, 2, -4][i]} 85 110)`} filter={`url(#stage-shadow-${kind})`}>
+              <rect width="170" height="220" rx="4" fill="#d3c0a1" />
+              <circle cx="85" cy="14" r="9" fill="#a3322a" />
+              <text x="85" y="150" textAnchor="middle" fill={RED} fontFamily="Georgia, serif" fontWeight="700" fontSize="96">?</text>
+            </g>
+          ))}
         </>
       )}
 
@@ -517,7 +519,7 @@ function StageCanvas({
             <text x="72" y="430" fill="#66503d" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="18">KLUCZOWY DOWÓD:</text>
             <line x1="310" y1="438" x2="985" y2="438" stroke="#6d5542" strokeWidth="2" />
             <g transform="translate(760 490) rotate(-6 130 35)">
-              <rect width="260" height="70" rx="5" fill="none" stroke={RED} strokeWidth="5" />
+              <rect x="-15" width="290" height="70" rx="5" fill="none" stroke={RED} strokeWidth="5" />
               <text x="130" y="44" textAnchor="middle" fill={RED} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="24" letterSpacing="4">OSTATECZNE</text>
             </g>
             <text x="72" y="585" fill="#80654e" fontFamily="Georgia, serif" fontStyle="italic" fontSize="24">Po podpisaniu decyzji nie można zmienić.</text>
@@ -534,6 +536,12 @@ function StageCanvas({
               <g key={i} transform={`translate(${i*300} ${i%2?28:0}) rotate(${i%2?3:-3} 125 150)`}>
                 <rect width="250" height="310" fill="#d4c3a6" filter={`url(#stage-shadow-${kind})`} />
                 <rect x="24" y="26" width="202" height="158" fill="#17110e" />
+                <g fill="none" stroke="#d9a566" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+                  {i === 0 && <><rect x="66" y="78" width="88" height="56" rx="8" /><path d="M154 96l32-17v54l-32-17" /></>}
+                  {i === 1 && <><rect x="86" y="50" width="78" height="112" rx="3" /><circle cx="148" cy="108" r="4" fill="#d9a566" /><path d="M70 162h110" /></>}
+                  {i === 2 && <><path d="M62 72h126v68H112l-26 24v-24H62Z" /><path d="M86 96h78M86 116h50" /></>}
+                  {i === 3 && <><rect x="70" y="84" width="84" height="44" rx="6" /><path d="M154 94h28v24h-28" /></>}
+                </g>
                 <line x1="28" y1="220" x2="218" y2="220" stroke="#745947" strokeWidth="3" />
                 <line x1="28" y1="244" x2="195" y2="244" stroke="#745947" strokeWidth="3" />
                 <line x1="28" y1="268" x2="210" y2="268" stroke="#745947" strokeWidth="3" />
@@ -568,9 +576,9 @@ function StageCanvas({
             <path d="M0 82h315l72-64h654v580H0Z" fill="#4d1813" stroke="#8f3d2f" strokeWidth="4" />
             <text x="80" y="215" fill="#f2dfc1" fontFamily="Georgia, serif" fontWeight="700" fontSize="72">AKTA NOCY</text>
             <text x="82" y="270" fill="#c68e57" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="18" letterSpacing="6">SPRAWA 001 · APARTAMENT 214</text>
-            <g transform="translate(500 350) rotate(-8 215 55)">
-              <rect width="430" height="110" rx="7" fill="none" stroke="#d74f40" strokeWidth="8" />
-              <text x="215" y="72" textAnchor="middle" fill="#e35e4e" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="42" letterSpacing="7">SPRAWA ZAMKNIĘTA</text>
+            <g transform="translate(330 350) rotate(-8 330 55)">
+              <rect width="660" height="110" rx="7" fill="none" stroke="#d74f40" strokeWidth="8" />
+              <text x="330" y="72" textAnchor="middle" fill="#e35e4e" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="42" letterSpacing="7">SPRAWA ZAMKNIĘTA</text>
             </g>
           </g>
           <text x="750" y="775" textAnchor="middle" fill="#a88663" fontFamily="Georgia, serif" fontStyle="italic" fontSize="26">Prawda była w aktach od początku.</text>
@@ -601,7 +609,7 @@ export function AktaNocyStageArtwork({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`group relative mt-6 block aspect-[30/17] min-h-[260px] w-full overflow-hidden rounded-2xl border border-orange-100/10 bg-black/35 text-left shadow-[0_18px_60px_rgba(0,0,0,.35)] ${className}`}
+        className={`group relative mt-6 block aspect-[30/17] w-full overflow-hidden rounded-2xl border border-orange-100/10 bg-black/35 text-left shadow-[0_18px_60px_rgba(0,0,0,.35)] ${className}`}
       >
         <StageCanvas kind={kind} />
         <span className="absolute bottom-3 right-3 rounded-full border border-orange-100/15 bg-black/75 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.15em] text-orange-50/80 backdrop-blur">

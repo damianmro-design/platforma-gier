@@ -12,6 +12,23 @@ import {
   AktaNocyEvidenceArtwork,
   AktaNocyStageArtwork,
 } from "@/components/akta-nocy-artwork";
+import {
+  AktaAmbience,
+  AktaAudio,
+  AktaSheet,
+  CaseBriefing,
+  CaseToolbar,
+  CastList,
+  CulpritCurtain,
+  ExitGameLink,
+  GroupVerdict,
+  useDraft,
+  useScrollTopOnChange,
+} from "@/components/akta-nocy-shared";
+import { AKTA_NOCY_AUDIO, AKTA_NOCY_EVIDENCE_AUDIO } from "@/lib/akta-nocy-audio";
+import { APARTAMENT_214_BRIEFING } from "@/lib/akta-nocy-briefing";
+
+const AUDIO = AKTA_NOCY_AUDIO["apartament-214"];
 
 type HostProgress = {
   player_id: string;
@@ -36,6 +53,8 @@ type HostInterrogation = {
   playerId: string;
   displayName: string;
   avatar: string;
+  characterName: string;
+  characterLabel: string;
   headline: string;
   prompts: string[];
   pressurePoint: string;
@@ -98,10 +117,12 @@ type AccusationSummary = {
   correctMotive: number;
   correctEvidence: number;
   fullyCorrect: number;
+  verdict: { detectives: number; correct: number; groupWins: boolean };
   results: Array<{
     playerId: string;
     displayName: string;
     avatar: string;
+    isCulprit: boolean;
     suspect: PublicCastMember | null;
     motiveKey: string;
     motiveLabel: string;
@@ -360,6 +381,10 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
     return () => window.clearInterval(timer);
   }, [load]);
 
+  useScrollTopOnChange(
+    data ? `${data.room.phase}:${dossierVisible ? "akta" : "gra"}` : undefined,
+  );
+
   async function send(
     action: string,
     payload: Record<string, unknown> = {},
@@ -398,7 +423,7 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
   if (!data) {
     return (
       <main className="min-h-screen bg-[#070504] text-[#f8eee2]">
-        <div className="mx-auto max-w-5xl px-5 py-20 text-center text-sm text-orange-50/55">
+        <div className="mx-auto max-w-5xl px-5 py-20 text-center text-sm text-orange-50/75">
           Otwieramy akta sprawy…
         </div>
       </main>
@@ -424,6 +449,7 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
   }
 
   return (
+    <>
     <PlayerView
       data={data}
       busy={busy}
@@ -439,6 +465,10 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
         send("submitAccusation", payload)
       }
     />
+    <div className="relative bg-[#070504] px-4 pb-8 pt-2 text-center">
+      <ExitGameLink />
+    </div>
+    </>
   );
 }
 
@@ -448,13 +478,13 @@ function ClosedView({ code }: { code: string }) {
       <Backdrop />
       <div className="relative mx-auto flex min-h-screen max-w-3xl items-center px-5 py-10">
         <section className="w-full rounded-[2rem] border border-orange-200/12 bg-[#120907]/95 p-7 text-center shadow-[0_30px_100px_rgba(0,0,0,.6)] sm:p-10">
-          <span className="text-[10px] font-black uppercase tracking-[.3em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.3em] text-red-300">
             SPRAWA {code} · ZAMKNIĘTA
           </span>
           <h1 className="mt-4 font-serif text-5xl font-black tracking-[-.04em]">
             Akta zostały zamknięte.
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-orange-50/55">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-orange-50/75">
             Rozgrywka została formalnie zakończona. Wynik i przebieg sprawy nie będą już zmieniane.
           </p>
           <AktaNocyStageArtwork kind="closed" />
@@ -462,7 +492,7 @@ function ClosedView({ code }: { code: string }) {
             href="/"
             className="mt-7 inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-red-700 to-orange-600 px-6 py-4 text-sm font-black text-white transition hover:brightness-110"
           >
-            WRÓĆ DO zaGRAJ
+            WRÓĆ DO zaGRAj
           </a>
         </section>
       </div>
@@ -496,22 +526,24 @@ function HostView({
       <HostShell code={data.room.code} label="PANEL PROWADZĄCEGO">
         <section className="grid gap-6 lg:grid-cols-[1.08fr_.92fr]">
           <div className="rounded-[1.8rem] border border-orange-100/10 bg-[#120907]/95 p-6 shadow-2xl sm:p-8">
-            <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
               ETAP 00 · AKTA OSOBOWE
             </span>
             <h1 className="mt-3 max-w-3xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
               Każdy otrzymał inną postać i prywatne informacje.
             </h1>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
-              Każdy powinien otworzyć swoje akta na własnym telefonie i przeczytać je w tajemnicy. Prowadzący nie widzi, kto jest sprawcą.
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
+              Przeczytaj głośno, co się stało. Potem każdy otwiera swoje akta na własnym telefonie i czyta je w tajemnicy. Ty też nie wiesz, kto jest sprawcą.
             </p>
+
+            <CaseBriefing briefing={APARTAMENT_214_BRIEFING} audioSrc={AUDIO.intro} />
 
             <AktaNocyCoverArtwork className="mt-6" />
 
             <div className="mt-7">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+                  <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
                     Otwarte akta
                   </span>
                   <strong className="mt-1 block text-4xl font-black">
@@ -522,7 +554,7 @@ function HostView({
                   className={`rounded-full border px-3 py-2 text-xs font-black ${
                     allOpened
                       ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"
-                      : "border-orange-100/10 bg-white/[.03] text-orange-100/45"
+                      : "border-orange-100/10 bg-white/[.03] text-orange-100/68"
                   }`}
                 >
                   {allOpened ? "WSZYSCY GOTOWI" : "CZEKAMY"}
@@ -551,7 +583,7 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">Kiedy wszyscy przeczytają akta</strong>
-            <span className="mt-1 block text-sm text-orange-50/45">
+            <span className="mt-1 block text-sm text-orange-50/68">
               Rozpocznij pierwsze zeznania. Gracze będą mogli zatajać sekrety i budować alibi.
             </span>
           </div>
@@ -567,13 +599,13 @@ function HostView({
     return (
       <HostShell code={data.room.code} label="PIERWSZE ZEZNANIA">
         <section className="rounded-[1.8rem] border border-orange-100/10 bg-[#120907]/95 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             ETAP 01 · PIERWSZE ZEZNANIA
           </span>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
             Każdy zna już swoją wersję wydarzeń.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
             Poproś uczestników, żeby po kolei przedstawili swoją postać i opisali, gdzie byli między 22:30 a 23:05. Nie muszą ujawniać prywatnego sekretu.
           </p>
 
@@ -586,13 +618,14 @@ function HostView({
             ].map((item, index) => (
               <div
                 key={item}
-                className="rounded-2xl border border-orange-100/8 bg-white/[.025] p-4 text-sm leading-6 text-orange-50/62"
+                className="rounded-2xl border border-orange-100/8 bg-white/[.025] p-4 text-sm leading-6 text-orange-50/80"
               >
                 <b className="mr-2 text-red-300">{index + 1}.</b>
                 {item}
               </div>
             ))}
           </div>
+          <CastList cast={data.cast} />
         </section>
 
         {error && <ErrorBox message={error} />}
@@ -600,7 +633,7 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">Kiedy każdy złoży pierwsze zeznanie</strong>
-            <span className="mt-1 block text-sm text-orange-50/45">
+            <span className="mt-1 block text-sm text-orange-50/68">
               Otwórz pierwszą paczkę. Dowody pojawią się równocześnie na telefonach graczy.
             </span>
           </div>
@@ -629,11 +662,11 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-orange-100/10 bg-white/[.025] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">
-              {allEvidence ? "Paczka A jest kompletna" : `Ujawniono ${data.evidence.length}/4 dowody`}
+              {allEvidence ? "Paczka A jest kompletna" : `Ujawnione dowody: ${data.evidence.length} z 4`}
             </strong>
-            <span className="mt-1 block text-sm text-orange-50/45">
+            <span className="mt-1 block text-sm text-orange-50/68">
               {allEvidence
-                ? "Teraz system przygotuje pytania do konkretnych uczestników na podstawie ujawnionych sprzeczności."
+                ? "Teraz dostaniesz gotowe pytania do każdej postaci."
                 : "Daj ekipie chwilę na dyskusję przed pokazaniem kolejnego dokumentu."}
             </span>
           </div>
@@ -656,14 +689,14 @@ function HostView({
     return (
       <HostShell code={data.room.code} label="PRZESŁUCHANIA">
         <section className="rounded-[1.8rem] border border-red-400/15 bg-red-950/15 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             ETAP 03 · PRZESŁUCHANIA
           </span>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
-            Teraz naciskamy dokładnie tam, gdzie historie zaczynają się rozjeżdżać.
+            Czas na trudniejsze pytania.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
-            Poniższe pytania są przygotowane pod konkretne osoby, ale nie ujawniają prowadzącemu ich tajnych ról ani sekretów.
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
+            Zadawaj je na głos, po kolei. Pytać może każdy. Same pytania niczego nie zdradzają.
           </p>
         </section>
 
@@ -679,15 +712,18 @@ function HostView({
                     {avatar(item.avatar, item.displayName)}
                   </span>
                   <div className="min-w-0">
-                    <span className="text-[9px] font-black uppercase tracking-[.2em] text-red-300/75">
+                    <span className="text-[11px] font-black uppercase tracking-[.2em] text-red-300/75">
                       Przesłuchanie {index + 1}
                     </span>
-                    <h2 className="truncate text-xl font-black">{item.displayName}</h2>
+                    <h2 className="text-xl font-black leading-tight">{item.characterName}</h2>
+                    <span className="mt-0.5 block text-xs text-orange-50/78">
+                      {item.characterLabel} · gra: {item.displayName}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-xs font-black uppercase tracking-[.18em] text-orange-300/55">
+              <p className="mt-4 text-xs font-black uppercase tracking-[.18em] text-orange-300/80">
                 {item.headline}
               </p>
 
@@ -695,15 +731,15 @@ function HostView({
                 {item.prompts.map((prompt) => (
                   <div
                     key={prompt}
-                    className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3 text-sm leading-6 text-orange-50/68"
+                    className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3 text-sm leading-6 text-orange-50/82"
                   >
                     {prompt}
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 border-l-2 border-red-500/45 pl-4 text-xs leading-5 text-orange-100/45">
-                <b className="text-red-300/70">Dociśnij:</b> {item.pressurePoint}
+              <div className="mt-4 border-l-2 border-red-500/45 pl-4 text-xs leading-5 text-orange-100/68">
+                <b className="text-red-300/70">Na koniec:</b> {item.pressurePoint}
               </div>
             </article>
           ))}
@@ -712,7 +748,7 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">Przesłuchania zakończone</strong>
-            <span className="mt-1 block text-sm leading-6 text-orange-50/45">
+            <span className="mt-1 block text-sm leading-6 text-orange-50/68">
               Teraz pojawią się mocniejsze dane techniczne, zdjęcie, nagranie i analiza czasu śmierci.
             </span>
           </div>
@@ -733,8 +769,8 @@ function HostView({
         <EvidenceStage
           evidence={evidenceB}
           eyebrow="ETAP 04 · PACZKA DOWODOWA B"
-          title="Teraz sprawdzamy nie tylko co ludzie powiedzieli, ale co zostawiły po sobie urządzenia i przypadkowe nagrania."
-          lead="Każdy z tych dowodów zawęża przedział czasowy albo zmienia znaczenie wcześniejszego alibi. Ujawniaj je po jednym i pozwól ekipie dyskutować."
+          title="Ludzie już mówili. Teraz mówią urządzenia i nagrania."
+          lead="Ujawniaj dowody po jednym i daj ekipie czas na rozmowę po każdym z nich."
         />
 
         {error && <ErrorBox message={error} />}
@@ -744,11 +780,11 @@ function HostView({
             <strong className="block text-lg">
               {allEvidenceB
                 ? "Paczka B jest kompletna"
-                : `Ujawniono ${evidenceB.length}/5 nowych dowodów`}
+                : `Ujawnione nowe dowody: ${evidenceB.length} z 5`}
             </strong>
-            <span className="mt-1 block text-sm leading-6 text-orange-50/45">
+            <span className="mt-1 block text-sm leading-6 text-orange-50/68">
               {allEvidenceB
-                ? "Macie już wystarczająco dużo danych, żeby w następnym etapie odtworzyć kluczowe minuty nocy i sprawdzić, która wersja wydarzeń naprawdę się spina."
+                ? "Macie już wszystko, czego trzeba, żeby odtworzyć tę noc."
                 : "Po każdym dowodzie zapytaj: czyje alibi właśnie się wzmocniło, a czyje osłabło?"}
             </span>
           </div>
@@ -762,12 +798,12 @@ function HostView({
         {allEvidenceB && (
           <section className="mt-4 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[.24em] text-red-300">
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">
                 Następny etap
               </span>
               <h2 className="mt-2 text-xl font-black">Rekonstrukcja nocy</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-orange-50/50">
-                Każdy gracz wybierze 7 z 9 wydarzeń, ułoży je w kolejności i wskaże sprawcę, motyw oraz element upozorowania.
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-orange-50/72">
+                Każdy gracz wybierze 7 z 9 wydarzeń, ułoży je w kolejności i wskaże sprawcę, motyw oraz to, co miało Was zmylić.
               </p>
             </div>
             <PrimaryButton disabled={busy} onClick={onAdvance}>
@@ -788,13 +824,13 @@ function HostView({
     return (
       <HostShell code={data.room.code} label="REKONSTRUKCJA NOCY">
         <section className="rounded-[1.8rem] border border-red-400/15 bg-red-950/15 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             ETAP 05 · REKONSTRUKCJA NOCY
           </span>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
             Teraz każdy buduje własną wersję kluczowych 18 minut.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
             Gracze wybierają 7 wydarzeń spośród 9, ustawiają je w kolejności i wskazują, kto ich zdaniem odpowiada za śmierć Marka. Nie pokazuj jeszcze żadnego rozwiązania.
           </p>
           <AktaNocyStageArtwork kind="reconstruction" />
@@ -804,7 +840,7 @@ function HostView({
           <div className="rounded-[1.5rem] border border-orange-100/10 bg-[#120907]/95 p-5 sm:p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+                <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
                   Przesłane rekonstrukcje
                 </span>
                 <strong className="mt-1 block text-4xl font-black">{submitted}/{total}</strong>
@@ -812,7 +848,7 @@ function HostView({
               <span className={`rounded-full border px-3 py-2 text-xs font-black ${
                 allSubmitted
                   ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"
-                  : "border-orange-100/10 bg-white/[.03] text-orange-100/45"
+                  : "border-orange-100/10 bg-white/[.03] text-orange-100/68"
               }`}>
                 {allSubmitted ? "WSZYSCY GOTOWI" : "CZEKAMY"}
               </span>
@@ -839,8 +875,8 @@ function HostView({
                     </span>
                     <strong className="truncate text-sm">{player.displayName}</strong>
                   </div>
-                  <span className={`text-[9px] font-black uppercase tracking-[.14em] ${
-                    player.submitted ? "text-emerald-300" : "text-orange-100/30"
+                  <span className={`text-[11px] font-black uppercase tracking-[.14em] ${
+                    player.submitted ? "text-emerald-300" : "text-orange-100/60"
                   }`}>
                     {player.submitted ? "wysłano" : "układa"}
                   </span>
@@ -850,12 +886,12 @@ function HostView({
           </div>
 
           <div className="rounded-[1.5rem] border border-orange-100/10 bg-white/[.025] p-5 sm:p-6">
-            <span className="text-[10px] font-black uppercase tracking-[.24em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">
               Zasada
             </span>
-            <div className="mt-4 space-y-3 text-sm leading-6 text-orange-50/58">
+            <div className="mt-4 space-y-3 text-sm leading-6 text-orange-50/76">
               <p>Każdy wybiera dokładnie 7 wydarzeń. Dwa z dziewięciu są fałszywymi tropami.</p>
-              <p>Potem wskazuje podejrzanego, główny motyw i element, który miał stworzyć fałszywy obraz nocy.</p>
+              <p>Potem wskazuje podejrzanego, główny motyw i to, co miało Was zmylić.</p>
               <p>Po zebraniu wszystkich odpowiedzi pokażemy nie rozwiązanie, tylko wspólną teorię grupy.</p>
             </div>
           </div>
@@ -866,7 +902,7 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">Wszyscy gotowi?</strong>
-            <span className="mt-1 block text-sm text-orange-50/45">
+            <span className="mt-1 block text-sm text-orange-50/68">
               Pokaż na wspólnym ekranie, jaką teorię zbudowała cała grupa.
             </span>
           </div>
@@ -887,13 +923,13 @@ function HostView({
     return (
       <HostShell code={data.room.code} label="WSPÓLNA TEORIA">
         <section className="rounded-[1.8rem] border border-orange-100/10 bg-[#120907]/95 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             WYNIK REKONSTRUKCJI
           </span>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
             Tak grupa odtworzyła noc w apartamencie 214.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
             To nadal tylko Wasza teoria. System nie potwierdza jeszcze, które elementy są poprawne.
           </p>
         </section>
@@ -905,7 +941,7 @@ function HostView({
                 {topSuspect ? (
                   <>
                     <strong className="block text-2xl">{topSuspect.characterName}</strong>
-                    <span className="mt-1 block text-sm text-orange-50/45">
+                    <span className="mt-1 block text-sm text-orange-50/68">
                       grany przez {topSuspect.displayName}
                     </span>
                     <b className="mt-3 block text-red-300">{topSuspect.count}/{summary.total} wskazań</b>
@@ -922,7 +958,7 @@ function HostView({
                 )}
               </TheoryCard>
 
-              <TheoryCard label="Najczęściej wskazane upozorowanie">
+              <TheoryCard label="Co miało Was zmylić">
                 <strong className="block text-xl">{topCoverup?.label ?? "Brak danych"}</strong>
                 {topCoverup && (
                   <b className="mt-3 block text-red-300">{topCoverup.count}/{summary.total} wskazań</b>
@@ -931,7 +967,7 @@ function HostView({
             </section>
 
             <section className="mt-6 rounded-[1.5rem] border border-orange-100/10 bg-[#100806]/90 p-5 sm:p-6">
-              <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
                 Uśredniona kolejność wydarzeń
               </span>
               <div className="mt-4 space-y-2">
@@ -944,7 +980,7 @@ function HostView({
                       {index + 1}
                     </span>
                     <strong className="text-sm">{item.title}</strong>
-                    <span className="text-[10px] font-black text-orange-100/35">
+                    <span className="text-[11px] font-black text-orange-100/62">
                       {item.count}/{summary.total}
                     </span>
                   </div>
@@ -956,11 +992,11 @@ function HostView({
 
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-[.24em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">
               Następny etap
             </span>
             <h2 className="mt-2 text-xl font-black">Akt oskarżenia</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-orange-50/50">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-orange-50/72">
               Każdy prywatnie wskaże sprawcę, motyw i najważniejszy dowód. Po zatwierdzeniu odpowiedzi nie będzie można jej zmienić.
             </p>
           </div>
@@ -981,13 +1017,13 @@ function HostView({
     return (
       <HostShell code={data.room.code} label="AKT OSKARŻENIA">
         <section className="rounded-[1.8rem] border border-red-400/15 bg-red-950/15 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             ETAP 06 · AKT OSKARŻENIA
           </span>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
             Czas przestać tylko podejrzewać.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
             Każdy gracz na własnym telefonie wybiera 1 osobę, 1 motyw i 1 najważniejszy dowód. Odpowiedź zostaje natychmiast zamknięta.
           </p>
           <AktaNocyStageArtwork kind="accusation" />
@@ -996,7 +1032,7 @@ function HostView({
         <section className="mt-6 rounded-[1.5rem] border border-orange-100/10 bg-[#120907]/95 p-5 sm:p-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
                 Złożone akty oskarżenia
               </span>
               <strong className="mt-1 block text-4xl font-black">{submitted}/{total}</strong>
@@ -1004,7 +1040,7 @@ function HostView({
             <span className={`rounded-full border px-3 py-2 text-xs font-black ${
               allSubmitted
                 ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"
-                : "border-orange-100/10 bg-white/[.03] text-orange-100/45"
+                : "border-orange-100/10 bg-white/[.03] text-orange-100/68"
             }`}>
               {allSubmitted ? "WSZYSCY ZDECYDOWALI" : "CZEKAMY"}
             </span>
@@ -1029,8 +1065,8 @@ function HostView({
                   </span>
                   <strong className="truncate text-sm">{player.displayName}</strong>
                 </div>
-                <span className={`text-[9px] font-black uppercase tracking-[.14em] ${
-                  player.submitted ? "text-emerald-300" : "text-orange-100/30"
+                <span className={`text-[11px] font-black uppercase tracking-[.14em] ${
+                  player.submitted ? "text-emerald-300" : "text-orange-100/60"
                 }`}>
                   {player.submitted ? "zamknięte" : "decyduje"}
                 </span>
@@ -1044,7 +1080,7 @@ function HostView({
         <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-lg">Po tej decyzji nie ma już odwrotu.</strong>
-            <span className="mt-1 block text-sm text-orange-50/45">
+            <span className="mt-1 block text-sm text-orange-50/68">
               Kiedy wszyscy zatwierdzą oskarżenia, rozpocznij finałowe ujawnienie.
             </span>
           </div>
@@ -1064,23 +1100,33 @@ function HostView({
 
     return (
       <HostShell code={data.room.code} label={`UJAWNIENIE · ${reveal.step}/4`}>
+        {reveal.step === 3 && (
+          <CulpritCurtain
+            code={data.room.code}
+            name={content.title}
+            label={content.subtitle ?? ""}
+            playedBy={reveal.culprit?.displayName}
+            voiceSrc={AUDIO.reveal}
+            withSound
+          />
+        )}
         <section className={`overflow-hidden rounded-[2rem] border p-6 shadow-[0_30px_100px_rgba(0,0,0,.6)] sm:p-8 ${
           reveal.step === 3
             ? "border-red-500/35 bg-[#1c0706]"
             : "border-orange-100/10 bg-[#120907]/95"
         }`}>
-          <span className="text-[10px] font-black uppercase tracking-[.3em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.3em] text-red-300">
             {content.eyebrow}
           </span>
           <h1 className="mt-3 max-w-5xl font-serif text-4xl font-black tracking-[-.04em] sm:text-6xl">
             {content.title}
           </h1>
           {content.subtitle && (
-            <p className="mt-2 text-sm font-black uppercase tracking-[.16em] text-orange-300/55">
+            <p className="mt-2 text-sm font-black uppercase tracking-[.16em] text-orange-300/80">
               {content.subtitle}
             </p>
           )}
-          <p className="mt-5 max-w-4xl text-sm leading-7 text-orange-50/62 sm:text-base">
+          <p className="mt-5 max-w-4xl text-sm leading-7 text-orange-50/80 sm:text-base">
             {content.body}
           </p>
 
@@ -1094,8 +1140,8 @@ function HostView({
 
           {reveal.step === 3 && reveal.culprit && (
             <div className="mt-7 rounded-2xl border border-red-400/20 bg-red-950/30 p-5">
-              <span className="text-[9px] font-black uppercase tracking-[.2em] text-red-300/70">
-                W tę postać wcielał się
+              <span className="text-[11px] font-black uppercase tracking-[.2em] text-red-300/70">
+                W tej roli
               </span>
               <div className="mt-2 flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-black/30 text-xl">
@@ -1109,7 +1155,7 @@ function HostView({
           {content.bullets && (
             <div className="mt-7 grid gap-3">
               {content.bullets.map((item) => (
-                <div key={item} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-4 text-sm leading-6 text-orange-50/58">
+                <div key={item} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-4 text-sm leading-6 text-orange-50/76">
                   {item}
                 </div>
               ))}
@@ -1121,7 +1167,7 @@ function HostView({
               {content.timeline.map((item) => (
                 <div key={`${item.time}-${item.text}`} className="grid grid-cols-[64px_1fr] gap-3 rounded-xl border border-orange-100/8 bg-white/[.025] p-3">
                   <strong className="text-red-300">{item.time}</strong>
-                  <span className="text-sm leading-6 text-orange-50/65">{item.text}</span>
+                  <span className="text-sm leading-6 text-orange-50/80">{item.text}</span>
                 </div>
               ))}
             </div>
@@ -1129,12 +1175,12 @@ function HostView({
 
           {content.whyItFits && (
             <div className="mt-7">
-              <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
-                Dlaczego dowody wskazują właśnie jego
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
+                Co na to wskazywało
               </span>
               <div className="mt-3 grid gap-2">
                 {content.whyItFits.map((item) => (
-                  <div key={item} className="rounded-xl border border-red-400/10 bg-red-950/15 p-3 text-sm leading-6 text-orange-50/62">
+                  <div key={item} className="rounded-xl border border-red-400/10 bg-red-950/15 p-3 text-sm leading-6 text-orange-50/80">
                     {item}
                   </div>
                 ))}
@@ -1147,16 +1193,23 @@ function HostView({
               {content.redHerrings.map((item) => (
                 <div key={item.name} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-4">
                   <strong className="block text-sm">{item.name}</strong>
-                  <span className="mt-2 block text-xs leading-5 text-orange-50/45">{item.truth}</span>
+                  <span className="mt-2 block text-xs leading-5 text-orange-50/68">{item.truth}</span>
                 </div>
               ))}
             </div>
           )}
         </section>
 
+        {reveal.step >= 3 && summary && reveal.culprit && (
+          <GroupVerdict
+            verdict={summary.verdict}
+            culpritName={reveal.culprit.displayName}
+          />
+        )}
+
         {reveal.step >= 3 && summary && (
           <section className="mt-6 rounded-[1.5rem] border border-orange-100/10 bg-[#100806]/90 p-5 sm:p-6">
-            <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+            <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
               Wasze akty oskarżenia
             </span>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -1180,14 +1233,16 @@ function HostView({
                   <div key={item.playerId} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <strong>{item.displayName}</strong>
-                      <span className={`rounded-full px-2.5 py-1 text-[9px] font-black ${
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
                         item.fullyCorrect
                           ? "bg-emerald-400/10 text-emerald-200"
                           : item.suspectCorrect
                             ? "bg-orange-400/10 text-orange-200"
                             : "bg-red-400/10 text-red-200"
                       }`}>
-                        {item.fullyCorrect
+                        {item.isCulprit
+                          ? "SPRAWCA, GŁOS SIĘ NIE LICZY"
+                          : item.fullyCorrect
                           ? "PEŁNE OSKARŻENIE"
                           : item.suspectCorrect && item.motiveCorrect
                             ? "SPRAWCA + MOTYW"
@@ -1196,10 +1251,10 @@ function HostView({
                               : "BŁĘDNY SPRAWCA"}
                       </span>
                     </div>
-                    <p className="mt-2 text-xs leading-5 text-orange-50/45">
+                    <p className="mt-2 text-xs leading-5 text-orange-50/68">
                       Oskarżenie: {item.suspect?.characterName ?? "brak"} · {item.motiveLabel}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-orange-50/35">
+                    <p className="mt-1 text-xs leading-5 text-orange-50/62">
                       Kluczowy dowód: {item.evidenceNo} · {item.evidenceTitle} · {item.evidenceCorrect ? "trafiony" : "nietrafiony"}
                     </p>
                   </div>
@@ -1227,7 +1282,7 @@ function HostView({
           <section className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border border-red-400/15 bg-red-950/15 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <strong className="block text-lg">Sprawa rozwiązana.</strong>
-              <span className="mt-1 block text-sm text-orange-50/45">
+              <span className="mt-1 block text-sm text-orange-50/68">
                 Zamknij rozgrywkę, kiedy wszyscy obejrzą pełne akta.
               </span>
             </div>
@@ -1242,7 +1297,7 @@ function HostView({
 
   return (
     <HostShell code={data.room.code} label="ŚLEDZTWO">
-      <div className="rounded-2xl border border-orange-100/10 bg-white/[.025] p-6 text-orange-50/55">
+      <div className="rounded-2xl border border-orange-100/10 bg-white/[.025] p-6 text-orange-50/75">
         Synchronizujemy kolejny etap śledztwa…
       </div>
     </HostShell>
@@ -1345,12 +1400,12 @@ function PlayerView({
         <div className="relative mx-auto max-w-2xl px-5 py-8">
           <TopBar code={data.room.code} label="PIERWSZE ZEZNANIA" />
           <section className="mt-6 rounded-[2rem] border border-orange-100/10 bg-[#120907]/95 p-6 text-center shadow-2xl sm:p-8">
-            <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
               ETAP 01
             </span>
             <h1 className="mt-3 font-serif text-4xl font-black">Opowiedz swoją wersję nocy.</h1>
-            <p className="mt-4 text-sm leading-7 text-orange-50/55">
-              Przedstaw swoją postać i opisz, gdzie byłeś lub byłaś. Nie musisz ujawniać sekretu ani wszystkiego, co wiesz.
+            <p className="mt-4 text-sm leading-7 text-orange-50/75">
+              Przedstaw swoją postać i powiedz, gdzie była tej nocy. Nie musisz ujawniać sekretu ani wszystkiego, co wiesz.
             </p>
             <button
               type="button"
@@ -1359,6 +1414,7 @@ function PlayerView({
             >
               PODEJRZYJ SWOJE AKTA
             </button>
+            <CastList cast={data.cast} ownPlayerId={data.player.id} />
             {error && <ErrorBox message={error} />}
           </section>
         </div>
@@ -1372,18 +1428,16 @@ function PlayerView({
         <Backdrop />
         <div className="relative mx-auto flex min-h-screen max-w-xl items-center px-5 py-8">
           <section className="w-full rounded-[2rem] border border-orange-200/12 bg-[#140a08]/95 p-6 text-center shadow-[0_36px_100px_rgba(0,0,0,.6)] sm:p-8">
-            <span className="text-[10px] font-black uppercase tracking-[.3em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.3em] text-red-300">
               ŚCIŚLE TAJNE · TYLKO DLA CIEBIE
             </span>
             <div className="mx-auto mt-7 grid h-24 w-20 place-items-center rounded-xl border border-orange-200/15 bg-[#2a100b] font-serif text-4xl shadow-xl">
               214
             </div>
             <h1 className="mt-6 font-serif text-4xl font-black">Twoje akta osobowe</h1>
-            <p className="mt-3 text-sm leading-6 text-orange-50/50">
-              Upewnij się, że nikt nie patrzy na Twój ekran. W środku znajdziesz postać, sekret, oś czasu i informacje, których inni mogą nie znać.
+            <p className="mt-3 text-sm leading-6 text-orange-50/72">
+              Upewnij się, że nikt nie patrzy na Twój ekran. W środku znajdziesz postać, sekret i to, co wiesz tylko Ty.
             </p>
-
-            <AktaNocyCoverArtwork className="mt-6" />
 
             <button
               type="button"
@@ -1397,6 +1451,8 @@ function PlayerView({
                   ? "OTWÓRZ PONOWNIE"
                   : "OTWÓRZ AKTA"}
             </button>
+
+            <CaseBriefing briefing={APARTAMENT_214_BRIEFING} audioSrc={AUDIO.intro} />
 
             {error && <ErrorBox message={error} />}
           </section>
@@ -1432,9 +1488,10 @@ function PlayerAccusationView({
     evidenceId: string;
   }) => Promise<boolean>;
 }) {
-  const [suspectPlayerId, setSuspectPlayerId] = useState("");
-  const [motiveKey, setMotiveKey] = useState("");
-  const [evidenceId, setEvidenceId] = useState("");
+  const draft = `akta-001:${data.room.code}:${data.player.id}:oskarzenie`;
+  const [suspectPlayerId, setSuspectPlayerId] = useDraft(`${draft}:osoba`, "");
+  const [motiveKey, setMotiveKey] = useDraft(`${draft}:motyw`, "");
+  const [evidenceId, setEvidenceId] = useDraft(`${draft}:dowod`, "");
   const submitted = Boolean(data.accusation?.submitted);
 
   const selectedSuspect = data.cast.find(
@@ -1459,11 +1516,11 @@ function PlayerAccusationView({
         <div className="relative mx-auto max-w-2xl px-5 py-8">
           <TopBar code={data.room.code} label="AKT OSKARŻENIA" />
           <section className="mt-6 rounded-[2rem] border border-emerald-300/15 bg-[#0d120d]/95 p-6 text-center shadow-2xl sm:p-8">
-            <span className="text-[10px] font-black uppercase tracking-[.28em] text-emerald-300">
+            <span className="text-[11px] font-black uppercase tracking-[.28em] text-emerald-300">
               OSKARŻENIE ZABLOKOWANE
             </span>
             <h1 className="mt-3 font-serif text-4xl font-black">Decyzja została zapisana.</h1>
-            <p className="mt-4 text-sm leading-7 text-orange-50/55">
+            <p className="mt-4 text-sm leading-7 text-orange-50/75">
               Nie możesz jej już zmienić. Prowadzący zobaczy tylko, że Twoja odpowiedź jest gotowa.
             </p>
 
@@ -1506,16 +1563,16 @@ function PlayerAccusationView({
         <TopBar code={data.room.code} label="AKT OSKARŻENIA" />
 
         <section className="mt-6 rounded-[1.8rem] border border-red-400/15 bg-red-950/15 p-5 sm:p-6">
-          <span className="text-[10px] font-black uppercase tracking-[.26em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.26em] text-red-300">
             ETAP 06
           </span>
           <h1 className="mt-2 font-serif text-3xl font-black sm:text-4xl">
             Wskaż sprawcę. Teraz naprawdę.
           </h1>
-          <p className="mt-3 text-sm leading-6 text-orange-50/52">
+          <p className="mt-3 text-sm leading-6 text-orange-50/74">
             Wybierz 1 osobę, 1 motyw i 1 najważniejszy dowód. Po zatwierdzeniu odpowiedź zostanie zamknięta i nie będzie można jej edytować.
           </p>
-          <AktaNocyStageArtwork kind="accusation" />
+          <PlayerCaseTools data={data} />
         </section>
 
         <ChoiceSection label="Kogo oskarżasz?">
@@ -1532,7 +1589,7 @@ function PlayerAccusationView({
                 }`}
               >
                 <strong className="block text-sm">{member.characterName}</strong>
-                <span className="mt-1 block text-[11px] text-orange-50/35">
+                <span className="mt-1 block text-[11px] text-orange-50/62">
                   {member.characterLabel} · {member.displayName}
                 </span>
               </button>
@@ -1567,7 +1624,7 @@ function PlayerAccusationView({
                     : "border-orange-100/10 bg-white/[.025]"
                 }`}
               >
-                <span className="text-[9px] font-black uppercase tracking-[.18em] text-orange-300/45">
+                <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-300/80">
                   {item.no}
                 </span>
                 <strong className="mt-1 block text-sm">{item.title}</strong>
@@ -1589,15 +1646,6 @@ function PlayerAccusationView({
           </button>
         </div>
 
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            onClick={onShowDossier}
-            className="rounded-xl border border-orange-100/10 bg-white/[.035] px-5 py-3 text-xs font-black text-orange-50/70"
-          >
-            PODEJRZYJ MOJE AKTA
-          </button>
-        </div>
       </div>
     </main>
   );
@@ -1617,7 +1665,7 @@ function PlayerRevealView({
   if (!reveal) {
     return (
       <main className="min-h-screen bg-[#070504] text-[#f8eee2]">
-        <div className="mx-auto max-w-2xl px-5 py-20 text-center text-sm text-orange-50/55">
+        <div className="mx-auto max-w-2xl px-5 py-20 text-center text-sm text-orange-50/75">
           Czekamy na kolejny krok prowadzącego…
         </div>
       </main>
@@ -1633,23 +1681,33 @@ function PlayerRevealView({
       <div className="relative mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
         <TopBar code={data.room.code} label={`UJAWNIENIE · ${reveal.step}/4`} />
 
+        {reveal.step === 3 && (
+          <CulpritCurtain
+            code={data.room.code}
+            name={content.title}
+            label={content.subtitle ?? ""}
+            playedBy={reveal.culprit?.displayName}
+            voiceSrc={AUDIO.reveal}
+            withSound={false}
+          />
+        )}
         <section className={`mt-6 overflow-hidden rounded-[2rem] border p-6 shadow-[0_30px_90px_rgba(0,0,0,.55)] sm:p-8 ${
           reveal.step === 3
             ? "border-red-500/35 bg-[#1c0706]"
             : "border-orange-200/12 bg-[#130a08]"
         }`}>
-          <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
             {content.eyebrow}
           </span>
           <h1 className="mt-3 font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
             {content.title}
           </h1>
           {content.subtitle && (
-            <p className="mt-2 text-xs font-black uppercase tracking-[.16em] text-orange-300/55">
+            <p className="mt-2 text-xs font-black uppercase tracking-[.16em] text-orange-300/80">
               {content.subtitle}
             </p>
           )}
-          <p className="mt-5 text-sm leading-7 text-orange-50/62">{content.body}</p>
+          <p className="mt-5 text-sm leading-7 text-orange-50/80">{content.body}</p>
 
           {(reveal.step === 1 || reveal.step === 2) && (
             <AktaNocyStageArtwork kind="reveal" />
@@ -1665,8 +1723,8 @@ function PlayerRevealView({
 
           {reveal.step === 3 && reveal.culprit && (
             <div className="mt-6 rounded-2xl border border-red-400/20 bg-red-950/30 p-5">
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-red-300/65">
-                Tę postać grał
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-red-300/65">
+                W tej roli
               </span>
               <div className="mt-2 flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-black/30 text-xl">
@@ -1680,7 +1738,7 @@ function PlayerRevealView({
           {content.bullets && (
             <div className="mt-6 grid gap-2">
               {content.bullets.map((item) => (
-                <div key={item} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3 text-sm leading-6 text-orange-50/56">
+                <div key={item} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3 text-sm leading-6 text-orange-50/75">
                   {item}
                 </div>
               ))}
@@ -1692,7 +1750,7 @@ function PlayerRevealView({
               {content.timeline.map((item) => (
                 <div key={`${item.time}-${item.text}`} className="grid grid-cols-[58px_1fr] gap-3 rounded-xl border border-orange-100/8 bg-white/[.025] p-3">
                   <strong className="text-red-300">{item.time}</strong>
-                  <span className="text-sm leading-6 text-orange-50/62">{item.text}</span>
+                  <span className="text-sm leading-6 text-orange-50/80">{item.text}</span>
                 </div>
               ))}
             </div>
@@ -1701,7 +1759,7 @@ function PlayerRevealView({
           {content.whyItFits && (
             <div className="mt-6 space-y-2">
               {content.whyItFits.map((item) => (
-                <div key={item} className="rounded-xl border border-red-400/10 bg-red-950/15 p-3 text-sm leading-6 text-orange-50/58">
+                <div key={item} className="rounded-xl border border-red-400/10 bg-red-950/15 p-3 text-sm leading-6 text-orange-50/76">
                   {item}
                 </div>
               ))}
@@ -1713,16 +1771,22 @@ function PlayerRevealView({
               {content.redHerrings.map((item) => (
                 <div key={item.name} className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3">
                   <strong className="block text-sm">{item.name}</strong>
-                  <span className="mt-1 block text-xs leading-5 text-orange-50/42">{item.truth}</span>
+                  <span className="mt-1 block text-xs leading-5 text-orange-50/65">{item.truth}</span>
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        {reveal.step >= 3 && verdict && (
+        {reveal.step >= 3 && verdict && reveal.culprit?.playerId === data.player.id && (
+          <section className="mt-5 rounded-[1.5rem] border border-red-400/25 bg-red-950/30 p-5 text-sm leading-6 text-orange-50/80">
+            To była Twoja rola. Wygrywasz, jeśli sprawcę wskazała najwyżej połowa pozostałych graczy. Wynik widać na wspólnym ekranie.
+          </section>
+        )}
+
+        {reveal.step >= 3 && verdict && reveal.culprit?.playerId !== data.player.id && (
           <section className="mt-5 rounded-[1.5rem] border border-orange-100/10 bg-[#100806]/90 p-5">
-            <span className="text-[10px] font-black uppercase tracking-[.22em] text-orange-300/50">
+            <span className="text-[11px] font-black uppercase tracking-[.22em] text-orange-300/80">
               Twój akt oskarżenia
             </span>
             <div className="mt-4 grid gap-3">
@@ -1740,10 +1804,10 @@ function PlayerRevealView({
         )}
 
         <div className="mt-5 flex items-center justify-between gap-3">
-          <span className="text-xs text-orange-50/35">
+          <span className="text-xs text-orange-50/62">
             {reveal.step === 4
               ? "Prowadzący może teraz zamknąć sprawę."
-              : "Kolejny fragment ujawnienia uruchamia prowadzący."}
+              : "Dalej przechodzi prowadzący."}
           </span>
           <button
             type="button"
@@ -1778,10 +1842,11 @@ function PlayerReconstructionView({
     coverupKey: string;
   }) => Promise<boolean>;
 }) {
-  const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
-  const [suspectPlayerId, setSuspectPlayerId] = useState("");
-  const [motiveKey, setMotiveKey] = useState("");
-  const [coverupKey, setCoverupKey] = useState("");
+  const draft = `akta-001:${data.room.code}:${data.player.id}:rekonstrukcja`;
+  const [selectedEvents, setSelectedEvents] = useDraft<string[]>(`${draft}:wydarzenia`, []);
+  const [suspectPlayerId, setSuspectPlayerId] = useDraft(`${draft}:osoba`, "");
+  const [motiveKey, setMotiveKey] = useDraft(`${draft}:motyw`, "");
+  const [coverupKey, setCoverupKey] = useDraft(`${draft}:zmylka`, "");
   const eventByKey = useMemo(
     () => new Map(data.reconstructionEvents.map((item) => [item.key, item])),
     [data.reconstructionEvents],
@@ -1845,13 +1910,13 @@ function PlayerReconstructionView({
         <div className="relative mx-auto max-w-2xl px-5 py-8">
           <TopBar code={data.room.code} label="REKONSTRUKCJA NOCY" />
           <section className="mt-6 rounded-[2rem] border border-emerald-300/15 bg-[#0d120d]/95 p-6 text-center shadow-2xl sm:p-8">
-            <span className="text-[10px] font-black uppercase tracking-[.28em] text-emerald-300">
+            <span className="text-[11px] font-black uppercase tracking-[.28em] text-emerald-300">
               TEORIA ZAPISANA
             </span>
             <h1 className="mt-3 font-serif text-4xl font-black">
               {resultPhase ? "Wspólna teoria jest już na ekranie." : "Czekamy na pozostałych."}
             </h1>
-            <p className="mt-4 text-sm leading-7 text-orange-50/55">
+            <p className="mt-4 text-sm leading-7 text-orange-50/75">
               Twoja rekonstrukcja pozostaje tajna do momentu, w którym prowadzący pokaże zbiorczy wynik.
             </p>
 
@@ -1865,7 +1930,7 @@ function PlayerReconstructionView({
                 <MiniTheory label="Motyw">
                   {motive?.label ?? "zapisano"}
                 </MiniTheory>
-                <MiniTheory label="Upozorowanie">
+                <MiniTheory label="Co miało Was zmylić">
                   {coverup?.label ?? "zapisano"}
                 </MiniTheory>
               </div>
@@ -1898,30 +1963,30 @@ function PlayerReconstructionView({
         <TopBar code={data.room.code} label="REKONSTRUKCJA NOCY" />
 
         <section className="mt-6 rounded-[1.8rem] border border-red-400/15 bg-red-950/15 p-5 sm:p-6">
-          <span className="text-[10px] font-black uppercase tracking-[.26em] text-red-300">
+          <span className="text-[11px] font-black uppercase tracking-[.26em] text-red-300">
             ETAP 05
           </span>
           <h1 className="mt-2 font-serif text-3xl font-black sm:text-4xl">
             Odtwórz 18 najważniejszych minut.
           </h1>
-          <p className="mt-3 text-sm leading-6 text-orange-50/52">
-            Spośród 9 wydarzeń wybierz dokładnie 7, które Twoim zdaniem naprawdę należą do przebiegu nocy. Dwa są fałszywymi tropami.
+          <p className="mt-3 text-sm leading-6 text-orange-50/74">
+            Wybierz 7 z 9 wydarzeń, które Twoim zdaniem naprawdę miały miejsce, i ustaw je po kolei. Dwa są fałszywe.
           </p>
-          <AktaNocyStageArtwork kind="reconstruction" />
+          <PlayerCaseTools data={data} />
         </section>
 
         <section className="mt-5 rounded-[1.5rem] border border-orange-100/10 bg-[#120907]/95 p-5">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+            <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
               Twoja kolejność
             </span>
-            <b className={selectedEvents.length === 7 ? "text-emerald-300" : "text-orange-100/40"}>
+            <b className={selectedEvents.length === 7 ? "text-emerald-300" : "text-orange-100/65"}>
               {selectedEvents.length}/7
             </b>
           </div>
 
           {selectedEvents.length === 0 ? (
-            <p className="mt-4 text-sm text-orange-50/35">
+            <p className="mt-4 text-sm text-orange-50/62">
               Wybieraj wydarzenia poniżej. Kolejność wyboru możesz później zmienić.
             </p>
           ) : (
@@ -1940,7 +2005,7 @@ function PlayerReconstructionView({
                     </span>
                     <div>
                       <strong className="block text-sm">{event.title}</strong>
-                      <span className="mt-1 block text-[11px] leading-4 text-orange-50/35">
+                      <span className="mt-1 block text-[11px] leading-4 text-orange-50/62">
                         {event.copy}
                       </span>
                     </div>
@@ -1949,17 +2014,17 @@ function PlayerReconstructionView({
                         type="button"
                         disabled={index === 0}
                         onClick={() => moveEvent(index, -1)}
-                        className="h-7 w-8 rounded-md border border-orange-100/10 text-xs disabled:opacity-20"
+                        className="h-10 w-11 rounded-md border border-orange-100/10 text-xs disabled:opacity-20"
                       >
-                        ↑
+                        <span aria-label="Przesuń wyżej">↑</span>
                       </button>
                       <button
                         type="button"
                         disabled={index === selectedEvents.length - 1}
                         onClick={() => moveEvent(index, 1)}
-                        className="h-7 w-8 rounded-md border border-orange-100/10 text-xs disabled:opacity-20"
+                        className="h-10 w-11 rounded-md border border-orange-100/10 text-xs disabled:opacity-20"
                       >
-                        ↓
+                        <span aria-label="Przesuń niżej">↓</span>
                       </button>
                     </div>
                   </div>
@@ -1970,7 +2035,7 @@ function PlayerReconstructionView({
         </section>
 
         <section className="mt-5">
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
             Wszystkie wydarzenia
           </span>
           <div className="mt-3 grid gap-3">
@@ -1993,15 +2058,15 @@ function PlayerReconstructionView({
                 >
                   <div className="flex items-start justify-between gap-4">
                     <strong className="text-sm">{event.title}</strong>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-black ${
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${
                       selected
                         ? "bg-red-500/15 text-red-200"
-                        : "bg-white/[.04] text-orange-50/30"
+                        : "bg-white/[.04] text-orange-50/60"
                     }`}>
                       {selected ? `#${selectedIndex + 1}` : "WYBIERZ"}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-orange-50/40">{event.copy}</p>
+                  <p className="mt-2 text-xs leading-5 text-orange-50/65">{event.copy}</p>
                 </button>
               );
             })}
@@ -2022,7 +2087,7 @@ function PlayerReconstructionView({
                 }`}
               >
                 <strong className="block text-sm">{member.characterName}</strong>
-                <span className="mt-1 block text-[11px] text-orange-50/35">
+                <span className="mt-1 block text-[11px] text-orange-50/62">
                   {member.characterLabel} · {member.displayName}
                 </span>
               </button>
@@ -2044,7 +2109,7 @@ function PlayerReconstructionView({
           </div>
         </ChoiceSection>
 
-        <ChoiceSection label="Co miało najbardziej zafałszować obraz nocy?">
+        <ChoiceSection label="Co sprawca zrobił, żeby Was zmylić?">
           <div className="grid gap-2">
             {data.coverupOptions.map((option) => (
               <ChoiceButton
@@ -2107,23 +2172,29 @@ function PlayerPublicEvidence({
 
         {interrogation && (
           <section className="mt-6 rounded-[1.5rem] border border-red-400/15 bg-red-950/20 p-5">
-            <span className="text-[10px] font-black uppercase tracking-[.24em] text-red-300">
+            <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">
               PRZESŁUCHANIA
             </span>
             <h1 className="mt-2 text-2xl font-black">Prowadzący będzie teraz zadawał bardziej precyzyjne pytania.</h1>
-            <p className="mt-2 text-sm leading-6 text-orange-50/50">
+            <p className="mt-2 text-sm leading-6 text-orange-50/72">
               Odpowiadaj zgodnie ze swoją postacią. Możesz zatajać sekret i blefować, ale nie dopisuj nowych faktów sprzecznych z aktami.
             </p>
           </section>
         )}
 
         {evidenceBStage && (
-          <section className="mt-6 rounded-[1.25rem] border border-orange-100/10 bg-white/[.025] p-4 text-xs leading-5 text-orange-50/45">
-            Paczka A nadal pozostaje częścią śledztwa. Poniżej widzisz nowe dowody z Paczki B.
+          <section className="mt-6 rounded-[1.25rem] border border-orange-100/10 bg-white/[.025] p-4 text-xs leading-5 text-orange-50/68">
+            Poniżej widzisz nowe dowody. Najnowszy jest zawsze na górze. Wcześniejsze znajdziesz na dole strony.
           </section>
         )}
 
         <EvidenceCards evidence={visibleEvidence} compact />
+
+        {evidenceBStage && (
+          <EarlierEvidence
+            evidence={data.evidence.filter((item) => item.no.startsWith("A-"))}
+          />
+        )}
 
         <div className="mt-5 flex justify-end">
           <button
@@ -2141,26 +2212,14 @@ function PlayerPublicEvidence({
   );
 }
 
-function DossierView({
-  data,
-  error,
-  publicStage,
-  onHide,
+function DossierCard({
+  role,
+  statements = false,
 }: {
-  data: PlayerState;
-  error: string;
-  publicStage: boolean;
-  onHide: () => void;
+  role: RoleCard;
+  statements?: boolean;
 }) {
-  const role = data.roleCard;
-  const statements = data.room.phase === "pierwsze_zeznania";
-
   return (
-    <main className="min-h-screen overflow-hidden bg-[#070504] text-[#f8eee2]">
-      <Backdrop />
-      <div className="relative mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-        <TopBar code={data.room.code} label="TWOJE AKTA" />
-
         <section
           className={`mt-6 overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.55)] ${
             role.isCulprit
@@ -2171,18 +2230,18 @@ function DossierView({
           <div className="border-b border-orange-100/10 p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-[.28em] text-orange-300/55">
+                <span className="text-[11px] font-black uppercase tracking-[.28em] text-orange-300/80">
                   Twoja postać
                 </span>
                 <h1 className="mt-2 font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
                   {role.name}
                 </h1>
-                <p className="mt-2 text-sm font-bold uppercase tracking-[.12em] text-orange-200/55">
+                <p className="mt-2 text-sm font-bold uppercase tracking-[.12em] text-orange-200/80">
                   {role.shortLabel}
                 </p>
               </div>
               <span
-                className={`rounded-lg border px-3 py-2 text-[10px] font-black uppercase tracking-[.2em] ${
+                className={`rounded-lg border px-3 py-2 text-[11px] font-black uppercase tracking-[.2em] ${
                   role.isCulprit
                     ? "rotate-[2deg] border-red-400/50 bg-red-500/10 text-red-200"
                     : "border-emerald-300/20 bg-emerald-300/8 text-emerald-200"
@@ -2191,12 +2250,12 @@ function DossierView({
                 {role.isCulprit ? "JESTEŚ SPRAWCĄ" : "NIE JESTEŚ SPRAWCĄ"}
               </span>
             </div>
-            <p className="mt-5 text-base leading-7 text-orange-50/68">{role.publicBio}</p>
+            <p className="mt-5 text-base leading-7 text-orange-50/82">{role.publicBio}</p>
           </div>
 
           {role.isCulprit && role.culpritBriefing && (
             <div className="border-b border-red-400/15 bg-red-950/30 p-6 sm:p-8">
-              <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+              <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
                 Najważniejsza informacja
               </span>
               <p className="mt-3 text-sm font-bold leading-7 text-red-50/85">
@@ -2243,9 +2302,104 @@ function DossierView({
             <p className="font-bold text-orange-50/80">{role.openingStatement}</p>
           </DossierSection>
         </section>
+  );
+}
+
+// Pasek na telefonie gracza: postać i dowody bez wychodzenia z formularza.
+function PlayerCaseTools({ data }: { data: PlayerState }) {
+  const [open, setOpen] = useState<"akta" | "dowody" | null>(null);
+  return (
+    <>
+      <CaseToolbar
+        evidenceCount={data.evidence.length}
+        onDossier={() => setOpen("akta")}
+        onEvidence={() => setOpen("dowody")}
+      />
+      {open === "akta" && (
+        <AktaSheet title="Moja postać · nie pokazuj ekranu" onClose={() => setOpen(null)}>
+          <DossierCard role={data.roleCard} />
+        </AktaSheet>
+      )}
+      {open === "dowody" && (
+        <AktaSheet title="Wszystkie dowody" onClose={() => setOpen(null)}>
+          <EvidenceCards evidence={data.evidence} compact inOrder />
+        </AktaSheet>
+      )}
+    </>
+  );
+}
+
+function EarlierEvidence({ evidence }: { evidence: Evidence[] }) {
+  const [open, setOpen] = useState(false);
+  if (!evidence.length) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="min-h-12 w-full rounded-xl border border-orange-100/12 bg-white/[.04] px-5 py-3 text-xs font-black text-orange-50/80"
+      >
+        🔎 Wcześniejsze dowody ({evidence.length})
+      </button>
+      {open && (
+        <AktaSheet title="Wcześniejsze dowody" onClose={() => setOpen(false)}>
+          <EvidenceCards evidence={evidence} compact inOrder />
+        </AktaSheet>
+      )}
+    </>
+  );
+}
+
+// Gracz czyta swoją postać, a na wspólnym ekranie coś się zmieniło.
+function NewEvidenceNotice({
+  evidence,
+  phase,
+  onShow,
+}: {
+  evidence: Evidence[];
+  phase: string | null;
+  onShow: () => void;
+}) {
+  const [start] = useState({ count: evidence.length, phase });
+  if (start.phase === phase) return null;
+  const isNewEvidence = isEvidencePhase(phase);
+  return (
+    <button
+      type="button"
+      onClick={onShow}
+      className="sticky top-3 z-40 mt-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-red-300/40 bg-red-800 px-5 py-4 text-left text-sm font-black text-white shadow-2xl"
+    >
+      <span>{isNewEvidence ? "Jest nowy dowód." : "Zaczął się nowy etap."}</span>
+      <span>Zobacz →</span>
+    </button>
+  );
+}
+
+function DossierView({
+  data,
+  error,
+  publicStage,
+  onHide,
+}: {
+  data: PlayerState;
+  error: string;
+  publicStage: boolean;
+  onHide: () => void;
+}) {
+  const role = data.roleCard;
+  const statements = data.room.phase === "pierwsze_zeznania";
+
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#070504] text-[#f8eee2]">
+      <Backdrop />
+      <div className="relative mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+        <TopBar code={data.room.code} label="TWOJE AKTA" />
+        <NewEvidenceNotice evidence={data.evidence} phase={data.room.phase} onShow={onHide} />
+
+        <DossierCard role={role} statements={statements} />
 
         <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <div className="rounded-xl border border-orange-100/10 bg-white/[.025] p-4 text-xs leading-5 text-orange-50/45">
+          <div className="rounded-xl border border-orange-100/10 bg-white/[.025] p-4 text-xs leading-5 text-orange-50/68">
             Możesz przemilczać swoje sekrety i blefować, ale nie wymyślaj nowych faktów sprzecznych z kartą postaci.
           </div>
           <button
@@ -2277,13 +2431,13 @@ function EvidenceStage({
   return (
     <>
       <section className="rounded-[1.8rem] border border-orange-100/10 bg-[#120907]/95 p-6 shadow-2xl sm:p-8">
-        <span className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+        <span className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
           {eyebrow}
         </span>
         <h1 className="mt-3 max-w-4xl font-serif text-4xl font-black tracking-[-.035em] sm:text-5xl">
           {title}
         </h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/55">
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-orange-50/75">
           {lead}
         </p>
       </section>
@@ -2295,17 +2449,21 @@ function EvidenceStage({
 function EvidenceCards({
   evidence,
   compact = false,
+  inOrder = false,
 }: {
   evidence: Evidence[];
   compact?: boolean;
+  inOrder?: boolean;
 }) {
-  const latestId = evidence.at(-1)?.id;
+  // W trakcie odsłaniania najnowszy dowód jest pierwszy, żeby nikt go nie szukał.
+  const latestId = inOrder ? undefined : evidence.at(-1)?.id;
+  const ordered = inOrder ? evidence : [...evidence].reverse();
   const [preview, setPreview] = useState<Evidence | null>(null);
 
   return (
     <>
       <div className={`mt-6 grid gap-4 ${compact ? "" : "lg:grid-cols-2"}`}>
-        {evidence.map((item) => {
+        {ordered.map((item) => {
           const latest = item.id === latestId;
           return (
             <article
@@ -2317,15 +2475,15 @@ function EvidenceCards({
               }`}
             >
               {latest && evidence.length > 1 && (
-                <span className="absolute right-4 top-4 z-10 rounded-full border border-red-400/20 bg-red-500/10 px-2.5 py-1 text-[8px] font-black uppercase tracking-[.18em] text-red-200">
+                <span className="absolute right-4 top-4 z-10 rounded-full border border-red-400/20 bg-red-500/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[.18em] text-red-200">
                   nowy
                 </span>
               )}
-              <span className="text-[9px] font-black uppercase tracking-[.24em] text-orange-300/50">
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
                 DOWÓD {item.no}
               </span>
               <h2 className="mt-2 pr-14 text-2xl font-black">{item.title}</h2>
-              <p className="mt-1 text-xs font-bold text-orange-100/35">
+              <p className="mt-1 text-xs font-bold text-orange-100/62">
                 {item.source}{item.time ? ` · ${item.time}` : ""}
               </p>
 
@@ -2338,18 +2496,24 @@ function EvidenceCards({
                   id={item.id}
                   className="transition duration-300 group-hover:scale-[1.008]"
                 />
-                <span className="flex items-center justify-end border-t border-orange-100/10 bg-black/45 px-4 py-3 text-[9px] font-black uppercase tracking-[.15em] text-orange-50/70">
+                <span className="flex items-center justify-end border-t border-orange-100/10 bg-black/45 px-4 py-3 text-[11px] font-black uppercase tracking-[.15em] text-orange-50/70">
                   powiększ dokument ↗
                 </span>
               </button>
 
-              <p className="mt-4 text-sm leading-7 text-orange-50/67">{item.summary}</p>
+              <AktaAudio
+                src={AKTA_NOCY_EVIDENCE_AUDIO[item.id]}
+                label="Odtwórz nagranie"
+                hint="Najlepiej na jednym urządzeniu, na głos."
+              />
+
+              <p className="mt-4 text-sm leading-7 text-orange-50/82">{item.summary}</p>
 
               <div className="mt-4 space-y-2">
                 {item.details.map((detail) => (
                   <div
                     key={detail}
-                    className="flex gap-3 rounded-xl border border-orange-100/7 bg-black/15 p-3 text-xs leading-5 text-orange-50/52"
+                    className="flex gap-3 rounded-xl border border-orange-100/7 bg-black/15 p-3 text-xs leading-5 text-orange-50/74"
                   >
                     <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-orange-300/50" />
                     <span>{detail}</span>
@@ -2357,7 +2521,7 @@ function EvidenceCards({
                 ))}
               </div>
 
-              <div className="mt-4 border-l-2 border-red-500/45 pl-4 text-sm font-bold leading-6 text-orange-100/62">
+              <div className="mt-4 border-l-2 border-red-500/45 pl-4 text-sm font-bold leading-6 text-orange-100/80">
                 {item.question}
               </div>
             </article>
@@ -2366,33 +2530,20 @@ function EvidenceCards({
       </div>
 
       {preview && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Podgląd dowodu ${preview.no}`}
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/90 p-3 backdrop-blur-sm sm:p-8"
-          onClick={() => setPreview(null)}
+        <AktaSheet
+          title={`${preview.no} · ${preview.title}`}
+          onClose={() => setPreview(null)}
         >
-          <button
-            type="button"
-            onClick={() => setPreview(null)}
-            className="fixed right-4 top-4 z-[130] rounded-full border border-white/15 bg-black/75 px-4 py-2 text-xs font-black text-white"
-          >
-            ZAMKNIJ ×
-          </button>
-          <div
-            className="my-auto w-full max-w-3xl"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <p className="mb-3 text-center text-xs text-orange-50/78 sm:hidden">
+            Przesuwaj palcem, żeby zobaczyć cały dokument.
+          </p>
+          <div className="overflow-x-auto rounded-xl">
             <AktaNocyEvidenceArtwork
               id={preview.id}
-              className="rounded-xl shadow-[0_35px_120px_rgba(0,0,0,.8)]"
+              className="min-w-[640px] rounded-xl"
             />
-            <p className="mt-3 text-center text-xs font-bold text-orange-50/55">
-              {preview.no} · {preview.title}
-            </p>
           </div>
-        </div>
+        </AktaSheet>
       )}
     </>
   );
@@ -2401,7 +2552,7 @@ function EvidenceCards({
 function Roster({ progress }: { progress: HostProgress[] }) {
   return (
     <div className="rounded-[1.8rem] border border-orange-100/10 bg-[#0d0807]/95 p-5 sm:p-6">
-      <span className="text-[10px] font-black uppercase tracking-[.26em] text-orange-300/55">
+      <span className="text-[11px] font-black uppercase tracking-[.26em] text-orange-300/80">
         Uczestnicy
       </span>
       <div className="mt-4 space-y-2">
@@ -2419,8 +2570,8 @@ function Roster({ progress }: { progress: HostProgress[] }) {
               </strong>
             </div>
             <span
-              className={`text-[10px] font-black uppercase tracking-[.14em] ${
-                player.dossier_opened ? "text-emerald-300" : "text-orange-100/30"
+              className={`text-[11px] font-black uppercase tracking-[.14em] ${
+                player.dossier_opened ? "text-emerald-300" : "text-orange-100/60"
               }`}
             >
               {player.dossier_opened ? "akta otwarte" : "czeka"}
@@ -2447,6 +2598,10 @@ function HostShell({
       <div className="relative mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <TopBar code={code} label={label} />
         <div className="mt-8">{children}</div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <AktaAmbience src={AUDIO.ambience} />
+          <ExitGameLink />
+        </div>
       </div>
     </main>
   );
@@ -2467,10 +2622,10 @@ function DossierSection({
         strong ? "bg-orange-950/15" : ""
       }`}
     >
-      <span className="text-[10px] font-black uppercase tracking-[.26em] text-orange-300/55">
+      <span className="text-[11px] font-black uppercase tracking-[.26em] text-orange-300/80">
         {label}
       </span>
-      <div className="mt-3 text-sm leading-7 text-orange-50/62">{children}</div>
+      <div className="mt-3 text-sm leading-7 text-orange-50/80">{children}</div>
     </section>
   );
 }
@@ -2484,7 +2639,7 @@ function TheoryCard({
 }) {
   return (
     <section className="rounded-[1.5rem] border border-orange-100/10 bg-[#100806]/90 p-5">
-      <span className="text-[9px] font-black uppercase tracking-[.2em] text-orange-300/50">
+      <span className="text-[11px] font-black uppercase tracking-[.2em] text-orange-300/80">
         {label}
       </span>
       <div className="mt-3">{children}</div>
@@ -2501,7 +2656,7 @@ function MiniTheory({
 }) {
   return (
     <div className="rounded-xl border border-orange-100/8 bg-white/[.025] p-3">
-      <span className="text-[9px] font-black uppercase tracking-[.18em] text-orange-300/45">
+      <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-300/80">
         {label}
       </span>
       <strong className="mt-1 block text-sm text-orange-50/78">{children}</strong>
@@ -2518,7 +2673,7 @@ function ChoiceSection({
 }) {
   return (
     <section className="mt-5 rounded-[1.5rem] border border-orange-100/10 bg-[#100806]/90 p-5">
-      <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300/55">
+      <span className="text-[11px] font-black uppercase tracking-[.24em] text-orange-300/80">
         {label}
       </span>
       <div className="mt-3">{children}</div>
@@ -2542,7 +2697,7 @@ function ChoiceButton({
       className={`w-full rounded-xl border p-3 text-left text-sm font-bold transition ${
         selected
           ? "border-red-400/35 bg-red-950/25 text-orange-50"
-          : "border-orange-100/10 bg-white/[.025] text-orange-50/60"
+          : "border-orange-100/10 bg-white/[.025] text-orange-50/78"
       }`}
     >
       {children}
@@ -2575,13 +2730,13 @@ function TopBar({ code, label }: { code: string; label: string }) {
   return (
     <header className="flex items-center justify-between gap-4 rounded-2xl border border-orange-100/10 bg-[#100806]/90 px-4 py-3 backdrop-blur-xl sm:px-5">
       <div>
-        <span className="text-[9px] font-black uppercase tracking-[.25em] text-red-300">
+        <span className="text-[11px] font-black uppercase tracking-[.25em] text-red-300">
           AKTA NOCY
         </span>
         <strong className="mt-1 block text-sm">{label}</strong>
       </div>
       <div className="text-right">
-        <small className="block text-[8px] font-black uppercase tracking-[.2em] text-orange-100/35">
+        <small className="block text-[11px] font-black uppercase tracking-[.2em] text-orange-100/62">
           KOD POKOJU
         </small>
         <b className="text-lg tracking-[.18em]">{code}</b>

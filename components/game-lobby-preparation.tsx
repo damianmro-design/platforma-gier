@@ -1,3 +1,5 @@
+import AktaNocyRulesCard from "@/components/akta-nocy-rules-card";
+import { APARTAMENT_214_RULES, OSTATNI_KURS_RULES } from "@/lib/akta-nocy-rules";
 import { getGamePlaySetup } from "@/lib/game-play-setup";
 
 type Props = {
@@ -10,17 +12,30 @@ export default function GameLobbyPreparation({ slug, aktaMode, aktaCase }: Props
   const base = getGamePlaySetup(slug);
   if (!base) return null;
 
-  const host =
-    slug === "akta-nocy"
-      ? aktaMode === "auto"
-        ? "Bez prowadzącego, kolejne etapy prowadzi system"
-        : "Prowadzący steruje kolejnymi etapami"
-      : base.host;
+  if (slug === "akta-nocy") {
+    const auto = aktaMode === "auto";
+    const rules = aktaCase === "ostatni-kurs" ? OSTATNI_KURS_RULES : APARTAMENT_214_RULES;
+    return (
+      <details className="mb-4 rounded-2xl border border-white/10 bg-white/[.03] p-2">
+        <summary className="cursor-pointer px-3 py-3 text-sm font-black text-white">
+          Przeczytaj zasady przed startem (1 minuta)
+        </summary>
+        <AktaNocyRulesCard
+          rules={{
+            ...rules,
+            who: auto
+              ? "5–12 graczy, bez prowadzącego. Etapy zmienia system"
+              : "5–12 graczy i 1 prowadzący, który nie gra",
+            need: auto
+              ? "Telefon dla każdego gracza"
+              : "Telefon dla każdego gracza. Dla prowadzącego laptop lub telewizor, na który patrzą wszyscy",
+          }}
+        />
+      </details>
+    );
+  }
 
-  const screen =
-    slug === "akta-nocy" && aktaCase === "ostatni-kurs" && aktaMode === "auto"
-      ? "Wspólny ekran nie jest wymagany"
-      : base.screen;
+  const { host, screen } = base;
 
   return (
     <section className="mb-4 rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:p-5">

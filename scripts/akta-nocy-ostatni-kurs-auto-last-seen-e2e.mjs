@@ -104,11 +104,11 @@ try {
   for (let index = 0; index < players.length; index += 1) {
     const page = players[index];
     await page.getByRole("button", { name: "OTWÓRZ MOJE AKTA", exact: true }).click();
-    await page.getByRole("button", { name: "PRZECZYTAŁEM AKTA · JESTEM GOTOWY", exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole("button", { name: "AKTA PRZECZYTANE · GOTOWE", exact: true }).waitFor({ timeout: 10000 });
   }
 
   for (let index = 0; index < players.length; index += 1) {
-    await players[index].getByRole("button", { name: "PRZECZYTAŁEM AKTA · JESTEM GOTOWY", exact: true }).click();
+    await players[index].getByRole("button", { name: "AKTA PRZECZYTANE · GOTOWE", exact: true }).click();
   }
 
   const lastSeenStates = await Promise.all(players.map((page, index) => waitForState(

@@ -100,10 +100,10 @@ try {
 
   for (const page of players) {
     await page.getByRole("button", { name: "OTWÓRZ MOJE AKTA", exact: true }).click();
-    await page.getByRole("button", { name: "PRZECZYTAŁEM AKTA · JESTEM GOTOWY", exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole("button", { name: "AKTA PRZECZYTANE · GOTOWE", exact: true }).waitFor({ timeout: 10000 });
   }
   for (const page of players) {
-    await page.getByRole("button", { name: "PRZECZYTAŁEM AKTA · JESTEM GOTOWY", exact: true }).click();
+    await page.getByRole("button", { name: "AKTA PRZECZYTANE · GOTOWE", exact: true }).click();
   }
 
   await Promise.all(players.map((page, index) => waitForState(

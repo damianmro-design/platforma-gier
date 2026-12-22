@@ -1,4 +1,5 @@
 import { cleanRoomCode } from "@/lib/room-code.mjs";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getAktaNocyRoomConfig, lookupPlatformRoom } from "@/lib/platform-db";
@@ -8,6 +9,14 @@ import OstatniKursClient from "./ostatni-kurs-client";
 type RoomPageProps = {
   params: Promise<{ code: string }>;
 };
+
+export async function generateMetadata({ params }: RoomPageProps): Promise<Metadata> {
+  const code = cleanRoomCode((await params).code);
+  return {
+    title: `Akta Nocy${code ? ` · pokój ${code}` : ""} | zaGRAj`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AktaNocyRoomPage({ params }: RoomPageProps) {
   const { code: rawCode } = await params;

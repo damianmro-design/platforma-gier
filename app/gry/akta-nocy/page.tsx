@@ -13,6 +13,8 @@ import {
 import { createRoom } from "../../room-actions";
 import TestGameButton from "@/components/test-game-button";
 import AktaNocyCoverArtwork from "@/components/akta-nocy-cover-artwork";
+import AktaNocyRulesCard from "@/components/akta-nocy-rules-card";
+import { APARTAMENT_214_RULES, OSTATNI_KURS_RULES } from "@/lib/akta-nocy-rules";
 import {
   OstatniKursCover,
   OstatniKursTrainMap,
@@ -166,7 +168,7 @@ export default async function AktaNocyPage() {
                   <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">SPRAWA #001</span>
                   <h3 className="mt-2 font-serif text-3xl font-black">Apartament 214</h3>
                   <p className="mt-3 text-sm leading-7 text-orange-50/50">
-                    Hotel, zaginiony pendrive, luka monitoringu i wiadomość wysłana po śmierci.
+                    Hotel, zaginiony pendrive, luka w monitoringu i wiadomość, której nikt nie rozumie.
                     Klasyczne śledztwo prowadzone przez jedną osobę.
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-black">
@@ -231,6 +233,10 @@ export default async function AktaNocyPage() {
         </section>
 
         <section id="jak-to-dziala" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+          <div className="mb-10 grid gap-5 lg:grid-cols-2">
+            <AktaNocyRulesCard rules={APARTAMENT_214_RULES} />
+            <AktaNocyRulesCard rules={OSTATNI_KURS_RULES} />
+          </div>
           <div className="grid gap-5 lg:grid-cols-4">
             {introRules.map(([no,title,copy])=>(
               <article key={no} className="rounded-2xl border border-orange-100/9 bg-white/[.02] p-5">

@@ -293,7 +293,7 @@ try {
 
   await Promise.all(pages.map(page => page.getByText("N417 dotarł do końca trasy.", { exact: true }).waitFor({ timeout: 20000 })));
   await Promise.all(pages.map(page => page.getByText("Ostatni Kurs został formalnie zakończony. Wszystkie odpowiedzi są zamknięte.", { exact: true }).waitFor({ timeout: 20000 })));
-  await Promise.all(pages.map(page => page.getByRole("link", { name: "WRÓĆ DO zaGRAJ", exact: true }).waitFor({ state: "visible", timeout: 20000 })));
+  await Promise.all(pages.map(page => page.getByRole("link", { name: "WRÓĆ DO zaGRAj", exact: true }).waitFor({ state: "visible", timeout: 20000 })));
   assert(await pages[0].getByRole("button", { name: "ZAMKNIJ SPRAWĘ →", exact: true }).count() === 0, "Przycisk zamknięcia pozostał po finished");
   check("Wszystkie telefony pokazują finalny ekran zamkniętej sprawy");
 
