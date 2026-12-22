@@ -434,6 +434,16 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 </div>
               ))}
             </div>
+            <dl className="mt-4 grid gap-2 text-xs leading-5 text-zinc-400 sm:grid-cols-2">
+              <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
+                <dt className="font-black text-zinc-200">🎤 Prowadzący</dt>
+                <dd>Osoba, która nie gra, tylko steruje teleturniejem ze swojego telefonu lub laptopa.</dd>
+              </div>
+              <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
+                <dt className="font-black text-zinc-200">📺 Ekran główny</dt>
+                <dd>TV albo laptop, na którym wszyscy widzą pytania i wyniki. Wystarczy otworzyć na nim link z gry.</dd>
+              </div>
+            </dl>
           </div>
 
           <div id="dolacz" className="relative">

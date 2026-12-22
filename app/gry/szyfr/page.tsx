@@ -74,7 +74,7 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2 text-xs font-black">
-            {["👥 2–6 graczy", "⏱ 30–45 min", "📱 każdy na swoim telefonie", "◈ bez telewizora", "◎ współpraca"].map(
+            {["👥 2–6 graczy", "⏱ 45–60 min", "📱 każdy na swoim telefonie", "◈ bez telewizora", "◎ współpraca"].map(
               (item) => (
                 <span key={item} className="rounded-full border border-cyan-200/10 bg-black/20 px-3 py-2 text-cyan-50/65">
                   {item}

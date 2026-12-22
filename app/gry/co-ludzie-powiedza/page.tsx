@@ -136,10 +136,10 @@ export default async function CoLudziePowiedzaPage() {
       <GamePageCmsSections slug="co-ludzie-powiedza" />
       <section className="survey-end container">
         <span>WERSJA BETA</span>
-        <h2>Mechanika całej rozgrywki jest już gotowa od pokoju do zwycięzcy.</h2>
+        <h2>Gra działa od założenia pokoju do wyłonienia zwycięzców.</h2>
         <p>
-          Obecna pula ankietowa służy do testów gry. Przed publiczną premierą
-          zostanie zastąpiona większą bazą wyników zebranych od respondentów.
+          Wciąż powiększamy bazę pytań i odpowiedzi ankietowych. Zagrajcie i
+          dajcie znać, co Wam się podobało, przez stronę kontaktu.
         </p>
         <Link href="/">Wróć do katalogu</Link>
       </section>

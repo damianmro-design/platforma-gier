@@ -11,7 +11,7 @@ const GOLD = "#b8874e";
 export function OstatniKursCover({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`relative aspect-[16/9] min-h-[230px] overflow-hidden rounded-[1.7rem] border border-slate-200/10 bg-[#05070a] shadow-[0_30px_80px_rgba(0,0,0,.55)] ${className}`}
+      className={`relative aspect-[16/9] sm:min-h-[230px] overflow-hidden rounded-[1.7rem] border border-slate-200/10 bg-[#05070a] shadow-[0_30px_80px_rgba(0,0,0,.55)] ${className}`}
       role="img"
       aria-label="Akta Nocy, sprawa Ostatni Kurs, nocny pociąg N417 Orion"
     >

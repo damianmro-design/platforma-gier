@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   va-banque-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       VA_BANQUE_PRIMARY_URL: https://zagraj.fun
