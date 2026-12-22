@@ -16,7 +16,7 @@ export default function SiteHeader({ active }: { active?: "inspiracje" } = {}) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zagraj-logo.webp" alt="" className="h-9 w-auto sm:h-11" />
         </Link>
-        <nav aria-label="Główne menu" className="order-last flex w-full flex-wrap items-center gap-x-6 text-sm font-bold text-zinc-300 lg:order-none lg:w-auto">
+        <nav aria-label="Główne menu" className="order-last flex w-full flex-wrap items-center gap-x-6 whitespace-nowrap text-sm font-bold text-zinc-300 xl:order-none xl:w-auto">
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="py-2.5 transition hover:text-white">{link.label}</Link>
           ))}
