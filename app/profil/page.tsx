@@ -3,6 +3,7 @@
 import Link from "next/link";
 import FramedAvatar from "@/components/framed-avatar";
 import ProfileFramePicker from "@/components/profile-frame-picker";
+import PublicProfileEditor from "@/components/public-profile-editor";
 import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -619,6 +620,8 @@ export default function ProfilePage() {
             </button>
           </form>
         </div>
+
+        <PublicProfileEditor />
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <section className="rounded-3xl border border-amber-300/15 bg-amber-300/[.04] p-5">

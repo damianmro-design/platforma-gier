@@ -2071,3 +2071,62 @@ export async function getAktaNocyOkAccusationResultsForSession(
   if (error) throw new Error(error.message);
   return (data ?? []) as AktaNocyOkAccusationResultRow[];
 }
+
+export type PartyPlayPublicStats = {
+  summary: {
+    games_completed: number;
+    wins: number;
+    last_played_at: string | null;
+    games: Array<{ gameSlug: string; gamesCompleted: number; wins: number }>;
+  };
+  recent: Array<{ game_slug: string; placement: number | null; won: boolean; completed_at: string }>;
+  podPrzykrywka: {
+    oszustWins: number;
+    correctFinalVotes: number;
+    perfectCoverWins: number;
+    innocentFinalDefenderWins: number;
+    interrogatedWins: number;
+  };
+};
+
+/** Statystyki innego gracza do profilu publicznego. Wywoływać dopiero po sprawdzeniu, że oglądający może zobaczyć profil. */
+export async function getPartyPlayPublicStats(accessToken: string, userId: string): Promise<PartyPlayPublicStats> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? DEFAULT_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  const supabase = createClient(url, key, {
+    global: { headers: { "x-partyplay-auth": accessToken } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { data, error } = await supabase.rpc("get_partyplay_public_stats", { p_user: userId });
+  if (error) throw new Error(error.message);
+  const payload = (data ?? {}) as Record<string, unknown>;
+  const rawSummary = (payload.summary ?? {}) as Record<string, unknown>;
+  const rawGames = Array.isArray(rawSummary.games) ? (rawSummary.games as Array<Record<string, unknown>>) : [];
+  const rawRecent = Array.isArray(payload.recent) ? (payload.recent as Array<Record<string, unknown>>) : [];
+  const pod = (payload.podPrzykrywka ?? {}) as Record<string, unknown>;
+  return {
+    summary: {
+      games_completed: Number(rawSummary.games_completed ?? 0),
+      wins: Number(rawSummary.wins ?? 0),
+      last_played_at: rawSummary.last_played_at == null ? null : String(rawSummary.last_played_at),
+      games: rawGames.map((game) => ({
+        gameSlug: String(game.gameSlug ?? ""),
+        gamesCompleted: Number(game.gamesCompleted ?? 0),
+        wins: Number(game.wins ?? 0),
+      })),
+    },
+    recent: rawRecent.map((item) => ({
+      game_slug: String(item.game_slug ?? ""),
+      placement: item.placement == null ? null : Number(item.placement),
+      won: Boolean(item.won),
+      completed_at: String(item.completed_at ?? ""),
+    })),
+    podPrzykrywka: {
+      oszustWins: Number(pod.oszustWins ?? 0),
+      correctFinalVotes: Number(pod.correctFinalVotes ?? 0),
+      perfectCoverWins: Number(pod.perfectCoverWins ?? 0),
+      innocentFinalDefenderWins: Number(pod.innocentFinalDefenderWins ?? 0),
+      interrogatedWins: Number(pod.interrogatedWins ?? 0),
+    },
+  };
+}
