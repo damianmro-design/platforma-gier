@@ -143,7 +143,7 @@ try {
   await creator.screenshot({ path: `${artifacts}/01-landing-mobile.png`, fullPage: true });
   check("landing loads on mobile");
 
-  await creator.getByRole("button", { name: /Utwórz grę/ }).click();
+  await creator.getByRole("button", { name: /Utwórz pokój/ }).click();
   await creator.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
   const code = creator.url().split("/").pop();
   assert(code && code.length >= 4, "Nie utworzono kodu pokoju");

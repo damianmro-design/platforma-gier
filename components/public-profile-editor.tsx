@@ -85,7 +85,7 @@ export default function PublicProfileEditor() {
     <section id="profil-publiczny" className="mt-5 scroll-mt-6 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">PROFIL PUBLICZNY</span>
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-violet-300">PROFIL PUBLICZNY</span>
           <h2 className="mt-2 text-2xl font-black">Jak widzą Cię inni gracze</h2>
           <p className="mt-1 text-sm text-zinc-400">Profil widzą tylko zalogowani gracze. Nie pokazujemy wieku, miasta ani e-maila.</p>
         </div>

@@ -102,13 +102,13 @@ export default function PartyPlayBadgesPage() {
           >
             ← Profil zaGRAj
           </Link>
-          <span className="text-[9px] font-black uppercase tracking-[.2em] text-violet-300">
+          <span className="text-[11px] font-black uppercase tracking-[.2em] text-violet-300">
             OSIĄGNIĘCIA
           </span>
         </div>
 
         <header className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-violet-300">
             KOLEKCJA
           </span>
           <h1 className="mt-3 text-4xl font-black tracking-[-.055em] sm:text-5xl">
@@ -122,7 +122,7 @@ export default function PartyPlayBadgesPage() {
           {data?.progression && (
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-2xl border border-white/8 bg-black/15 p-4">
-                <small className="text-[8px] font-black uppercase tracking-[.14em] text-zinc-600">
+                <small className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-600">
                   zaGRAj
                 </small>
                 <strong className="mt-1 block text-2xl font-black">
@@ -130,7 +130,7 @@ export default function PartyPlayBadgesPage() {
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-4">
-                <small className="text-[8px] font-black uppercase tracking-[.14em] text-zinc-600">
+                <small className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-600">
                   POLOWANIE
                 </small>
                 <strong className="mt-1 block text-2xl font-black">
@@ -138,7 +138,7 @@ export default function PartyPlayBadgesPage() {
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-4">
-                <small className="text-[8px] font-black uppercase tracking-[.14em] text-zinc-600">
+                <small className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-600">
                   XP Z ODZNAK PP
                 </small>
                 <strong className="mt-1 block text-2xl font-black">
@@ -146,7 +146,7 @@ export default function PartyPlayBadgesPage() {
                 </strong>
               </div>
               <div className="rounded-2xl border border-white/8 bg-black/15 p-4">
-                <small className="text-[8px] font-black uppercase tracking-[.14em] text-zinc-600">
+                <small className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-600">
                   XP Z ODZNAK POL.
                 </small>
                 <strong className="mt-1 block text-2xl font-black">
@@ -162,7 +162,7 @@ export default function PartyPlayBadgesPage() {
                 key={item.slug}
                 type="button"
                 onClick={() => setFilter(item.slug)}
-                className={`rounded-full border px-3 py-2 text-[10px] font-black transition ${
+                className={`rounded-full border px-3 py-2 text-[11px] font-black transition ${
                   filter === item.slug
                     ? "border-violet-300/35 bg-violet-300/10 text-violet-100"
                     : "border-white/8 bg-white/[.025] text-zinc-500 hover:text-white"
@@ -183,14 +183,14 @@ export default function PartyPlayBadgesPage() {
             <section className="mt-5 rounded-3xl border border-white/8 bg-white/[.025] p-5 sm:p-6">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <span className="text-[9px] font-black uppercase tracking-[.18em] text-zinc-600">
+                  <span className="text-[11px] font-black uppercase tracking-[.18em] text-zinc-600">
                     ODZNAKI zaGRAj
                   </span>
                   <h2 className="mt-1 text-xl font-black">
                     {partyPlayBadges.filter((badge) => badge.earned).length}/{partyPlayBadges.length} w tym widoku
                   </h2>
                 </div>
-                <span className="text-[10px] text-zinc-600">
+                <span className="text-[11px] text-zinc-600">
                   +{data?.progression.xpRules.partyPlayBadge ?? 25} XP za zdobytą
                 </span>
               </div>
@@ -220,14 +220,14 @@ export default function PartyPlayBadgesPage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           {meta && (
-                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[.14em] text-violet-300/60">
+                            <span className="mb-1 block text-[11px] font-black uppercase tracking-[.14em] text-violet-300/60">
                               {meta.shortLabel}
                             </span>
                           )}
                           <strong className="block text-sm font-black">
                             {badge.title}
                           </strong>
-                          <p className="mt-1 text-[10px] leading-4 text-zinc-500">
+                          <p className="mt-1 text-[11px] leading-4 text-zinc-500">
                             {badge.description}
                           </p>
                         </div>
@@ -244,7 +244,7 @@ export default function PartyPlayBadgesPage() {
                         />
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between text-[9px] font-black uppercase tracking-[.12em]">
+                      <div className="mt-2 flex items-center justify-between text-[11px] font-black uppercase tracking-[.12em]">
                         <span
                           className={
                             badge.earned ? "text-emerald-300" : "text-zinc-600"
@@ -265,7 +265,7 @@ export default function PartyPlayBadgesPage() {
             {showPolowanieOwnBadges && (
               <section className="mt-5 rounded-3xl border border-amber-300/15 bg-amber-300/[.035] p-5 sm:p-6">
                 <div>
-                  <span className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">
+                  <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">
                     POLOWANIE NA MILIONERA
                   </span>
                   <h2 className="mt-1 text-xl font-black">
@@ -309,7 +309,7 @@ export default function PartyPlayBadgesPage() {
                             <strong className="block text-sm font-black">
                               {badge.title}
                             </strong>
-                            <p className="mt-1 text-[10px] leading-4 text-zinc-500">
+                            <p className="mt-1 text-[11px] leading-4 text-zinc-500">
                               {badge.description}
                             </p>
                           </div>
@@ -323,7 +323,7 @@ export default function PartyPlayBadgesPage() {
                             style={{ width: `${percent}%` }}
                           />
                         </div>
-                        <div className="mt-2 flex items-center justify-between text-[9px] font-black uppercase tracking-[.12em]">
+                        <div className="mt-2 flex items-center justify-between text-[11px] font-black uppercase tracking-[.12em]">
                           <span className={badge.earned ? "text-amber-300" : "text-zinc-600"}>
                             {badge.earned ? "ZDOBYTA" : "POSTĘP"}
                           </span>

@@ -52,7 +52,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_.92fr] lg:items-center lg:pt-20">
         <div>
-          <span className="inline-flex rounded-full border border-pink-300/20 bg-pink-300/10 px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-pink-100">
+          <span className="inline-flex rounded-full border border-pink-300/20 bg-pink-300/10 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-pink-100">
             GRA DLA 2 OSÓB
           </span>
 
@@ -87,10 +87,10 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
             <form action={createRoom} className="rounded-2xl border border-pink-300/15 bg-pink-300/[.045] p-4">
               <input type="hidden" name="gameSlug" value="tylko-my" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-pink-200">
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-pink-200">
                 OSOBA 1
               </span>
-              <h3 className="mt-1 text-base font-black">Utwórz nową grę</h3>
+              <h3 className="mt-1 text-base font-black">Utwórz pokój</h3>
               <p className="mt-1 text-xs leading-5 text-zinc-500">
                 Dostaniesz kod, który druga osoba wpisze na swoim telefonie.
               </p>
@@ -98,7 +98,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
                 type="submit"
                 className="mt-4 w-full rounded-xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-cyan-400 px-5 py-3.5 text-sm font-black shadow-[0_18px_55px_rgba(236,72,153,.18)] transition hover:brightness-110"
               >
-                Utwórz grę →
+                Utwórz pokój →
               </button>
             </form>
 
@@ -108,7 +108,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
               className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[.04] p-4"
             >
               <input type="hidden" name="returnPath" value="/gry/tylko-my" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-200">
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-cyan-200">
                 OSOBA 2
               </span>
               <h3 className="mt-1 text-base font-black">Dołącz za pomocą kodu</h3>
@@ -163,16 +163,16 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
               <div className="absolute left-1/2 top-1/2 h-60 w-px -translate-x-1/2 -translate-y-1/2 rotate-[28deg] bg-gradient-to-b from-transparent via-white/35 to-transparent" />
 
               <div className="relative z-10 flex items-center justify-between">
-                <span className="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-[9px] font-black uppercase tracking-[.2em] text-pink-100">
+                <span className="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.2em] text-pink-100">
                   RUNDA 2 · CZYTAM CI W MYŚLACH
                 </span>
-                <span className="rounded-full border border-cyan-200/15 bg-cyan-300/[.08] px-3 py-2 text-[10px] font-black text-cyan-100">
+                <span className="rounded-full border border-cyan-200/15 bg-cyan-300/[.08] px-3 py-2 text-[11px] font-black text-cyan-100">
                   ♡ 12 pkt
                 </span>
               </div>
 
               <div className="relative z-10 mt-12 text-center">
-                <p className="text-[10px] font-black uppercase tracking-[.28em] text-pink-200/80">
+                <p className="text-[11px] font-black uppercase tracking-[.28em] text-pink-200/80">
                   JAK ODPOWIE DRUGA OSOBA?
                 </p>
                 <h2 className="mx-auto mt-4 max-w-md text-3xl font-black leading-tight tracking-[-.045em]">
@@ -196,7 +196,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
                         : "border-white/10 bg-black/18 text-zinc-300")
                     }
                   >
-                    <span className="mr-2 text-[10px] text-white/40">0{index + 1}</span>
+                    <span className="mr-2 text-[11px] text-white/40">0{index + 1}</span>
                     {label}
                   </div>
                 ))}
@@ -224,16 +224,16 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
 
       <section className="relative z-10 mx-auto max-w-7xl px-5 pb-14 sm:px-8">
         <div className="rounded-[2rem] border border-white/9 bg-white/[.025] p-6 sm:p-8">
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-200">JAK TO DZIAŁA</span>
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-cyan-200">JAK TO DZIAŁA</span>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["01", "Utwórz pokój", "Jedna osoba uruchamia grę na swoim telefonie."],
-              ["02", "Druga osoba wpisuje kod", "Może użyć kodu na stronie TYLKO MY albo wejść gotowym linkiem / QR."],
+              ["02", "Druga osoba wpisuje kod", "Może użyć kodu na stronie Tylko My albo wejść gotowym linkiem / QR."],
               ["03", "Odpowiadajcie osobno", "Każde z Was wybiera odpowiedź na własnym ekranie."],
               ["04", "Odkrywajcie wynik", "Po obu odpowiedziach gra sama pokazuje, czy się zgraliście."],
             ].map(([no, title, copy]) => (
               <div key={no} className="rounded-2xl border border-white/8 bg-black/20 p-4">
-                <span className="text-[10px] font-black tracking-[.2em] text-pink-200">{no}</span>
+                <span className="text-[11px] font-black tracking-[.2em] text-pink-200">{no}</span>
                 <h3 className="mt-2 text-sm font-black">{title}</h3>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">{copy}</p>
               </div>
@@ -248,7 +248,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
       <section id="zasady" className="relative z-10 border-y border-white/8 bg-white/[.018]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
           <div className="max-w-3xl">
-            <span className="text-[10px] font-black uppercase tracking-[.26em] text-pink-300">
+            <span className="text-[11px] font-black uppercase tracking-[.26em] text-pink-300">
               4 KRÓTKIE RUNDY
             </span>
             <h2 className="mt-2 text-4xl font-black tracking-[-.055em] sm:text-5xl">

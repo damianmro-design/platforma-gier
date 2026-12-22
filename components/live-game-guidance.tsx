@@ -654,7 +654,7 @@ export default function LiveGameGuidance() {
           setManuallyOpened(true);
           setOpen(true);
         }}
-        className="fixed right-3 top-[68px] z-[115] rounded-full border border-cyan-300/25 bg-[#07131a]/95 px-4 py-2.5 text-[10px] font-black uppercase tracking-[.16em] text-cyan-100 shadow-[0_12px_40px_rgba(0,0,0,.38)] backdrop-blur-xl sm:right-5"
+        className="fixed right-3 top-[68px] z-[115] rounded-full border border-cyan-300/25 bg-[#07131a]/95 px-4 py-2.5 text-[11px] font-black uppercase tracking-[.16em] text-cyan-100 shadow-[0_12px_40px_rgba(0,0,0,.38)] backdrop-blur-xl sm:right-5"
         aria-label="Pokaż instrukcję co robić teraz"
       >
         ? CO TERAZ
@@ -670,7 +670,7 @@ export default function LiveGameGuidance() {
     >
       <div className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
         <div>
-          <span className="block text-[8px] font-black uppercase tracking-[.2em] text-cyan-300/60">ZA GRAJ · POMOC W GRZE</span>
+          <span className="block text-[11px] font-black uppercase tracking-[.2em] text-cyan-300/60">ZA GRAJ · POMOC W GRZE</span>
           <strong className="mt-0.5 block text-sm font-black">Co robimy teraz?</strong>
         </div>
         <button
@@ -689,7 +689,7 @@ export default function LiveGameGuidance() {
       <div className="grid gap-px bg-white/8 sm:grid-cols-2">
         {labels.map(([label, key], index) => (
           <div key={key} className="bg-[#08151c]/98 px-4 py-3">
-            <span className={`block text-[8px] font-black uppercase tracking-[.17em] ${index === 0 ? "text-emerald-300" : index === 3 ? "text-violet-300" : "text-cyan-300/55"}`}>
+            <span className={`block text-[11px] font-black uppercase tracking-[.17em] ${index === 0 ? "text-emerald-300" : index === 3 ? "text-violet-300" : "text-cyan-300/55"}`}>
               {label}
             </span>
             <p className="mt-1 text-xs font-bold leading-5 text-zinc-200">{guidance[key]}</p>

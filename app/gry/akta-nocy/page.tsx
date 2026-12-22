@@ -50,7 +50,7 @@ export default async function AktaNocyPage() {
 
         <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-14 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.02fr_.98fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-12">
           <div className="lg:pt-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-red-400/20 bg-red-950/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-orange-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-red-400/20 bg-red-950/40 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-orange-200">
               <span className="h-2 w-2 rounded-full bg-red-400 shadow-[0_0_14px_rgba(248,113,113,.8)]" />
               Interaktywne śledztwo · gotowe do gry
             </span>
@@ -98,7 +98,7 @@ export default async function AktaNocyPage() {
               <div className="rounded-2xl border border-orange-200/15 bg-[#2a100b] p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[9px] font-black uppercase tracking-[.34em] text-orange-300/55">
+                    <p className="text-[11px] font-black uppercase tracking-[.34em] text-orange-300/55">
                       Akta sprawy
                     </p>
                     <p className="mt-2 font-serif text-4xl font-black text-orange-100">
@@ -147,7 +147,7 @@ export default async function AktaNocyPage() {
         <section id="sprawy" className="border-y border-orange-100/8 bg-[#090707]">
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
             <div className="max-w-3xl">
-              <p className="text-[10px] font-black uppercase tracking-[.28em] text-orange-300/65">
+              <p className="text-[11px] font-black uppercase tracking-[.28em] text-orange-300/65">
                 Wybierz sprawę
               </p>
               <h2 className="mt-3 text-4xl font-black tracking-[-.055em] sm:text-5xl">
@@ -163,13 +163,13 @@ export default async function AktaNocyPage() {
               <article className="rounded-[2rem] border border-orange-200/12 bg-[#140b08] p-5 shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:p-7">
                 <AktaNocyCoverArtwork />
                 <div className="mt-6">
-                  <span className="text-[9px] font-black uppercase tracking-[.24em] text-red-300">SPRAWA #001</span>
+                  <span className="text-[11px] font-black uppercase tracking-[.24em] text-red-300">SPRAWA #001</span>
                   <h3 className="mt-2 font-serif text-3xl font-black">Apartament 214</h3>
                   <p className="mt-3 text-sm leading-7 text-orange-50/50">
                     Hotel, zaginiony pendrive, luka monitoringu i wiadomość wysłana po śmierci.
                     Klasyczne śledztwo prowadzone przez jedną osobę.
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-black">
+                  <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-black">
                     <span className="rounded-full border border-white/10 px-3 py-2">5–12 osób</span>
                     <span className="rounded-full border border-white/10 px-3 py-2">75–105 min</span>
                     <span className="rounded-full border border-white/10 px-3 py-2">z prowadzącym</span>
@@ -191,13 +191,13 @@ export default async function AktaNocyPage() {
               <article className="rounded-[2rem] border border-slate-300/12 bg-[#07101a] p-5 shadow-[0_24px_70px_rgba(0,0,0,.4)] sm:p-7">
                 <OstatniKursCover />
                 <div className="mt-6">
-                  <span className="text-[9px] font-black uppercase tracking-[.24em] text-amber-300/70">SPRAWA #002 · NOWA</span>
+                  <span className="text-[11px] font-black uppercase tracking-[.24em] text-amber-300/70">SPRAWA #002 · NOWA</span>
                   <h3 className="mt-2 font-serif text-3xl font-black">Ostatni Kurs</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-400">
                     Pasażer znika z nocnego pociągu. Telefon i bagaż zostają w przedziale,
                     a głównym narzędziem dedukcji staje się interaktywna mapa składu.
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-black text-slate-300">
+                  <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-black text-slate-300">
                     <span className="rounded-full border border-white/10 px-3 py-2">5–12 osób</span>
                     <span className="rounded-full border border-white/10 px-3 py-2">85–115 min</span>
                     <span className="rounded-full border border-white/10 px-3 py-2">z prowadzącym lub bez</span>
@@ -249,7 +249,7 @@ export default async function AktaNocyPage() {
         <section id="sprawa-002" className="border-y border-slate-200/8 bg-[#060b11]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-20">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.28em] text-amber-300/70">Sprawa #002</p>
+              <p className="text-[11px] font-black uppercase tracking-[.28em] text-amber-300/70">Sprawa #002</p>
               <h2 className="mt-3 font-serif text-4xl font-black sm:text-5xl">Ostatni Kurs</h2>
               <p className="mt-3 text-sm text-slate-500">{OSTATNI_KURS_CASE.train}</p>
               <p className="mt-5 text-base leading-7 text-slate-300">{OSTATNI_KURS_CASE.premise}</p>
@@ -264,7 +264,7 @@ export default async function AktaNocyPage() {
         <section id="sprawa-001" className="border-y border-orange-100/8 bg-white/[.018]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.7fr_1.3fr] lg:py-20">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.28em] text-red-300">
+              <p className="text-[11px] font-black uppercase tracking-[.28em] text-red-300">
                 Sprawa #{firstCase.number}
               </p>
               <h2 className="mt-3 font-serif text-4xl font-black tracking-[-.04em] sm:text-5xl">
@@ -295,7 +295,7 @@ export default async function AktaNocyPage() {
 
         <section id="przebieg" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
           <div className="max-w-3xl">
-            <p className="text-[10px] font-black uppercase tracking-[.28em] text-orange-300/65">
+            <p className="text-[11px] font-black uppercase tracking-[.28em] text-orange-300/65">
               Przebieg rozgrywki
             </p>
             <h2 className="mt-3 text-4xl font-black tracking-[-.055em] sm:text-5xl">
@@ -314,7 +314,7 @@ export default async function AktaNocyPage() {
                 key={phase.no}
                 className="rounded-2xl border border-orange-100/9 bg-[#100907]/78 p-5"
               >
-                <span className="text-[10px] font-black tracking-[.28em] text-red-300/75">
+                <span className="text-[11px] font-black tracking-[.28em] text-red-300/75">
                   {phase.no}
                 </span>
                 <h3 className="mt-2 text-lg font-black text-orange-50">{phase.title}</h3>
@@ -323,11 +323,11 @@ export default async function AktaNocyPage() {
             ))}
           </div>
           <div className="mt-14">
-            <p className="text-[10px] font-black uppercase tracking-[.25em] text-amber-300/65">Ostatni Kurs · 11 etapów</p>
+            <p className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300/65">Ostatni Kurs · 11 etapów</p>
             <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {OSTATNI_KURS_PHASES.map((phase) => (
                 <article key={phase.no} className="rounded-2xl border border-slate-200/9 bg-[#08101a] p-5">
-                  <span className="text-[10px] font-black tracking-[.28em] text-amber-300/70">{phase.no}</span>
+                  <span className="text-[11px] font-black tracking-[.28em] text-amber-300/70">{phase.no}</span>
                   <h3 className="mt-2 text-lg font-black text-slate-100">{phase.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-500">{phase.copy}</p>
                 </article>
@@ -339,7 +339,7 @@ export default async function AktaNocyPage() {
         <section className="border-y border-orange-100/8 bg-[#0c0706]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
             <div className="rounded-[1.75rem] border border-orange-100/10 bg-white/[.025] p-6 sm:p-8">
-              <p className="text-[10px] font-black uppercase tracking-[.26em] text-orange-300/65">
+              <p className="text-[11px] font-black uppercase tracking-[.26em] text-orange-300/65">
                 Skalowanie 5–12 osób
               </p>
               <h2 className="mt-3 text-2xl font-black">Działa w 5 osób i w 12.</h2>
@@ -352,7 +352,7 @@ export default async function AktaNocyPage() {
             </div>
 
             <div className="rounded-[1.75rem] border border-red-400/15 bg-red-950/20 p-6 sm:p-8">
-              <p className="text-[10px] font-black uppercase tracking-[.26em] text-red-300">
+              <p className="text-[11px] font-black uppercase tracking-[.26em] text-red-300">
                 Inspiracja true crime
               </p>
               <h2 className="mt-3 text-2xl font-black">Fikcyjne sprawy, prawdziwe metody śledcze.</h2>

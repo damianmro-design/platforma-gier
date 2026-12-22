@@ -36,7 +36,7 @@ export default function FloorOwnerTestButton() {
         },
         FLOOR_ORIGIN,
       );
-      setMessage("Tryb testowy ZASIĘGU został odblokowany.");
+      setMessage("Tryb testowy Zasięgu został odblokowany.");
       setBusy(false);
     };
 
@@ -78,22 +78,22 @@ export default function FloorOwnerTestButton() {
   return (
     <div className="mx-auto mt-4 flex max-w-7xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[.045] px-5 py-3 text-white sm:px-8">
       <div>
-        <span className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-300">
+        <span className="text-[11px] font-black uppercase tracking-[.18em] text-cyan-300">
           NARZĘDZIA WŁAŚCICIELA
         </span>
         <p className="mt-1 text-xs text-zinc-500">
-          Test ZASIĘGU bez innych uczestników, dostępny tylko na Twoim koncie.
+          Test Zasięgu bez innych uczestników, dostępny tylko na Twoim koncie.
         </p>
       </div>
       <div className="flex items-center gap-3">
-        {message && <span className="max-w-xs text-[10px] font-bold text-cyan-200">{message}</span>}
+        {message && <span className="max-w-xs text-[11px] font-bold text-cyan-200">{message}</span>}
         <button
           type="button"
           disabled={busy}
           onClick={() => void openFloorTest()}
           className="rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/15 disabled:opacity-50"
         >
-          {busy ? "Łączenie…" : "🧪 Test ZASIĘGU"}
+          {busy ? "Łączenie…" : "🧪 Test Zasięgu"}
         </button>
       </div>
     </div>

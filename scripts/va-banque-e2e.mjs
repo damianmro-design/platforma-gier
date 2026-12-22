@@ -109,7 +109,7 @@ watch(host, "host");
 watch(guest, "guest");
 
 await host.goto(`${baseUrl}/gry/va-banque`, { waitUntil: "networkidle", timeout: 60000 });
-await host.getByRole("button", { name: /Utwórz grę/ }).click();
+await host.getByRole("button", { name: /Utwórz pokój/ }).click();
 await host.waitForURL(/\/pokoj\/[A-Z0-9]{4}/, { timeout: 30000 });
 const code = host.url().match(/\/pokoj\/([A-Z0-9]{4})/)?.[1];
 if (!code) throw new Error("Room code missing from URL");
