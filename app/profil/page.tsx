@@ -4,6 +4,7 @@ import Link from "next/link";
 import FramedAvatar from "@/components/framed-avatar";
 import ProfileFramePicker from "@/components/profile-frame-picker";
 import PublicProfileEditor from "@/components/public-profile-editor";
+import TokenWallet from "@/components/token-wallet";
 import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -621,6 +622,7 @@ export default function ProfilePage() {
           </form>
         </div>
 
+        <TokenWallet />
         <PublicProfileEditor />
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">

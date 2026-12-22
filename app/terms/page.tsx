@@ -176,6 +176,24 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="10b. Profil publiczny i żetony">
+        <p>
+          Profil gracza widzą tylko zalogowani użytkownicy. Na profilu widać nazwę gracza,
+          awatar, poziom, statystyki gier, odznaki oraz nastrój i opis, jeżeli użytkownik je
+          doda. W opisie i nastroju nie wolno podawać linków, danych kontaktowych ani treści
+          naruszających zasady z punktu 10.
+        </p>
+        <p>
+          Żetony to punkty w serwisie, które użytkownik zdobywa za granie. Nie można ich
+          kupić, wypłacić, wymienić na pieniądze ani przekazać na inne konto. Nie mają
+          wartości pieniężnej. Za gry i wygrane obowiązuje dzienny limit żetonów.
+        </p>
+        <p>
+          W razie nabijania żetonów w sposób niezgodny z zasadami gry, na przykład przez
+          sztuczne rozgrywki, Usługodawca może odebrać nienależnie naliczone żetony.
+        </p>
+      </LegalSection>
+
       <LegalSection title="11. Wymagania techniczne">
         <ul className="list-disc space-y-2 pl-5">
           <li>aktualna przeglądarka internetowa z obsługą JavaScript;</li>
