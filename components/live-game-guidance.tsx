@@ -644,7 +644,66 @@ export default function LiveGameGuidance() {
     return () => window.clearTimeout(timer);
   }, [guidance?.key, manuallyOpened, open]);
 
+  // W Aktach Nocy pomoc otwiera znak zapytania w górnej belce gry.
+  useEffect(() => {
+    const show = () => {
+      setManuallyOpened(true);
+      setOpen(true);
+    };
+    window.addEventListener("zagraj:co-teraz", show);
+    return () => window.removeEventListener("zagraj:co-teraz", show);
+  }, []);
+
   if (!route || !guidance) return null;
+
+  if (route.slug === "akta-nocy") {
+    if (!open) return null;
+    const close = () => {
+      setManuallyOpened(false);
+      setOpen(false);
+    };
+    const shell =
+      "fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[115] mx-auto max-w-xl rounded-2xl border border-orange-200/20 bg-[#1c0d09] text-left text-[#f8eee2] shadow-[0_18px_60px_rgba(0,0,0,.7)]";
+
+    if (!manuallyOpened) {
+      return (
+        <button
+          type="button"
+          onClick={() => setManuallyOpened(true)}
+          className={`${shell} block w-[calc(100%-1.5rem)] px-4 py-3`}
+          aria-live="polite"
+          aria-label="Pokaż pełną instrukcję etapu"
+        >
+          <span className="block text-[11px] font-black uppercase tracking-[.16em] text-orange-300">Teraz</span>
+          <span className="mt-0.5 block text-sm font-bold leading-5">{guidance.now}</span>
+        </button>
+      );
+    }
+
+    return (
+      <aside className={shell} aria-label="Aktualna instrukcja gry">
+        <div className="flex items-center justify-between gap-3 border-b border-orange-100/10 py-2 pl-5 pr-2">
+          <strong className="font-serif text-lg font-black">Co robimy teraz?</strong>
+          <button
+            type="button"
+            onClick={close}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl text-orange-50/70"
+            aria-label="Zamknij instrukcję"
+          >
+            ×
+          </button>
+        </div>
+        <dl className="space-y-3 px-5 py-4">
+          {labels.map(([label, key]) => (
+            <div key={key}>
+              <dt className="text-[11px] font-black uppercase tracking-[.16em] text-orange-300/85">{label}</dt>
+              <dd className="mt-0.5 text-sm font-bold leading-5 text-orange-50/90">{guidance[key]}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    );
+  }
 
   if (!open) {
     return (
@@ -658,23 +717,6 @@ export default function LiveGameGuidance() {
         aria-label="Pokaż instrukcję co robić teraz"
       >
         ? CO TERAZ
-      </button>
-    );
-  }
-
-  // Akta Nocy mają na telefonie dużo tekstu. Podpowiedź pokazuje się tam sama
-  // tylko jako wąski pasek na dole, a pełną instrukcję otwiera gracz.
-  if (route.slug === "akta-nocy" && !manuallyOpened) {
-    return (
-      <button
-        type="button"
-        onClick={() => setManuallyOpened(true)}
-        className="fixed inset-x-3 bottom-3 z-[115] mx-auto max-w-xl rounded-2xl border border-cyan-300/25 bg-[#07131a]/97 px-4 py-3 text-left text-white shadow-[0_12px_40px_rgba(0,0,0,.5)]"
-        aria-live="polite"
-        aria-label="Pokaż pełną instrukcję etapu"
-      >
-        <span className="block text-[11px] font-black uppercase tracking-[.16em] text-emerald-300">Teraz</span>
-        <span className="mt-0.5 block text-sm font-bold leading-5">{guidance.now}</span>
       </button>
     );
   }

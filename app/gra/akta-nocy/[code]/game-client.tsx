@@ -1426,8 +1426,9 @@ function PlayerView({
     return (
       <main className="min-h-screen overflow-hidden bg-[#070504] text-[#f8eee2]">
         <Backdrop />
-        <div className="relative mx-auto flex min-h-screen max-w-xl items-center px-5 py-8">
-          <section className="w-full rounded-[2rem] border border-orange-200/12 bg-[#140a08]/95 p-6 text-center shadow-[0_36px_100px_rgba(0,0,0,.6)] sm:p-8">
+        <div className="relative mx-auto max-w-xl px-4 py-6 sm:px-5 sm:py-8">
+          <TopBar code={data.room.code} label="TWOJE AKTA" />
+          <section className="mt-6 w-full rounded-[2rem] border border-orange-200/12 bg-[#140a08]/95 p-6 text-center shadow-[0_36px_100px_rgba(0,0,0,.6)] sm:p-8">
             <span className="text-[11px] font-black uppercase tracking-[.3em] text-red-300">
               ŚCIŚLE TAJNE · TYLKO DLA CIEBIE
             </span>
@@ -2728,8 +2729,8 @@ function PrimaryButton({
 
 function TopBar({ code, label }: { code: string; label: string }) {
   return (
-    <header className="flex items-center justify-between gap-4 rounded-2xl border border-orange-100/10 bg-[#100806]/90 px-4 py-3 backdrop-blur-xl sm:px-5">
-      <div>
+    <header className="flex items-center gap-3 rounded-2xl border border-orange-100/10 bg-[#100806]/90 px-4 py-3 backdrop-blur-xl sm:px-5">
+      <div className="min-w-0 flex-1">
         <span className="text-[11px] font-black uppercase tracking-[.25em] text-red-300">
           AKTA NOCY
         </span>
@@ -2741,6 +2742,14 @@ function TopBar({ code, label }: { code: string; label: string }) {
         </small>
         <b className="text-lg tracking-[.18em]">{code}</b>
       </div>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("zagraj:co-teraz"))}
+        aria-label="Co robimy teraz? Pokaż pomoc"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-orange-200/20 bg-[#2a100b] font-serif text-xl font-black text-orange-200 transition hover:bg-[#3a1710]"
+      >
+        ?
+      </button>
     </header>
   );
 }
