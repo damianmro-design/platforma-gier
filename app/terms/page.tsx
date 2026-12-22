@@ -150,6 +150,32 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="10a. Wiadomości i znajomi (zaGADAj)">
+        <p>
+          Zalogowani użytkownicy mogą wysyłać sobie prywatne wiadomości tekstowe i
+          dodawać znajomych. Odbieranie wiadomości od innych osób jest domyślnie
+          wyłączone i każdy może je włączyć lub wyłączyć w ustawieniach. Każdego
+          użytkownika można zablokować lub wyciszyć.
+        </p>
+        <p>
+          W wiadomościach obowiązują zasady z punktu 10. Zabronione są w szczególności
+          spam, nękanie, groźby, treści o charakterze seksualnym kierowane do innych
+          osób bez ich zgody, podszywanie się pod inne osoby oraz próby wyłudzenia
+          danych lub pieniędzy.
+        </p>
+        <p>
+          Wiadomość naruszającą te zasady można zgłosić przyciskiem zgłoszenia w
+          rozmowie albo mailowo na {LEGAL_CONFIG.contactEmail}. Usługodawca rozpatruje
+          zgłoszenia bez zbędnej zwłoki. W razie naruszenia może usunąć treść, ograniczyć
+          możliwość wysyłania wiadomości albo zablokować konto. O decyzji informuje
+          osobę zgłaszającą i, gdy to możliwe, autora treści, podając jej powód.
+        </p>
+        <p>
+          Wiadomości nie są szyfrowane end-to-end. Nie przesyłaj w nich haseł, danych
+          płatniczych ani innych poufnych informacji.
+        </p>
+      </LegalSection>
+
       <LegalSection title="11. Wymagania techniczne">
         <ul className="list-disc space-y-2 pl-5">
           <li>aktualna przeglądarka internetowa z obsługą JavaScript;</li>

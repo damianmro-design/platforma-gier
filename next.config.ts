@@ -12,10 +12,16 @@ const securityHeaders = [
 const noStore = [{ key: "Cache-Control", value: "private, no-store, max-age=0" }];
 const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
 
+// The former demo target is shared with live games. Suspend all Vercel
+// deployments of this feature branch until a separate target is audited.
+if (process.env.VERCEL_GIT_COMMIT_REF === "feature/zagadaj" ||
+    (process.env.VERCEL_ENV && process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1")) {
+  throw new Error("zaGADAj deployment suspended pending isolated database review");
+}
 const nextConfig: NextConfig = {
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? [...securityHeaders, ...noIndex, ...noStore] : securityHeaders },
       { source: "/api/:path*", headers: noStore },
       { source: "/pokoj/:path*", headers: [...noStore, ...noIndex] },
       { source: "/gra/:path*", headers: [...noStore, ...noIndex] },

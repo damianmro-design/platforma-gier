@@ -26,7 +26,7 @@ test("all room API endpoints use shared full-code validation", () => {
 
 test("all join forms permit 6 characters and keep the server-side validator", () => {
   for (const path of [
-    "app/page.tsx",
+    "app/home-client.tsx",
     "app/gry/szyfr/page.tsx",
     "app/gry/tylko-my/page.tsx",
     "app/gry/va-banque/page.tsx",

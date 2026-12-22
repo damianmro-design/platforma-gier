@@ -42,7 +42,7 @@ export default function RootLayout({
     <html lang="pl">
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-        {children}<GameHomeLink /><TestModeSwitcher /><RoomErrorNotice /><Analytics /></body>
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><TestModeSwitcher /><RoomErrorNotice /><Analytics /></>}</body>
     </html>
   );
 }

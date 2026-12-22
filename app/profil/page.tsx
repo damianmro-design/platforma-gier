@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import FramedAvatar from "@/components/framed-avatar";
+import ProfileFramePicker from "@/components/profile-frame-picker";
+import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -127,6 +130,7 @@ type PodPrzykrywkaStats = {
 };
 
 type PlatformStatsResponse = {
+  verifiedRewardLevel?: number | null;
   summary: PlatformSummary;
   history: HistoryItem[];
   polowanie: PolowanieCareer | null;
@@ -163,6 +167,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [avatar, setAvatar] = useState("avatar-01");
+  const [frameId,setFrameId]=useState("classic");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [polowanie, setPolowanie] = useState<PolowanieCareer | null>(null);
@@ -178,6 +183,8 @@ export default function ProfilePage() {
     Number(platformStats?.summary.wins ?? 0);
 
   const currentLevel = platformStats?.progression.level.level ?? 1;
+  const reactionRewards = getReactionRewards(platformStats?.verifiedRewardLevel ?? 1);
+  const unlockedReactions = reactionRewards.filter(item => item.unlocked).length;
 
   useEffect(() => {
     let mounted = true;
@@ -368,7 +375,8 @@ export default function ProfilePage() {
           >
             ← zaGRAj
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/wiadomosci" className="rounded-xl border border-violet-300/25 bg-violet-400/10 px-4 py-2.5 text-xs font-black text-violet-100">💬 zaGADAj</Link>
             <Link
               href="/ranking"
               className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-2.5 text-xs font-black text-amber-200 transition hover:bg-amber-300/[.1]"
@@ -387,7 +395,7 @@ export default function ProfilePage() {
         <div className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-[1.7rem] border border-violet-300/20 bg-violet-400/10 p-1 shadow-[0_0_40px_rgba(139,92,246,.14)]">
-              <PartyPlayAvatar id={avatar} size={86} />
+              <FramedAvatar id={avatar} size={86} frameId={frameId} verifiedLevel={platformStats?.verifiedRewardLevel??1}/>
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">
@@ -460,6 +468,26 @@ export default function ProfilePage() {
             </div>
           )}
 
+          {platformStats?.progression && (
+            <section className="mt-7 rounded-2xl border border-white/10 bg-white/[.025] p-4" aria-label="Kolekcja reakcji">
+              <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>
+              <p className="mt-1 text-sm text-zinc-400">{unlockedReactions}/{reactionRewards.length} odblokowanych</p>
+              {platformStats.verifiedRewardLevel == null && <p className="mt-2 text-xs text-zinc-400">Podgląd kolekcji. Synchronizacja nagród nie została potwierdzona.</p>}
+              <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-label="Odblokowane reakcje" aria-valuenow={unlockedReactions} aria-valuemax={reactionRewards.length} aria-valuemin={0}>
+                <div className="h-full rounded-full bg-violet-500" style={{width: `${100*unlockedReactions/reactionRewards.length}%`}} />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {reactionRewards.map(item => (
+                  <div key={item.emoji} className={`rounded-xl border p-2 text-center ${item.unlocked?"border-violet-400/40 bg-violet-500/10":"border-white/10 bg-black/20"}`}>
+                    <span className={`block text-2xl ${item.unlocked?"":"opacity-50"}`}>{item.emoji}</span>
+                    <span className="block text-xs font-bold">{item.label}</span>
+                    <span className="block text-[10px] text-zinc-400">{item.unlocked?"Odblokowana":`🔒 Poziom ${item.unlockLevel}`}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          {platformStats && <ProfileFramePicker avatar={avatar} onSelected={setFrameId} verifiedLevel={platformStats.verifiedRewardLevel??null}/>}
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
               <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">

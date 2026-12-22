@@ -60,6 +60,9 @@ test("sitemap is restricted to the live visible catalog and robots references it
   assert.match(sitemap, /if\s*\(!matching\.length\)\s*return\s*\[\]/);
   assert.match(sitemap, /export const dynamic = "force-dynamic"/);
   assert.doesNotMatch(sitemap, /DEFAULT_GAME_CARDS/);
-  assert.match(robots, /sitemap: "https:\/\/zagraj\.fun\/sitemap\.xml"/);
-  assert.match(robots, /disallow: \["\/api\/", "\/pokoj\/", "\/gra\/"\]/);
+  assert.match(robots, /sitemap: `\$\{SITE_URL\}\/sitemap\.xml`/);
+  assert.match(readFileSync("lib/site-url.ts", "utf8"), /SITE_URL = "https:\/\/www\.zagraj\.fun"/);
+  // Room invitations must stay fetchable for link previews; noindex comes from the X-Robots-Tag header.
+  assert.match(robots, /disallow: \["\/api\/", "\/gra\/"\]/);
+  assert.match(readFileSync("next.config.ts", "utf8"), /source: "\/pokoj\/:path\*", headers: \[\.\.\.noStore, \.\.\.noIndex\]/);
 });

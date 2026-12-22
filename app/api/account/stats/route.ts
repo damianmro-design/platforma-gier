@@ -6,6 +6,7 @@ import {
   getPolowanieHistoryCountFromAccessToken,
   getPolowanieHistoryFromAccessToken,
 } from "@/lib/partyplay-auth";
+import { syncVerifiedRewardLevel } from "@/lib/zagraj-reward-sync";
 import { calculatePartyPlayProgress } from "@/lib/partyplay-progress";
 import { getMyPartyPlayPlatformStats } from "@/lib/platform-db";
 
@@ -76,6 +77,8 @@ export async function GET(request: Request) {
       podPrzykrywka: platformStats.podPrzykrywka,
     });
 
+    const verifiedRewardLevel = await syncVerifiedRewardLevel(user.id, progression.level.level).catch(()=>null);
+
     let history = platformStats.history;
     let historyTotal = platformStats.historyTotal;
     let historyHasMore = platformStats.historyHasMore;
@@ -107,6 +110,7 @@ export async function GET(request: Request) {
       polowanie,
       polowanieBadges,
       progression,
+      verifiedRewardLevel,
       podPrzykrywka: platformStats.podPrzykrywka,
     });
   } catch {
