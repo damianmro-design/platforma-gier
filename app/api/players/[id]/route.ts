@@ -107,7 +107,6 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     favoriteGame: text(raw.favoriteGame),
     friendStatus,
     canMessage: Boolean(raw.canMessage),
-    canFriend: Boolean(raw.canFriend),
     active: Boolean(raw.active),
     level: { level: progression.level.level, title: progression.level.title },
     stats: {

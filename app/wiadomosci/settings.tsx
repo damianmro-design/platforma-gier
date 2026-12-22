@@ -9,7 +9,6 @@ export type ContactMode = "everyone" | "friends" | "none";
 /** Ustawienia komunikatora w okienku (ikona zębatki), żeby nie zasłaniały listy czatów. */
 export default function ChatSettings({ open, onClose, onModeChange }: { open: boolean; onClose: () => void; onModeChange: (mode: ContactMode | null) => void }) {
   const [mode, setMode] = useState<ContactMode | null>(null);
-  const [discovery, setDiscovery] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
 
@@ -20,14 +19,13 @@ export default function ChatSettings({ open, onClose, onModeChange }: { open: bo
         const client = createPartyPlayAuthClient();
         const { data: user } = await client.auth.getUser();
         if (!user.user) throw Error();
-        const { data, error } = await client.from("zagadaj_settings").select("contact_mode,allow_friend_requests").eq("user_id", user.user.id).maybeSingle();
+        const { data, error } = await client.from("zagadaj_settings").select("contact_mode").eq("user_id", user.user.id).maybeSingle();
         if (error) throw error;
         const value = data?.contact_mode ?? "none";
         if (active) {
           const next: ContactMode = value === "everyone" || value === "friends" ? value : "none";
           setMode(next);
           onModeChange(next);
-          setDiscovery(data?.allow_friend_requests === true);
         }
       } catch {
         if (active) setFeedback("Nie udało się odczytać ustawień.");
@@ -54,15 +52,6 @@ export default function ChatSettings({ open, onClose, onModeChange }: { open: bo
     } catch { setFeedback("Nie udało się zapisać ustawienia."); } finally { setBusy(false); }
   }
 
-  async function changeDiscovery(next: boolean) {
-    if (busy || discovery === null) return;
-    setBusy(true); setFeedback("");
-    try {
-      const { error } = await createPartyPlayAuthClient().rpc("zagraj_set_friend_discovery", { p_allow: next });
-      if (error) throw error;
-      setDiscovery(next); setFeedback("Zapisano.");
-    } catch { setFeedback("Nie udało się zapisać ustawienia zaproszeń."); } finally { setBusy(false); }
-  }
 
   // Okienko jest zawsze w drzewie (tylko ukryte), bo „Activity” wysyła sygnał aktywności w tle.
   return (
@@ -86,10 +75,6 @@ export default function ChatSettings({ open, onClose, onModeChange }: { open: bo
             </div>
             <p className="mt-3 text-xs text-zinc-400">W rozmowach, które sam zaczniesz, zawsze dostaniesz odpowiedź.</p>
           </fieldset>
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.04] p-4">
-            <input type="checkbox" checked={discovery === true} disabled={busy || discovery === null} onChange={e => void changeDiscovery(e.target.checked)} className="mt-1 accent-violet-500" />
-            <span><strong className="block text-sm">Zaproszenia do znajomych</strong><span className="text-xs text-zinc-400">Inni gracze mogą Cię znaleźć i zaprosić do znajomych.</span></span>
-          </label>
           <Activity />
           <BlockedPlayers />
           {feedback && <p role="status" className="text-sm text-zinc-300">{feedback}</p>}

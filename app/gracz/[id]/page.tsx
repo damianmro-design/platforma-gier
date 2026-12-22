@@ -185,7 +185,6 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
         : profile.friendStatus === "outgoing"
           ? { text: "Zaproszenie wysłane", action: "remove" as const, confirm: "Anulować zaproszenie?" }
           : { text: "Dodaj do znajomych", action: "request" as const };
-  const friendBlocked = profile.friendStatus === "none" && !profile.canFriend;
   const messageBlocked = !profile.canMessage;
 
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold disabled:opacity-50";
@@ -242,8 +241,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
               </button>
               <button
                 type="button"
-                disabled={busy || friendBlocked}
-                title={friendBlocked ? "Ten gracz nie przyjmuje zaproszeń do znajomych" : undefined}
+                disabled={busy}
                 onClick={() => {
                   if (friendButton.confirm && !window.confirm(friendButton.confirm)) return;
                   void friend(friendButton.action);
@@ -274,14 +272,8 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
           <GiftDialog recipientId={profile.userId} recipientName={profile.displayName} onClose={() => setGift(false)}
             onSent={() => { setGift(false); setFeedback("🎁 Prezent wysłany!"); onChanged(); }} />
         )}
-        {!self && !feedback && (friendBlocked || messageBlocked) && (
-          <p className="px-5 pb-5 text-sm text-zinc-400 sm:px-8">
-            {friendBlocked && messageBlocked
-              ? "Ten gracz na razie nie przyjmuje zaproszeń ani wiadomości. Możesz wysłać mu prezent."
-              : friendBlocked
-                ? "Ten gracz na razie nie przyjmuje zaproszeń do znajomych."
-                : "Ten gracz przyjmuje wiadomości tylko od znajomych."}
-          </p>
+        {!self && !feedback && messageBlocked && (
+          <p className="px-5 pb-5 text-sm text-zinc-400 sm:px-8">Ten gracz przyjmuje wiadomości tylko od znajomych. Zaproś go do znajomych, a po akceptacji napiszesz do niego.</p>
         )}
         {feedback && <p role="status" className="px-5 pb-5 text-sm text-amber-200 sm:px-8">{feedback}</p>}
         <dl className="grid grid-cols-2 border-t border-white/[.08] sm:grid-cols-4">
