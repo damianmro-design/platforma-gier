@@ -14,7 +14,7 @@ const slugs = ["akta-nocy", "co-ludzie-powiedza", "pod-przykrywka",
 
 test("all seven existing hero descriptions use owner-approved copy with original fallback", () => {
   for (const slug of slugs) {
-    const page = read(`app/gry/${slug}/page.tsx`);
+    const page = read(`app/${({"va-banque":"gry/licytacja","co-ludzie-powiedza":"gry/co-wy-na-to"})[slug] ?? "gry/"+slug}/page.tsx`);
     assert.match(page, /import GamePageCmsIntro from/);
     assert.ok(page.includes(`<GamePageCmsIntro slug="${slug}" />`), slug);
     assert.ok(intros.includes(`"${slug}": "`), slug);

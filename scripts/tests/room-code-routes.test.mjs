@@ -29,7 +29,7 @@ test("all join forms permit 6 characters and keep the server-side validator", ()
     "app/home-client.tsx",
     "app/gry/szyfr/page.tsx",
     "app/gry/tylko-my/page.tsx",
-    "app/gry/va-banque/page.tsx",
+    "app/gry/licytacja/page.tsx",
   ]) {
     assert.match(readFileSync(path, "utf8"), /maxLength=\{6\}/, path);
   }

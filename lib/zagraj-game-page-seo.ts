@@ -6,7 +6,7 @@ export const GAME_PAGE_SEO_FALLBACK = {
     "description": "Interaktywna gra śledcza: fikcyjne sprawy, tajne role, dowody, rekonstrukcje i tryb z prowadzącym lub bez."
   },
   "co-ludzie-powiedza": {
-    "title": "Co ludzie powiedzą – teleturniej drużynowy | zaGRAj",
+    "title": "Co Wy na to? – teleturniej drużynowy | zaGRAj",
     "description": "Drużynowy teleturniej imprezowy oparty na ankietach, przewidywaniu większości i znajomości własnej ekipy."
   },
   "pod-przykrywka": {
@@ -22,7 +22,7 @@ export const GAME_PAGE_SEO_FALLBACK = {
     "description": "Lekka gra dla 2 osób o przewidywaniu swoich wyborów, zgodności i momentach telepatii."
   },
   "va-banque": {
-    "title": "Va Banque – quiz z licytacją online | zaGRAj",
+    "title": "Licytacja – quiz z licytacją online | zaGRAj",
     "description": "Quiz imprezowy z licytacją, ryzykiem i przejmowaniem pytań. 2–8 graczy, każdy na swoim telefonie."
   },
   "zakrecone-haslo": {

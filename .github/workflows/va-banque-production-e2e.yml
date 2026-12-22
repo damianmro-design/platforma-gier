@@ -7,7 +7,7 @@ on:
     paths:
       - "app/gra/va-banque/**"
       - "app/api/gra/va-banque/**"
-      - "app/gry/va-banque/**"
+      - "app/gry/licytacja/**"
       - "app/pokoj/**"
       - "app/api/pokoj/**"
       - "lib/platform-db*"
@@ -61,7 +61,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           for i in {1..60}; do
-            HTML="$(curl -LfsS --max-time 10 "$VA_BANQUE_BASE_URL/gry/va-banque" || true)"
+            HTML="$(curl -LfsS --max-time 10 "$VA_BANQUE_BASE_URL/gry/licytacja" || true)"
             if echo "$HTML" | grep -q "Rozstrzygnij remis"; then
               exit 0
             fi
@@ -76,7 +76,7 @@ jobs:
         run: |
           PRIMARY_OK=0
           for i in {1..6}; do
-            HTML="$(curl -LfsS --max-time 10 "$VA_BANQUE_PRIMARY_URL/gry/va-banque" || true)"
+            HTML="$(curl -LfsS --max-time 10 "$VA_BANQUE_PRIMARY_URL/gry/licytacja" || true)"
             if echo "$HTML" | grep -q "Rozstrzygnij remis"; then
               PRIMARY_OK=1
               break
@@ -95,7 +95,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           for i in {1..60}; do
-            HTML="$(curl -LfsS --max-time 20 "$VA_BANQUE_BASE_URL/gry/va-banque" || true)"
+            HTML="$(curl -LfsS --max-time 20 "$VA_BANQUE_BASE_URL/gry/licytacja" || true)"
             if echo "$HTML" | grep -q "Rozstrzygnij remis"; then
               exit 0
             fi

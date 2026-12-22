@@ -510,7 +510,7 @@ function HostRound1({
     <main className="clp-game-shell clp-round1-shell">
       <header className="clp-r1-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>CO POWIEDZIELI LUDZIE?</strong>
         </div>
         <Scoreboard round={round} />
@@ -804,7 +804,7 @@ function HostWarmup({
     <main className="clp-game-shell clp-host-shell">
       <header className="clp-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>POZNAJMY TŁUM</strong>
         </div>
         <div>

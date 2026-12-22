@@ -35,7 +35,7 @@ export function HostFinal({
     return (
       <main className="clp-game-shell clp-final-shell">
         <header className="clp-final-topbar">
-          <div><span>CO LUDZIE POWIEDZĄ</span><strong>FINAŁ</strong></div>
+          <div><span>CO WY NA TO?</span><strong>FINAŁ</strong></div>
           <FinalScore final={final} />
           <div className="clp-final-code"><small>KOD</small><b>{code}</b></div>
         </header>
@@ -65,7 +65,7 @@ export function HostFinal({
   return (
     <main className="clp-game-shell clp-final-shell">
       <header className="clp-final-topbar">
-        <div><span>CO LUDZIE POWIEDZĄ</span><strong>FINAŁ</strong></div>
+        <div><span>CO WY NA TO?</span><strong>FINAŁ</strong></div>
         <FinalScore final={final} />
         <div className="clp-final-code"><small>KOD</small><b>{code}</b></div>
       </header>
@@ -400,7 +400,7 @@ function FinalWinner({ code, final }: { code: string; final: ClpFinalState }) {
     <main className="clp-game-shell clp-winner-shell">
       <section className={"clp-winner-card team-" + winner.toLowerCase()}>
         <span className="clp-winner-confetti">✦ ✧ ✦</span>
-        <small>CO LUDZIE POWIEDZĄ</small>
+        <small>CO WY NA TO?</small>
         <h1>DRUŻYNA {winner} WYGRYWA!</h1>
         <div className="clp-winner-score">
           <strong>{final.scoreA}</strong><span>:</span><strong>{final.scoreB}</strong>

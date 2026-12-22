@@ -44,7 +44,7 @@ export function HostRound3({
     <main className="clp-game-shell clp-r3-shell">
       <header className="clp-r3-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>TOP 5</strong>
         </div>
 

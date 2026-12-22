@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { roomErrorMessage } from "@/lib/room-error";
 
 // Strony, które pokazują błąd pokoju same, przy swoim formularzu.
-const INLINE_PAGES = new Set(["/", "/gry/tylko-my", "/gry/va-banque"]);
+const INLINE_PAGES = new Set(["/", "/gry/tylko-my", "/gry/licytacja"]);
 
 function readRoomError() {
   const params = new URLSearchParams(window.location.search);

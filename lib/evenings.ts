@@ -104,7 +104,7 @@ export const EVENINGS: Evening[] = [
     slug: "quiz-o-wszystko", title: "Quiz o wszystko", cover: "va-banque",
     lead: "Godzina dla 2–8 osób, które lubią mieć rację. Wiedza to połowa sukcesu, druga połowa to odwaga.",
     seoTitle: "Wieczór quizowy w domu: plan na godzinę | zaGRAj",
-    description: "Plan wieczoru quizowego dla 2–8 osób: pięć pytań na rozgrzewkę z odpowiedziami i Va Banque, quiz z licytacją na telefonach.",
+    description: "Plan wieczoru quizowego dla 2–8 osób: pięć pytań na rozgrzewkę z odpowiedziami i Licytacja, quiz z licytacją na telefonach.",
     minPeople: 2, maxPeople: 8, minutes: 60, duration: "około godziny", mood: "think",
     checks: ["Każdy ma naładowany telefon", "Symboliczna nagroda dla zwycięzcy"],
     steps: [
@@ -140,7 +140,7 @@ export function availableEvenings(catalog: CatalogGame[]): Evening[] {
 }
 
 export function gameHref(game: CatalogGame): string {
-  return game.external && game.href ? game.href : `/gry/${game.slug}`;
+  return game.external && game.href ? game.href : (({ "va-banque": "/gry/licytacja", "co-ludzie-powiedza": "/gry/co-wy-na-to" } as Record<string, string>)[game.slug] ?? `/gry/${game.slug}`);
 }
 
 export function matchEvenings<T extends Pick<Evening, "minPeople" | "maxPeople" | "minutes" | "mood">>(evenings: T[], people: number, minutes: number, mood: EveningMood): T[] {

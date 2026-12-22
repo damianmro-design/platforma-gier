@@ -19,7 +19,7 @@ import {
 
 
 const GAME_LABELS: Record<string, string> = {
-  "co-ludzie-powiedza": "Co ludzie powiedzą",
+  "co-ludzie-powiedza": "Co Wy na to?",
   "zakrecone-haslo": "Zakręcone Hasło",
   "floor-party": "Floor Party",
   "polowanie-na-milionera": "Polowanie na Milionera",
@@ -27,7 +27,7 @@ const GAME_LABELS: Record<string, string> = {
   "akta-nocy": "Akta Nocy",
   "szyfr": "Szyfr",
   "tylko-my": "Tylko My",
-  "va-banque": "Va Banque",
+  "va-banque": "Licytacja",
 };
 
 type Profile = {
@@ -710,7 +710,7 @@ export default function ProfilePage() {
                 ))
               ) : (
                 <p className="rounded-2xl border border-white/8 bg-black/15 p-4 text-xs leading-5 text-zinc-500">
-                  Tu pojawią się wyniki z Co ludzie powiedzą, Zakręconego Hasła
+                  Tu pojawią się wyniki z Co Wy na to?, Zakręconego Hasła
                   i kolejnych gier po rozegraniu ich na zalogowanym koncie.
                 </p>
               )}

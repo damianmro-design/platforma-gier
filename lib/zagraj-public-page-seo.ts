@@ -3,6 +3,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { getPublishedGameCard } from "@/lib/zagraj-public-catalog-server";
 import { GAME_PAGE_SEO_FALLBACK, type GamePageSeoSlug } from "@/lib/zagraj-game-page-seo";
+import { gamePagePath } from "@/lib/game-paths";
 
 // URL ownership is in application routing, never controlled by editorial JSON.
 export async function getPublishedGamePageMetadata(slug: GamePageSeoSlug): Promise<Metadata> {
@@ -17,7 +18,7 @@ export async function getPublishedGamePageMetadata(slug: GamePageSeoSlug): Promi
     !/https?:\/\/|www\./i.test(override.title + override.description);
   const title = valid ? override.title.trim() : original.title;
   const description = valid ? override.description.trim() : original.description;
-  const canonical = `/gry/${slug}`;
+  const canonical = gamePagePath(slug);
   return {
     title,
     description,

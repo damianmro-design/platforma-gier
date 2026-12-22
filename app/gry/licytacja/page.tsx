@@ -57,10 +57,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
             QUIZ · LICYTACJA · RYZYKO
           </span>
           <h1 className="mt-6 text-6xl font-black leading-[.82] tracking-[-.075em] sm:text-7xl lg:text-8xl">
-            VA
-            <span className="block bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">
-              BANQUE
-            </span>
+            LICY<span className="block bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">TACJA</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-amber-50/65">
             <GamePageCmsIntro slug="va-banque" />
@@ -97,7 +94,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               action={joinRoom}
               className="rounded-2xl border border-orange-300/12 bg-orange-300/[.04] p-4"
             >
-              <input type="hidden" name="returnPath" value="/gry/va-banque" />
+              <input type="hidden" name="returnPath" value="/gry/licytacja" />
               <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-200">MASZ KOD?</span>
               <h2 className="mt-1 text-base font-black">Dołącz do gry</h2>
               <p className="mt-1 text-xs leading-5 text-amber-50/60">
@@ -171,7 +168,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
 
               <div className="relative z-10 mt-5 rounded-2xl border border-orange-300/15 bg-orange-400/[.06] p-4 text-center">
                 <p className="text-[11px] font-black uppercase tracking-[.2em] text-orange-200">PAMIĘTAJ</p>
-                <p className="mt-1 text-sm font-black">W finale limit znika. Możesz zagrać VA BANQUE.</p>
+                <p className="mt-1 text-sm font-black">W finale limit znika. Możesz postawić wszystko.</p>
               </div>
             </div>
           </div>
@@ -197,14 +194,14 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
           </div>
           <div className="mt-5 rounded-3xl border border-amber-300/15 bg-gradient-to-r from-amber-300/[.08] to-orange-500/[.04] p-6 text-center">
             <p className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300">FINAŁ</p>
-            <p className="mt-2 text-xl font-black">Możesz postawić od 0 do 100%. Przycisk VA BANQUE stawia wszystko.</p>
+            <p className="mt-2 text-xl font-black">Możesz postawić od 0 do 100%. Przycisk „Wszystko” stawia cały kapitał.</p>
           </div>
         </div>
       </section>
 
       <GamePageCmsSections slug="va-banque" />
       <footer className="relative z-10 px-5 py-8 text-center text-xs text-amber-50/25">
-        Va Banque · zaGRAj · 2026
+        Licytacja · zaGRAj · 2026
       </footer>
     </main>
   );

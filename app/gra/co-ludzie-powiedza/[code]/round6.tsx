@@ -33,7 +33,7 @@ export function HostRound6({
     <main className="clp-game-shell clp-r6-shell">
       <header className="clp-r6-topbar">
         <div>
-          <span>CO LUDZIE POWIEDZĄ</span>
+          <span>CO WY NA TO?</span>
           <strong>ILE OSÓB?</strong>
         </div>
         <div className="clp-r6-scoreboard">

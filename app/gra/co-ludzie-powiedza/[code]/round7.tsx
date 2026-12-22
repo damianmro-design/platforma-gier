@@ -32,7 +32,7 @@ export function HostRound7({
   return (
     <main className="clp-game-shell clp-r7-shell">
       <header className="clp-r7-topbar">
-        <div><span>CO LUDZIE POWIEDZĄ</span><strong>POJEDYNEK</strong></div>
+        <div><span>CO WY NA TO?</span><strong>POJEDYNEK</strong></div>
         <div className="clp-r7-scoreboard">
           <div><span>A</span><strong>{round.scoreA}</strong></div>
           <small>:</small>
