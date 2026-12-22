@@ -16,7 +16,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!category || !articles.length) return {title:"Kategoria niedostępna",robots:{index:false,follow:false}};
  const title=category.name+" – inspiracje i pomysły | zaGRAj";
  const description="Sprawdź pomysły i poradniki zaGRAj: "+category.name+".";
- return {title,description,alternates:{canonical:`/inspiracje/kategoria/${category.slug}`},openGraph:{title,description,type:"website",locale:"pl_PL",url:`/inspiracje/kategoria/${category.slug}`}};
+ return {title,description,alternates:{canonical:`/inspiracje/kategoria/${category.slug}`},openGraph:{title,description,type:"website",locale:"pl_PL",url:`/inspiracje/kategoria/${category.slug}`,siteName:"zaGRAj"},twitter:{card:"summary_large_image"}};
 }
 export default async function CategoryPage({params}:Props){
  const {slug}=await params;
