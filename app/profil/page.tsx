@@ -30,6 +30,13 @@ const GAME_LABELS: Record<string, string> = {
   "va-banque": "Licytacja",
 };
 
+function plural(n: number, one: string, few: string, many: string) {
+  const d = n % 10;
+  const t = n % 100;
+  const word = n === 1 ? one : d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+  return `${n} ${word}`;
+}
+
 type ProfileTab = "przeglad" | "wyglad" | "kolekcja";
 
 const PROFILE_TABS: { id: ProfileTab; icon: string; label: string }[] = [
@@ -650,9 +657,12 @@ export default function ProfilePage() {
             </button>
           </form>
           </>)}
-          {tab === "kolekcja" && (<>
+        </div>
+
+        {tab === "kolekcja" && (<>
+        <TokenWallet />
           {platformStats?.progression && (
-            <section className="mt-7 rounded-2xl border border-white/10 bg-white/[.025] p-4" aria-label="Kolekcja reakcji">
+            <section className="mt-5 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 sm:p-8" aria-label="Kolekcja reakcji">
               <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>
               <p className="mt-1 text-sm text-zinc-400">{unlockedReactions}/{reactionRewards.length} odblokowanych</p>
               {platformStats.verifiedRewardLevel == null && <p className="mt-2 text-xs text-zinc-400">Podgląd kolekcji. Synchronizacja nagród nie została potwierdzona.</p>}
@@ -670,10 +680,7 @@ export default function ProfilePage() {
               </div>
             </section>
           )}
-          </>)}
-        </div>
-
-        {tab === "kolekcja" && <TokenWallet />}
+        </>)}
         {tab === "wyglad" && <PublicProfileEditor />}
 
         {tab === "przeglad" && (<>
@@ -747,7 +754,7 @@ export default function ProfilePage() {
                         {gameLabel(game.gameSlug)}
                       </strong>
                       <span className="mt-1 block text-[11px] text-zinc-500">
-                        {game.gamesCompleted} gier · {game.wins} zwycięstw
+                        {plural(game.gamesCompleted, "gra", "gry", "gier")} · {plural(game.wins, "zwycięstwo", "zwycięstwa", "zwycięstw")}
                       </span>
                     </div>
                     <div className="text-right">
