@@ -68,6 +68,28 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       : []),
   ].sort((a, b) => b.gamesCompleted - a.gamesCompleted);
 
+  const polowanieRecent = Array.isArray(raw.polowanieRecent)
+    ? (raw.polowanieRecent as Array<Record<string, unknown>>)
+        .filter((item) => typeof item.at === "string")
+        .map((item) => ({
+          gameSlug: "polowanie-na-milionera",
+          placement: item.placement == null ? null : Number(item.placement),
+          won: Boolean(item.won),
+          completedAt: String(item.at),
+        }))
+    : [];
+  const recent = [
+    ...(stats?.recent ?? []).map((item) => ({
+      gameSlug: item.game_slug,
+      placement: item.placement,
+      won: item.won,
+      completedAt: item.completed_at,
+    })),
+    ...polowanieRecent,
+  ]
+    .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
+    .slice(0, 10);
+
   const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : null);
   const friendStatus = ["self", "friend", "outgoing", "incoming", "none"].includes(String(raw.friendStatus))
     ? (raw.friendStatus as PublicProfile["friendStatus"])
@@ -94,12 +116,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       distinctGames: progression.distinctGamesPlayed,
     },
     badges,
-    recent: (stats?.recent ?? []).map((item) => ({
-      gameSlug: item.game_slug,
-      placement: item.placement,
-      won: item.won,
-      completedAt: item.completed_at,
-    })),
+    recent,
     topGames: games.slice(0, 4),
     statsAvailable: stats !== null,
     cover: text(raw.cover),

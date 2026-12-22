@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -102,22 +103,12 @@ export default function ZagrajRankingPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#050713] px-5 py-10 text-white">
+    <>
+    <SiteHeader />
+    <main className="min-h-screen bg-[#050713] px-5 pb-10 pt-2 text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(124,58,237,.20),transparent_30%),radial-gradient(circle_at_80%_15%,rgba(245,158,11,.10),transparent_28%)]" />
 
       <section className="relative z-10 mx-auto max-w-5xl">
-        <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="text-xs font-black text-zinc-500 transition hover:text-white">
-            ← zaGRAj
-          </Link>
-          <Link
-            href="/profil"
-            className="rounded-xl border border-white/10 bg-white/[.035] px-3 py-2 text-[10px] font-black text-zinc-300 transition hover:text-white"
-          >
-            Mój profil
-          </Link>
-        </div>
-
         <header className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl sm:p-8">
           <span className="text-[10px] font-black uppercase tracking-[.24em] text-amber-300">
             GLOBALNY RANKING
@@ -305,5 +296,6 @@ export default function ZagrajRankingPage() {
         </section>
       </section>
     </main>
+    </>
   );
 }

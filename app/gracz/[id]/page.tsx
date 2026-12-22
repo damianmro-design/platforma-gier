@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import FramedAvatar from "@/components/framed-avatar";
@@ -75,17 +76,10 @@ export default function PublicProfilePage() {
   const reload = useCallback(() => setRevision((value) => value + 1), []);
 
   return (
-    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-5 text-zinc-100 sm:px-6">
+    <>
+    <SiteHeader />
+    <main className="min-h-[100dvh] bg-[#050713] px-4 pb-16 pt-6 text-zinc-100 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <nav className="mb-5 flex items-center justify-between gap-3">
-          <Link href="/" className="text-xl font-black tracking-tight" aria-label="zaGRAj – strona główna">
-            za<span className="text-violet-400">GRA</span>j
-          </Link>
-          <div className="flex gap-2 text-sm font-bold">
-            <Link href="/wiadomosci" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Czaty</Link>
-            <Link href="/profil" className="rounded-full bg-white/[.06] px-4 py-2 hover:bg-white/10">Mój profil</Link>
-          </div>
-        </nav>
         {state.kind === "loading" && <Notice icon="⏳" title="Wczytujemy profil…" />}
         {state.kind === "guest" && (
           <Notice icon="🔒" title="Profile widzą tylko zalogowani gracze">
@@ -106,6 +100,7 @@ export default function PublicProfilePage() {
         {state.kind === "ready" && <ProfileView profile={state.profile} onChanged={reload} />}
       </div>
     </main>
+    </>
   );
 }
 
@@ -190,6 +185,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
         : profile.friendStatus === "outgoing"
           ? { text: "Zaproszenie wysłane", action: "remove" as const, confirm: "Anulować zaproszenie?" }
           : { text: "Dodaj do znajomych", action: "request" as const };
+  const messageBlocked = !profile.canMessage;
 
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold disabled:opacity-50";
 
@@ -240,7 +236,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
           </div>
           {!self && (
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void message()} disabled={busy} className={pill + " bg-violet-600 text-white hover:bg-violet-500"}>
+              <button type="button" onClick={() => void message()} disabled={busy || messageBlocked} title={messageBlocked ? "Ten gracz przyjmuje wiadomości tylko od znajomych" : undefined} className={pill + " bg-violet-600 text-white hover:bg-violet-500 disabled:hover:bg-violet-600"}>
                 💬 Napisz
               </button>
               <button
@@ -275,6 +271,9 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
         {gift && (
           <GiftDialog recipientId={profile.userId} recipientName={profile.displayName} onClose={() => setGift(false)}
             onSent={() => { setGift(false); setFeedback("🎁 Prezent wysłany!"); onChanged(); }} />
+        )}
+        {!self && !feedback && messageBlocked && (
+          <p className="px-5 pb-5 text-sm text-zinc-400 sm:px-8">Ten gracz przyjmuje wiadomości tylko od znajomych. Zaproś go do znajomych, a po akceptacji napiszesz do niego.</p>
         )}
         {feedback && <p role="status" className="px-5 pb-5 text-sm text-amber-200 sm:px-8">{feedback}</p>}
         <dl className="grid grid-cols-2 border-t border-white/[.08] sm:grid-cols-4">
