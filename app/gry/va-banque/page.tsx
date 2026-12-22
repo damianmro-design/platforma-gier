@@ -53,7 +53,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-11 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pt-20">
         <div>
-          <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/[.08] px-3 py-2 text-[10px] font-black uppercase tracking-[.24em] text-amber-200">
+          <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/[.08] px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-amber-200">
             QUIZ · LICYTACJA · RYZYKO
           </span>
           <h1 className="mt-6 text-6xl font-black leading-[.82] tracking-[-.075em] sm:text-7xl lg:text-8xl">
@@ -79,8 +79,8 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
             <form action={createRoom} className="rounded-2xl border border-amber-300/16 bg-amber-300/[.055] p-4">
               <input type="hidden" name="gameSlug" value="va-banque" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-amber-200">NOWY STÓŁ</span>
-              <h2 className="mt-1 text-base font-black">Utwórz grę</h2>
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-200">NOWY STÓŁ</span>
+              <h2 className="mt-1 text-base font-black">Utwórz pokój</h2>
               <p className="mt-1 text-xs leading-5 text-amber-50/60">
                 Dostaniesz kod pokoju. Pozostali wpisują go na swoich telefonach.
               </p>
@@ -88,7 +88,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
                 type="submit"
                 className="mt-4 w-full rounded-xl bg-gradient-to-r from-yellow-300 via-amber-300 to-orange-400 px-5 py-3.5 text-sm font-black text-[#261205] shadow-[0_18px_55px_rgba(251,191,36,.15)] transition hover:brightness-110"
               >
-                Utwórz grę →
+                Utwórz pokój →
               </button>
             </form>
 
@@ -98,7 +98,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               className="rounded-2xl border border-orange-300/12 bg-orange-300/[.04] p-4"
             >
               <input type="hidden" name="returnPath" value="/gry/va-banque" />
-              <span className="text-[9px] font-black uppercase tracking-[.18em] text-orange-200">MASZ KOD?</span>
+              <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-200">MASZ KOD?</span>
               <h2 className="mt-1 text-base font-black">Dołącz do gry</h2>
               <p className="mt-1 text-xs leading-5 text-amber-50/60">
                 Wpisz kod wyświetlony osobie, która utworzyła pokój.
@@ -137,16 +137,16 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               <div className="absolute -bottom-20 -left-14 h-60 w-60 rounded-full border border-orange-300/10" />
 
               <div className="relative z-10 flex items-center justify-between">
-                <span className="rounded-full border border-amber-200/12 bg-black/25 px-3 py-2 text-[9px] font-black uppercase tracking-[.2em] text-amber-200">
+                <span className="rounded-full border border-amber-200/12 bg-black/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.2em] text-amber-200">
                   KATEGORIA · GEOGRAFIA
                 </span>
-                <span className="rounded-full border border-amber-200/12 bg-amber-300/[.08] px-3 py-2 text-[10px] font-black text-amber-100">
+                <span className="rounded-full border border-amber-200/12 bg-amber-300/[.08] px-3 py-2 text-[11px] font-black text-amber-100">
                   2 000 pkt
                 </span>
               </div>
 
               <div className="relative z-10 mt-12 text-center">
-                <p className="text-[10px] font-black uppercase tracking-[.3em] text-amber-300/55">ILE RYZYKUJESZ?</p>
+                <p className="text-[11px] font-black uppercase tracking-[.3em] text-amber-300/55">ILE RYZYKUJESZ?</p>
                 <h2 className="mt-3 text-4xl font-black tracking-[-.055em]">Pytania jeszcze nie znasz.</h2>
                 <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-amber-50/60">
                   Oceniasz kategorię, własną wiedzę i przeciwników.
@@ -170,7 +170,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               </div>
 
               <div className="relative z-10 mt-5 rounded-2xl border border-orange-300/15 bg-orange-400/[.06] p-4 text-center">
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-orange-200">PAMIĘTAJ</p>
+                <p className="text-[11px] font-black uppercase tracking-[.2em] text-orange-200">PAMIĘTAJ</p>
                 <p className="mt-1 text-sm font-black">W finale limit znika. Możesz zagrać VA BANQUE.</p>
               </div>
             </div>
@@ -182,7 +182,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
 
       <section id="zasady" className="relative z-10 border-y border-amber-200/8 bg-amber-100/[.015]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-          <span className="text-[10px] font-black uppercase tracking-[.24em] text-amber-300">6 PROSTYCH ZASAD</span>
+          <span className="text-[11px] font-black uppercase tracking-[.24em] text-amber-300">6 PROSTYCH ZASAD</span>
           <h2 className="mt-2 max-w-3xl text-4xl font-black tracking-[-.055em] sm:text-5xl">
             Nie wygrywa ten, kto wie wszystko. Wygrywa ten, kto najlepiej wie, kiedy ryzykować.
           </h2>
@@ -196,7 +196,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
             ))}
           </div>
           <div className="mt-5 rounded-3xl border border-amber-300/15 bg-gradient-to-r from-amber-300/[.08] to-orange-500/[.04] p-6 text-center">
-            <p className="text-[10px] font-black uppercase tracking-[.25em] text-amber-300">FINAŁ</p>
+            <p className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300">FINAŁ</p>
             <p className="mt-2 text-xl font-black">Możesz postawić od 0 do 100%. Przycisk VA BANQUE stawia wszystko.</p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
 
       <GamePageCmsSections slug="va-banque" />
       <footer className="relative z-10 px-5 py-8 text-center text-xs text-amber-50/25">
-        VA BANQUE · zaGRAj · 2026
+        Va Banque · zaGRAj · 2026
       </footer>
     </main>
   );

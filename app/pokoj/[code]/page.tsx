@@ -8,13 +8,13 @@ import AktaFinishedRecovery from "./akta-finished-recovery";
 import LobbyClient from "./lobby-client";
 
 const GAME_LABELS: Record<string, string> = {
-  "co-ludzie-powiedza": "CO LUDZIE POWIEDZĄ",
+  "co-ludzie-powiedza": "Co ludzie powiedzą",
   "zakrecone-haslo": "ZAKRĘCONE HASŁO",
   "pod-przykrywka": "POD PRZYKRYWKĄ",
   "akta-nocy": "AKTA NOCY",
-  "tylko-my": "TYLKO MY",
-  "va-banque": "VA BANQUE",
-  "szyfr": "SZYFR",
+  "tylko-my": "Tylko My",
+  "va-banque": "Va Banque",
+  "szyfr": "Szyfr",
 };
 
 const GAME_LOBBY: Record<string, { theme: string; title: string; copy: string }> = {

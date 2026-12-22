@@ -100,7 +100,7 @@ export default function ActiveGameRejoinPanel() {
       aria-label="Prośby graczy o powrót do gry"
     >
       <div className="mb-3">
-        <span className="text-[9px] font-black uppercase tracking-[.2em] text-emerald-300">
+        <span className="text-[11px] font-black uppercase tracking-[.2em] text-emerald-300">
           POWRÓT DO GRY
         </span>
         <h2 className="mt-1 text-base font-black">
@@ -118,7 +118,7 @@ export default function ActiveGameRejoinPanel() {
             className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3"
           >
             <div className="min-w-0">
-              <span className="block text-[9px] font-black uppercase tracking-[.15em] text-emerald-300/70">
+              <span className="block text-[11px] font-black uppercase tracking-[.15em] text-emerald-300/70">
                 PROŚBA O POWRÓT
               </span>
               <strong className="mt-1 block truncate text-sm">{request.display_name}</strong>
