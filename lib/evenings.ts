@@ -119,9 +119,9 @@ export const EVENINGS: Evening[] = [
     seoTitle: "Gra dla dużej grupy: plan dla 8–20 osób | zaGRAj",
     description: "Pomysł na zabawę dla dużej grupy, 8–20 osób: gra Zasięg z pojedynkami w różnych kategoriach. Plan na godzinę i lista przygotowań.",
     minPeople: 8, maxPeople: 20, minutes: 60, duration: "około godziny", mood: "laugh",
-    checks: ["Telefony naładowane", "Wszyscy w zasięgu głosu", "Zdecydowane, czy gracie z prowadzącym"],
+    checks: ["Telewizor lub laptop włączony i widoczny dla wszystkich", "Wszyscy w zasięgu głosu", "Zdecydowane, czy gracie z prowadzącym"],
     steps: [
-      { time: "0:00", game: "floor-party", text: "Dwie osoby stają do pojedynku w wybranej kategorii, a zwycięzca przejmuje terytorium na mapie. Reszta kibicuje i czeka na swoją kolej. Zasady znajdziesz na stronie gry." },
+      { time: "0:00", game: "floor-party", text: "Otwórzcie grę na telewizorze lub laptopie, żeby wszyscy widzieli mapę. Dwie osoby stają do pojedynku w wybranej kategorii, a zwycięzca przejmuje terytorium na mapie. Reszta kibicuje i czeka na swoją kolej. Zasady znajdziesz na stronie gry." },
       { time: "0:55", title: "Rewanż albo parkiet", text: "Głosujecie przez podniesienie ręki. Jeśli wygra parkiet, zwycięzca wybiera pierwszą piosenkę." },
     ],
   },
