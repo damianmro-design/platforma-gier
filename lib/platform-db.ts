@@ -1836,6 +1836,17 @@ export type AktaNocyRoomConfig = {
   play_mode: "host" | "auto";
 };
 
+export async function configureClpRoom(code: string, hostToken: string, pack: string) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("configure_clp_room", {
+    p_code: code,
+    p_host_token: hostToken,
+    p_pack: pack,
+  });
+  if (error) throw new Error(error.message);
+  return Boolean(data);
+}
+
 export async function configureAktaNocyRoom(
   code: string,
   hostToken: string,

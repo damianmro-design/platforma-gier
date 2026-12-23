@@ -44,7 +44,7 @@ export function HostFinal({
           <div className="clp-final-kicker">DOGRYWKA</div>
           <h1>{final.tiebreakPrompt}</h1>
           <p className="clp-final-sub">
-            Obie drużyny wpisują procent. Wygrywa odpowiedź bliższa prawdziwemu wynikowi.
+            Obie drużyny wpisują procent. Wygrywa odpowiedź bliższa typowej odpowiedzi według zaGRAj.
             Przy identycznej różnicy rozstrzyga wcześniejsze zatwierdzenie.
           </p>
 
@@ -409,7 +409,7 @@ function FinalWinner({ code, final }: { code: string; final: ClpFinalState }) {
           <div className="clp-winner-tiebreak">
             <span>DOGRYWKA</span>
             <p>
-              Poprawny wynik: {final.tiebreakCorrectPercent}%.
+              Według zaGRAj: {final.tiebreakCorrectPercent}%.
               Typ A: {final.tiebreakA?.count ?? "—"}%, typ B: {final.tiebreakB?.count ?? "—"}%.
             </p>
           </div>

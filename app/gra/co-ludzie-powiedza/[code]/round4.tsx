@@ -168,7 +168,7 @@ export function PlayerRound4({
           <h1>{round.prompt}</h1>
           {!reveal && (
             <p className="clp-inline-rule">
-              Szukacie odpowiedzi wybranej przez najmniej ludzi. 60 pkt za mniejszość, 20 pkt za 2. najmniej popularną.
+              Szukacie najrzadszej odpowiedzi według zaGRAj. 60 pkt za mniejszość, 20 pkt za 2. najmniej popularną.
             </p>
           )}
         </div>

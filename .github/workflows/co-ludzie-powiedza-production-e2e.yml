@@ -1,4 +1,4 @@
-name: CO LUDZIE POWIEDZĄ E2E
+name: CO WY NA TO E2E
 
 on:
   workflow_dispatch:
@@ -60,12 +60,12 @@ jobs:
         run: |
           for i in {1..60}; do
             HTML="$(curl -LfsS --max-time 10 "$CLP_BASE_URL/gry/co-wy-na-to" || true)"
-            if echo "$HTML" | grep -Eqi "CO LUDZIE|POWIEDZĄ"; then
+            if echo "$HTML" | grep -Eqi "Wybierz paczkę|NA TO\?"; then
               exit 0
             fi
             sleep 2
           done
-          echo "Local CO LUDZIE POWIEDZĄ app did not become ready."
+          echo "Local CO WY NA TO app did not become ready."
           cat /tmp/clp-pr.log || true
           exit 1
 
@@ -75,7 +75,7 @@ jobs:
           PRIMARY_OK=0
           for i in {1..6}; do
             HTML="$(curl -LfsS --max-time 10 "$CLP_PRIMARY_URL/gry/co-wy-na-to" || true)"
-            if echo "$HTML" | grep -Eqi "CO LUDZIE|POWIEDZĄ"; then
+            if echo "$HTML" | grep -Eqi "Wybierz paczkę|NA TO\?"; then
               PRIMARY_OK=1
               break
             fi
@@ -84,7 +84,7 @@ jobs:
           if [ "$PRIMARY_OK" -eq 1 ]; then
             echo "CLP_BASE_URL=$CLP_PRIMARY_URL" >> "$GITHUB_ENV"
           else
-            echo "::warning title=zagraj.fun unavailable::Using the production Vercel alias for the manual CO LUDZIE POWIEDZĄ regression."
+            echo "::warning title=zagraj.fun unavailable::Using the production Vercel alias for the manual CO WY NA TO regression."
             echo "CLP_BASE_URL=$CLP_FALLBACK_URL" >> "$GITHUB_ENV"
           fi
 
@@ -99,7 +99,7 @@ jobs:
           done
           exit 1
 
-      - name: Run CO LUDZIE POWIEDZĄ browser E2E
+      - name: Run CO WY NA TO browser E2E
         run: node scripts/co-ludzie-powiedza-e2e.mjs
 
       - name: Show local app log on failure

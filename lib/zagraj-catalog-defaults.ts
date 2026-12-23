@@ -118,7 +118,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
       "cooperate"
     ],
     "tags": [
-      "ankiety",
+      "typowe odpowiedzi",
       "drużynowa",
       "wymagany prowadzący"
     ],

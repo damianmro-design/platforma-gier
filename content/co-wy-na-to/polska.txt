@@ -1,0 +1,163 @@
+? Co naprawdę jest w pudełku po lodach?
+Zupa lub bigos | 31 | zup; bigos; rosol
+Koperek | 21 | koper; pietrusz; zielen
+Pierogi | 17 | pierog
+Przybory do szycia | 13 | szyc; nic; igl; guzik
+Śrubki i gwoździe | 10 | srub; gwozdz; narzedz
+Lody | 8 | lod
+
+? Na co Polak narzeka najchętniej?
+Ceny | 27 | cen; drog; inflac; drozyzn
+Pogodę | 23 | pogod; deszcz; zimn; upal
+Zdrowie | 16 | zdrow; plec; kolan; bol; lekarz
+Pracę | 13 | prac; szef; zarob
+Korki | 9 | kork; drogi; kierow
+Sąsiadów | 7 | sasiad
+Innych narzekających Polaków | 5 | narzek; polak; innych
+
+? Czego Polak nigdy nie wyrzuci?
+Reklamówki z reklamówkami | 34 | reklam; siatk; torb
+Słoików | 24 | sloik
+Kabli „bo się przyda” | 17 | kab; ladowar
+Pudełek po sprzęcie | 12 | pudel; karton; opakow
+Ubrań „po domu” | 8 | ubran; ciuch; koszul; dres
+Chleba | 5 | chleb; jedz
+
+? Co Polak robi natychmiast po lądowaniu samolotu?
+Wstaje i stoi w przejściu | 36 | wsta; stoi; przejsc
+Klaszcze | 27 | klas; brawo
+Włącza telefon | 18 | telefon; dzwon; interne
+Wyciąga walizkę na czyjąś głowę | 12 | waliz; bagaz; glow; wyciag
+Narzeka na lotnisko | 7 | narzek; lotnisk
+
+? Co mówi Polak, gdy ktoś chwali jego ubranie?
+„To? Stare!” | 33 | star; dawno
+„Z promocji” | 26 | promoc; przecen; wyprzed; tani; zl
+„Z lumpeksu za piątkę” | 18 | lump; ciuchol; second; uzywan; piatk
+„Daj spokój” | 14 | spokoj; przestan; weź
+„Dziękuję” | 9 | dziek
+
+? Co robi polski kierowca, gdy ktoś go wyprzedza?
+Komentuje pod nosem | 30 | koment; nosem; przekl; klnie; mowi; wyzyw
+Przyspiesza | 25 | przysp; gaz; sciga
+Mówi „gdzie się tak spieszysz?” | 19 | spiesz; gdzie
+Miga światłami | 12 | mig; swiat; trabi; klakson
+Sprawdza rejestrację | 9 | rejestr; tablic
+Spokojnie jedzie dalej | 5 | spokoj; nic; dalej
+
+? Co stoi w meblościance u babci?
+Kryształy | 32 | kryszt; wazon; szklo
+Zdjęcia wnuków | 24 | zdjec; wnuk; ramk; album
+Serwis „na gości” | 18 | serwis; filizan; porcel; talerz; zastaw
+Figurki | 12 | figur; slon; pies; laleczk
+Cukierki pamiętające inne czasy | 8 | cukier; slodycz; czekolad
+Encyklopedia | 6 | encykl; ksiaz
+
+? Na czym zna się każdy Polak?
+Na piłce nożnej | 28 | pilk; mecz; sport; futbol
+Na medycynie | 22 | medyc; lecz; zdrow; lekarz; lek
+Na pogodzie | 15 | pogod
+Na remontach | 14 | remont; budow; majster
+Na jeździe samochodem | 12 | jazd; samoch; kierow; aut; jezdz
+Na cudzych sprawach | 9 | cudz; spraw; sasiad; plot; wszyst
+
+? Co robi fachowiec, gdy ogląda poprzednią robotę?
+Pyta „kto to panu tak zrobił?” | 42 | kto; pyta; panu
+Kręci głową i wzdycha | 23 | glow; kreci; wzdych
+Podnosi cenę | 16 | cen; drog; wycen
+Mówi, że wszystko trzeba skuć | 11 | sku; wszyst; nowa; wyburz; od nowa
+Znika na trzy tygodnie | 8 | znik; tygod; nie wrac
+
+? Co robi Polak na widok darmowej próbki?
+Wraca po drugą | 30 | drug; wraca; jeszcze
+Bierze, choć nie lubi | 25 | nie lubi; bierz; zawsze
+Woła całą rodzinę | 18 | rodzin; wola; dziec
+Udaje zainteresowanie zakupem | 15 | udaj; zakup; kupi; interes
+Pakuje do kieszeni | 8 | kiesz; pakuj; torb; chow
+Grzecznie odmawia | 4 | odmaw; grzecz; dziek
+
+? Co mówimy zamiast „żegnaj” przez telefon?
+„No pa, pa, pa, pa” | 38 | pa
+„To na razie” | 21 | razie
+„Dobra, bo mi się przypala” | 16 | przypal; dobra; musz
+„Zdzwonimy się” | 14 | zdzwon; odezw
+„Trzymaj się” | 8 | trzym
+„Halo, halo, zrywa” | 3 | halo; zryw
+
+? Co najszybciej łączy sąsiadów z bloku?
+Awaria windy | 26 | wind; awar
+Wspólny wróg z trzeciego piętra | 23 | wrog; pietr; sasiad; nielub
+Miejsce parkingowe | 20 | park; miejsc
+Remont od siódmej rano | 16 | remont; wiert; halas
+Brak ciepłej wody | 10 | wod; ogrzew; prad
+Zebranie wspólnoty | 5 | zebran; wspoln; spotkan
+
+? Co Polak robi w kolejce?
+Wzdycha | 24 | wzdych; sap
+Patrzy na telefon | 22 | telefon
+Pyta „pan tu ostatni?” | 19 | ostatn; pyta
+Zmienia kolejkę na wolniejszą | 16 | zmien; wolniej; inna; druga
+Ocenia cudze zakupy | 12 | cudz; zakup; ocen; koszyk
+Stoi komuś na plecach | 7 | plec; blisk; oddych
+
+? Jakiego polskiego słowa obcokrajowiec się boi?
+Szczebrzeszyn | 27 | szczebrz; chrzaszcz
+Grzegorz | 24 | grzeg; brzecz
+Dziękuję | 16 | dzieku
+Cześć | 13 | czesc
+Źdźbło | 12 | zdzbl
+Konstantynopolitańczykowianeczka | 8 | konstant
+
+? Co wisi w każdym polskim przedpokoju?
+Kurtki z czterech sezonów | 31 | kurt; plaszcz; ubran; sezon
+Lustro | 24 | lustr
+Klucze | 17 | klucz
+Kalendarz z apteki lub firmy | 12 | kalend
+Torba na torby | 10 | torb; reklam; siatk
+Magnes, który nie trafił na lodówkę | 6 | magnes; obraz
+
+? Co słyszysz od starszej pani w przychodni?
+„Ja tylko po receptę” | 34 | recept; tylko
+„Ja tu stoję od szóstej” | 24 | szost; stoj; rano; od
+„Pan był za mną” | 19 | za mna; kolej; przede
+„Za moich czasów” | 13 | czas; kiedys; mlod
+Pełną historię choroby | 10 | histor; chor; operac; bol
+
+? Co kupujemy, bo było w promocji?
+Trzeci taki sam szampon | 24 | szamp; kosmet; zel; mydl
+Jedzenie, które się zepsuje | 23 | jedz; zeps; ser; jogurt; miesn
+Zapas papieru toaletowego | 18 | papier
+Narzędzie, którego nie użyjemy | 15 | narzedz; wiertar; parksid; srub
+Ubranie o rozmiar za małe | 12 | ubran; rozmiar; but; spodn
+Dmuchany basen we wrześniu | 8 | basen; dmuch; grill; lez
+
+? Jaki dźwięk oznacza weekend na polskim osiedlu?
+Kosiarka | 30 | kosiar; traw; kos
+Wiertarka | 25 | wiert; remont; mlot
+Tłuczenie schabowych | 21 | schab; kotlet; tlucz
+Odkurzacz | 11 | odkurz; trzep; dywan
+Krzyczące dzieci | 8 | dziec; krzyc; plac zab
+Cisza | 5 | cisz
+
+? Co robi tata, gdy zostawisz zapalone światło?
+Pyta, czy mam elektrownię | 33 | elektrow; pyta; prad
+Gasi i komentuje | 27 | gas; koment; gasi
+Wspomina rachunek za prąd | 20 | rachun; plac; drog
+Woła mnie z drugiego końca domu | 13 | wola; krzyc; kaze
+Zostawia inne zapalone | 7 | inne; sam; zostaw
+
+? Co musi być na polskim weselu?
+Rosół | 25 | rosol; zup
+Wujek król parkietu | 21 | wuj; parkiet; tan
+Rzucanie bukietem | 17 | buk; welon; rzuc
+Pociąg przez całą salę | 15 | pociag; wezyk; jedzie
+Kłótnia o miejsca przy stole | 12 | miejsc; klotn; stol; kloc
+Gorące danie o drugiej w nocy | 10 | danie; barszcz; noc; jedz
+
+? Co Polak mówi, gdy zepsuje coś w domu?
+„Samo się zepsuło” | 35 | samo; samo sie
+„Już było takie” | 24 | bylo; takie; wczes
+„Tego nie robią już porządnie” | 17 | porzad; chinsk; jakos; kiedys; robi
+„Taśmą się poprawi” | 14 | tasm; klej; popraw; napraw
+„To nie ja, to pies” | 7 | pies; nie ja; dziec; kot
+„Przepraszam, moja wina” | 3 | przepr; win

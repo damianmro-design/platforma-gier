@@ -6,6 +6,7 @@ import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createRoom } from "../../room-actions";
+import { CLP_PACKS } from "@/lib/co-wy-na-to-packs";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,6 +61,17 @@ export default async function CoLudziePowiedzaPage() {
           <div className="survey-actions">
             <form action={createRoom}>
               <input type="hidden" name="gameSlug" value="co-ludzie-powiedza" />
+              <fieldset className="clp-pack-picker">
+                <legend>Wybierz paczkę pytań</legend>
+                {CLP_PACKS.map((pack) => (
+                  <label key={pack.key}>
+                    <input type="radio" name="clpPack" value={pack.key} defaultChecked={pack.key === "miks"} />
+                    <span aria-hidden="true">{pack.emoji}</span>
+                    <strong>{pack.label}</strong>
+                    <small>{pack.hint}</small>
+                  </label>
+                ))}
+              </fieldset>
               <button type="submit">Utwórz pokój</button>
             </form>
             <a href="#jak-gramy">Zobacz zasady</a>
@@ -72,8 +84,8 @@ export default async function CoLudziePowiedzaPage() {
           <div className="survey-bubble bubble-b">TOP 5</div>
           <div className="survey-bubble bubble-c">?!</div>
           <div className="survey-board">
-            <span>ANKIETA</span>
-            <strong>Co ludzie<br />powiedzą?</strong>
+            <span>TYPOWE ODPOWIEDZI</span>
+            <strong>Co Wy<br />na to?</strong>
             <div className="survey-answer-row"><b>1</b><i /></div>
             <div className="survey-answer-row"><b>2</b><i /></div>
             <div className="survey-answer-row"><b>3</b><i /></div>
@@ -88,8 +100,8 @@ export default async function CoLudziePowiedzaPage() {
           <span>GŁÓWNA ZASADA</span>
           <h2>Nie szukasz „poprawnej wiedzy”. Próbujesz przewidzieć ludzi.</h2>
           <p>
-            Część rund korzysta z przygotowanej puli ankietowej wersji beta,
-            a część z odpowiedzi zebranych na początku od Waszej własnej grupy.
+            Część rund korzysta z typowych odpowiedzi według zaGRAj. To nasze
+            szacunki, więc śmiało się z nimi kłóćcie. Reszta to odpowiedzi zebranych na początku od Waszej własnej grupy.
             Przed każdą rundą ekran przypomina jej cel i punktację.
           </p>
         </div>
@@ -119,16 +131,16 @@ export default async function CoLudziePowiedzaPage() {
       <section className="survey-example container">
         <div>
           <span>PRZYKŁAD</span>
-          <h2>„Co ludzie najczęściej zabierają na plażę?”</h2>
+          <h2>„Na co Polak narzeka najchętniej?”</h2>
           <p>
             Odpowiedzi są odsłaniane wraz z punktami. W rundach tajnych wybór
             jednej drużyny pozostaje ukryty aż do zatwierdzenia przez rywali.
           </p>
         </div>
         <div className="example-board">
-          <div><b>1</b><span>RĘCZNIK</span><strong>31%</strong></div>
-          <div><b>2</b><span>WODA</span><strong>19%</strong></div>
-          <div><b>3</b><span>KREM SPF</span><strong>16%</strong></div>
+          <div><b>1</b><span>CENY</span><strong>27%</strong></div>
+          <div><b>2</b><span>POGODĘ</span><strong>23%</strong></div>
+          <div><b>3</b><span>ZDROWIE</span><strong>16%</strong></div>
           <div className="hidden-answer"><b>4</b><span>?????</span><strong>?</strong></div>
         </div>
       </section>
@@ -138,7 +150,7 @@ export default async function CoLudziePowiedzaPage() {
         <span>WERSJA BETA</span>
         <h2>Gra działa od założenia pokoju do wyłonienia zwycięzców.</h2>
         <p>
-          Wciąż powiększamy bazę pytań i odpowiedzi ankietowych. Zagrajcie i
+          Macie 150 pytań w 7 paczkach albo miks wszystkiego. Zagrajcie i
           dajcie znać, co Wam się podobało, przez stronę kontaktu.
         </p>
         <Link href="/">Wróć do katalogu</Link>
