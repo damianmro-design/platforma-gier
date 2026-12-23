@@ -8,6 +8,8 @@ on:
       - "app/api/gra/co-ludzie-powiedza/**"
       - "app/gra/co-ludzie-powiedza/**"
       - "app/gry/co-wy-na-to/**"
+      - "components/clp-create-form.tsx"
+      - "lib/co-wy-na-to-packs.ts"
       - "app/pokoj/**"
       - "app/api/pokoj/**"
       - "lib/platform-db*"
@@ -99,7 +101,12 @@ jobs:
           done
           exit 1
 
-      - name: Run CO WY NA TO browser E2E
+      - name: Run CO WY NA TO browser E2E (Wielki wieczór)
+        run: node scripts/co-ludzie-powiedza-e2e.mjs
+
+      - name: Run CO WY NA TO browser E2E (tryb szybki)
+        env:
+          CLP_MODE: szybki
         run: node scripts/co-ludzie-powiedza-e2e.mjs
 
       - name: Show local app log on failure

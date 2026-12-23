@@ -17,12 +17,23 @@ test("plik SQL zgadza się z treścią pytań", () => {
 });
 
 test("paczki w wyborze zgadzają się z bankiem", () => {
-  const keys = [...read("lib/co-wy-na-to-packs.ts").matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
+  const keys = [...read("lib/co-wy-na-to-packs.ts").split("export type ClpPackKey")[0].matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(keys, ["miks", ...PACKS]);
 });
 
+test("tryby gry są te same w aplikacji i w bazie", () => {
+  const packs = read("lib/co-wy-na-to-packs.ts");
+  const sql = read("supabase/clp-tryb-szybki.sql");
+  for (const mode of ["szybki", "wieczor"]) assert.ok(packs.includes(`key: "${mode}"`));
+  assert.match(sql, /check \(mode in \('szybki','wieczor'\)\)/);
+  for (const key of ["dziesiec_tysiecy", "poranek", "wieczor"]) {
+    assert.ok(sql.includes(`''${key}''`), key);
+    assert.ok(read("lib/co-ludzie-powiedza.ts").includes(`"${key}"`), key);
+  }
+});
+
 test("gra nie nazywa odpowiedzi ankietą i nie używa starej nazwy", () => {
-  for (const path of ["app/gry/co-wy-na-to/page.tsx", "lib/zagraj-game-page-rules.ts", "lib/zagraj-game-page-intros.ts", "lib/zagraj-game-page-seo.ts",
+  for (const path of ["app/gry/co-wy-na-to/page.tsx", "components/clp-create-form.tsx", "lib/zagraj-game-page-rules.ts", "lib/zagraj-game-page-intros.ts", "lib/zagraj-game-page-seo.ts",
     ...["game-client", "final", "round3", "round4", "round7"].map((x) => `app/gra/co-ludzie-powiedza/[code]/${x}.tsx`)]) {
     assert.doesNotMatch(read(path), /ankiet|ludzie\s*(<br \/>)?\s*powiedz(ą|a\?)/i, path);
   }

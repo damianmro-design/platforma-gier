@@ -14,6 +14,7 @@ import {
   getClpRound7State,
   getClpFinalState,
   getPlatformPlayer,
+  isClpQuickRoom,
   isPlatformRoomHost,
   lookupPlatformRoom,
   nextClpRound1Question,
@@ -431,7 +432,10 @@ export async function GET(
   }
 
   if (hostToken) {
-    const progress = await getClpHostProgress(code, hostToken);
+    const [progress, quick] = await Promise.all([
+      getClpHostProgress(code, hostToken),
+      isClpQuickRoom(code),
+    ]);
 
     return NextResponse.json({
       role: "host",
@@ -441,13 +445,15 @@ export async function GET(
         phase: room.game_phase,
       },
       progress,
+      quick,
     });
   }
 
   if (playerToken) {
-    const [player, answers] = await Promise.all([
+    const [player, answers, quick] = await Promise.all([
       getPlatformPlayer(code, playerToken),
       getClpPlayerAnswers(code, playerToken),
+      isClpQuickRoom(code),
     ]);
 
     if (!player) {
@@ -463,6 +469,7 @@ export async function GET(
       },
       player,
       answers,
+      quick,
     });
   }
 

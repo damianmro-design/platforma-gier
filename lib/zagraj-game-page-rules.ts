@@ -11,7 +11,7 @@ export const GAME_PAGE_RULES = {
     ["4","Oskarżacie prywatnie","Na końcu każdy wskazuje podejrzanego, motyw i kluczowy dowód. W Ostatnim Kursie dodatkowo wskazujecie sposób zniknięcia, zanim prawda zostanie ujawniona."],
   ],
   "co-ludzie-powiedza": [
-    ["00","Poznajmy tłum","Każdy odpowiada prywatnie na 6 krótkich pytań. Te odpowiedzi wrócą później w rundach o Waszej własnej ekipie."],
+    ["00","Poznajmy tłum","Każdy odpowiada prywatnie na kilka krótkich pytań (3 w trybie szybkim, 6 w „Wielkim wieczorze”). Te odpowiedzi wrócą później w rundach o Waszej własnej ekipie."],
     ["01","Co by powiedzieli ludzie?","Drużyna odkrywa typowe odpowiedzi według zaGRAj. Po 2 błędach rywale dostają próbę przejęcia części puli."],
     ["02","Wasza ekipa powiedziała","Przewidujecie odpowiedzi osób z tego pokoju. Do 60 pkt zależy od udziału wskazanej odpowiedzi, a 40 pkt to bonus za trafienie nr 1."],
     ["03","Top 5","Ułóżcie 5 odpowiedzi od najpopularniejszej do najmniej popularnej. 15 pkt za każdą idealną pozycję i 25 pkt bonusu za 5/5."],

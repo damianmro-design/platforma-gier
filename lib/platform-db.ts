@@ -1836,15 +1836,23 @@ export type AktaNocyRoomConfig = {
   play_mode: "host" | "auto";
 };
 
-export async function configureClpRoom(code: string, hostToken: string, pack: string) {
+export async function configureClpRoom(code: string, hostToken: string, pack: string, mode: string) {
   const supabase = getClient();
-  const { data, error } = await supabase.rpc("configure_clp_room", {
+  const { data, error } = await supabase.rpc("configure_clp_room_mode", {
     p_code: code,
     p_host_token: hostToken,
     p_pack: pack,
+    p_mode: mode,
   });
   if (error) throw new Error(error.message);
   return Boolean(data);
+}
+
+export async function isClpQuickRoom(code: string) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("get_clp_room_mode", { p_code: code });
+  if (error) throw new Error(error.message);
+  return data === "szybki";
 }
 
 export async function configureAktaNocyRoom(

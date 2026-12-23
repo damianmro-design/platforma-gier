@@ -5,8 +5,8 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom } from "../../room-actions";
-import { CLP_PACKS } from "@/lib/co-wy-na-to-packs";
+import ClpCreateForm from "@/components/clp-create-form";
+import { CLP_QUICK_ROUNDS } from "@/lib/co-wy-na-to-packs";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,33 +49,7 @@ export default async function CoLudziePowiedzaPage() {
             <GamePageCmsIntro slug="co-ludzie-powiedza" />
           </p>
 
-          <div className="survey-meta">
-            <span>👥 4–14 graczy</span>
-            <span>⭐ najlepiej 6–10</span>
-            <span>⏱ 45–75 min</span>
-            <span>🏆 2 drużyny</span>
-            <span>✓ bez eliminacji</span>
-            <span>🎤 wymagany prowadzący</span>
-          </div>
-
-          <div className="survey-actions">
-            <form action={createRoom}>
-              <input type="hidden" name="gameSlug" value="co-ludzie-powiedza" />
-              <fieldset className="clp-pack-picker">
-                <legend>Wybierz paczkę pytań</legend>
-                {CLP_PACKS.map((pack) => (
-                  <label key={pack.key}>
-                    <input type="radio" name="clpPack" value={pack.key} defaultChecked={pack.key === "miks"} />
-                    <span aria-hidden="true">{pack.emoji}</span>
-                    <strong>{pack.label}</strong>
-                    <small>{pack.hint}</small>
-                  </label>
-                ))}
-              </fieldset>
-              <button type="submit">Utwórz pokój</button>
-            </form>
-            <a href="#jak-gramy">Zobacz zasady</a>
-          </div>
+          <ClpCreateForm />
           <TestGameButton gameSlug="co-ludzie-powiedza" className="mt-4" />
         </div>
 
@@ -101,7 +75,7 @@ export default async function CoLudziePowiedzaPage() {
           <h2>Nie szukasz „poprawnej wiedzy”. Próbujesz przewidzieć ludzi.</h2>
           <p>
             Część rund korzysta z typowych odpowiedzi według zaGRAj. To nasze
-            szacunki, więc śmiało się z nimi kłóćcie. Reszta to odpowiedzi zebranych na początku od Waszej własnej grupy.
+            szacunki, więc śmiało się z nimi kłóćcie. Reszta to odpowiedzi zebrane na początku od Waszej własnej grupy.
             Przed każdą rundą ekran przypomina jej cel i punktację.
           </p>
         </div>
@@ -112,7 +86,8 @@ export default async function CoLudziePowiedzaPage() {
           <span>PEŁNY PRZEBIEG</span>
           <h2>Każda runda zmienia sposób myślenia</h2>
           <p>
-            Gracie w tych samych drużynach do końca. Reprezentanci rotują, więc
+            Rundy z ⚡ gracie w trybie szybkim (20–30 min). „Wielki wieczór” to
+            wszystkie 9 rund (45–75 min). Gracie w tych samych drużynach do końca. Reprezentanci rotują, więc
             przy kolejnych pytaniach decyzję zatwierdzają różne osoby.
           </p>
         </div>
@@ -120,7 +95,7 @@ export default async function CoLudziePowiedzaPage() {
         <div className="round-grid">
           {rounds.map(([no, title, copy]) => (
             <article key={no}>
-              <span>{no}</span>
+              <span>{no}{CLP_QUICK_ROUNDS.includes(no) ? " ⚡" : ""}</span>
               <h3>{title}</h3>
               <p>{copy}</p>
             </article>
