@@ -92,6 +92,16 @@ function check(label, details = null) {
   report.checks.push({ label, details, at: new Date().toISOString() });
 }
 
+// Zrzuty ekranu prowadzącego i telefonu + kontrola, czy nic nie wystaje w bok.
+async function shoot(host, phone, name) {
+  await host.waitForTimeout(1800);
+  for (const [page, kind] of [[host, "host"], [phone, "telefon"]]) {
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(extra <= 1, `${name} (${kind}): ekran wystaje w bok o ${extra} px`);
+    await page.screenshot({ path: `${artifacts}/${name}-${kind}.png`, fullPage: true });
+  }
+}
+
 function watch(page, label) {
   page.on("pageerror", error => errors.push(`${label} pageerror: ${error.message}`));
   page.on("response", response => {
@@ -195,6 +205,11 @@ try {
     const state = await waitPhase(host, code, "round_1");
     const q = state.round1;
     round1Questions = Math.max(round1Questions, q.questionIndex + 1);
+    if (q.questionIndex === 0) {
+      await shoot(host, pageById.get(q.answerer.id), "r1-pytanie");
+      assert(/^sylwester-\d\d$/.test(q.questionKey), `Pytanie spoza wybranej paczki: ${q.questionKey}`);
+    }
+    assert(q.board.length >= 5 && q.board.length <= 8, `Runda 1: ${q.board.length} odpowiedzi`);
     let guard = 0;
     while (q.questionIndex === (await readState(host, code)).body.round1.questionIndex) {
       const current = (await readState(host, code)).body;
@@ -211,6 +226,7 @@ try {
       await host.waitForTimeout(100);
     }
     const between = await readState(host, code);
+    if (q.questionIndex === 0) await shoot(host, players[1], "r1-wynik");
     assert(between.status === 200 && between.body.round1?.mode === "between", `Runda 1 nie weszła w between: ${JSON.stringify(between.body)}`);
     const next = await post(host, code, { action: "round1Next" });
     assert(next.status === 200, `round1Next odrzucony: ${JSON.stringify(next.body)}`);
@@ -230,12 +246,14 @@ try {
       const predictorA = round.predictorA?.id;
       const predictorB = round.predictorB?.id;
       assert(pageById.has(predictorA) && pageById.has(predictorB), `${phase}: brak aktualnych reprezentantów`);
+      if (round.questionIndex === 0) await shoot(host, pageById.get(predictorA), `${key}-pytanie`);
       const resultA = await post(pageById.get(predictorA), code, { action, ...payload(round, "A") });
       assert(resultA.status === 200, `${phase} A: ${JSON.stringify(resultA.body)}`);
       const resultB = await post(pageById.get(predictorB), code, { action, ...payload(round, "B") });
       assert(resultB.status === 200, `${phase} B: ${JSON.stringify(resultB.body)}`);
       const reveal = await waitFor(host, code, b => b.room?.phase === phase && b[key]?.mode === expectedEndMode, `${phase} reveal`);
       assert(Number.isFinite(reveal[key].scoreA) && Number.isFinite(reveal[key].scoreB), `${phase}: brak wyniku`);
+      if (round.questionIndex === 0) await shoot(host, pageById.get(predictorA), `${key}-wynik`);
       const next = await post(host, code, { action: nextAction });
       assert(next.status === 200, `${nextAction}: ${JSON.stringify(next.body)}`);
       if (next.body?.phase !== phase) return { questions, nextPhase: next.body?.phase };
@@ -354,11 +372,13 @@ try {
     const pa = final.predictorA?.id;
     const pb = final.predictorB?.id;
     assert(pageById.has(pa) && pageById.has(pb), "Brak reprezentantów finału");
+    if (final.questionIndex === 0) await shoot(host, pageById.get(pa), "final-pytanie");
     const answer = final.options[0];
     const a = await post(pageById.get(pa), code, { action: "finalPrediction", answer });
     const b = await post(pageById.get(pb), code, { action: "finalPrediction", answer });
     assert(a.status === 200 && b.status === 200, `Typ finałowy odrzucony: ${JSON.stringify([a.body, b.body])}`);
     await waitFor(host, code, s => s.final?.mode === "reveal", "final reveal");
+    if (final.questionIndex === 0) await shoot(host, pageById.get(pa), "final-wynik");
     const next = await post(host, code, { action: "finalNext" });
     assert(next.status === 200, `finalNext odrzucony: ${JSON.stringify(next.body)}`);
     if (next.body?.phase === "finished") break;
