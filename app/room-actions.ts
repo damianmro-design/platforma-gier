@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import {
   configureAktaNocyRoom,
   configureClpRoom,
+  configurePpRoom,
   lookupPlatformRoom,
   type PlatformRoom,
 } from "@/lib/platform-db";
@@ -34,6 +35,14 @@ export async function createRoom(formData: FormData) {
         cleanClpPack(formData.get("clpPack")),
       );
       if (!configured) throw new Error("Nie udało się wylosować pytań.");
+    }
+
+    if (gameSlug === "pod-przykrywka") {
+      const ppMode = String(formData.get("ppMode") ?? "host").trim() === "auto" ? "auto" : "host";
+      if (ppMode === "auto") {
+        const configured = await configurePpRoom(room.code, room.host_token, "auto");
+        if (!configured) throw new Error("Nie udało się ustawić trybu bez prowadzącego.");
+      }
     }
 
     if (gameSlug === "akta-nocy") {

@@ -48,7 +48,7 @@ export default async function PodPrzykrywkaPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2 text-xs font-black">
-            {["👥 6–14 graczy", "⏱ 45–75 min", "🕵️ 1 Oszust", "📱 telefon każdego gracza", "🎤 wymagany prowadzący"].map((item) => (
+            {["👥 6–14 graczy", "⏱ 45–75 min", "🕵️ 1 Oszust", "📱 telefon każdego gracza", "🎤 z prowadzącym lub 🤖 bez"].map((item) => (
               <span key={item} className="rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-zinc-300">{item}</span>
             ))}
           </div>
@@ -56,17 +56,30 @@ export default async function PodPrzykrywkaPage() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <form action={createRoom}>
               <input type="hidden" name="gameSlug" value="pod-przykrywka" />
+              <input type="hidden" name="ppMode" value="host" />
               <button
                 type="submit"
                 className="w-full rounded-2xl bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 px-7 py-4 text-sm font-black text-slate-950 shadow-[0_18px_55px_rgba(34,211,238,.18)] transition hover:brightness-110 sm:w-auto"
               >
-                Utwórz pokój →
+                🎤 Gra z prowadzącym
               </button>
             </form>
-            <a href="#zasady" className="inline-flex items-center justify-center rounded-2xl border border-white/12 bg-white/[.04] px-7 py-4 text-sm font-black text-zinc-300">
-              Jak gramy?
-            </a>
+            <form action={createRoom}>
+              <input type="hidden" name="gameSlug" value="pod-przykrywka" />
+              <input type="hidden" name="ppMode" value="auto" />
+              <button
+                type="submit"
+                className="w-full rounded-2xl border border-cyan-300/30 bg-cyan-300/[.08] px-7 py-4 text-sm font-black text-cyan-50 transition hover:bg-cyan-300/[.14] sm:w-auto"
+              >
+                🤖 Gra bez prowadzącego
+              </button>
+            </form>
           </div>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
+            <strong className="text-zinc-200">Z prowadzącym:</strong> +1 osoba nie gra i prowadzi misje.{" "}
+            <strong className="text-zinc-200">Bez prowadzącego:</strong> grają wszyscy, a misje prowadzi Graś na telefonach.{" "}
+            <a href="#zasady" className="font-bold text-cyan-200 underline-offset-4 hover:underline">Jak gramy?</a>
+          </p>
           <TestGameButton gameSlug="pod-przykrywka" className="mt-4" />
         </div>
 

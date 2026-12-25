@@ -151,7 +151,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "tags": [
       "psychologiczna",
       "tajna rola",
-      "wymagany prowadzący"
+      "z prowadzącym lub bez"
     ],
     "external": false,
     "slug": "pod-przykrywka",
