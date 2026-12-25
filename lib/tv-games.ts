@@ -1,0 +1,63 @@
+import { APARTAMENT_214_RULES, OSTATNI_KURS_RULES } from "@/lib/akta-nocy-rules";
+
+// Gry, które mają sens na telewizorze. Kafelek zakłada pokój od razu z właściwymi ustawieniami.
+// Zasady do przeczytania na głos przed grą: krótkie zdania, bez żargonu.
+export type TvRules = { steps: string[]; win: string };
+
+// Dotyczy tylko gry z jednym telefonem, więc wspólny ekran dodaje to zdanie osobno.
+export const ZH_ONE_PHONE_RULE = "W swojej kolejce mówisz literę albo hasło na głos. Prowadzący wpisuje je na telefonie.";
+
+export const ZH_TV_RULES: TvRules = {
+  steps: [
+    "Zakręć kołem i podaj spółgłoskę. Za każde jej miejsce w haśle dostajesz tyle punktów, ile wypadło na kole.",
+    "Litera jest w haśle? Grasz dalej. Nie ma jej? Teraz gra następna osoba.",
+    "Samogłoskę kupujesz za 200 punktów zdobytych w tej rundzie.",
+    "Znasz hasło? Podaj je w swojej kolejce. Dobre daje 1000 punktów, złe oddaje kolejkę.",
+    "Bankrut zabiera punkty z tej rundy. Pas oddaje kolejkę.",
+  ],
+  win: "Gramy 6 haseł. Wygrywa osoba, która zbierze najwięcej punktów.",
+};
+
+const CLP_RULES: TvRules = {
+  steps: [
+    "Na początku każdy odpowiada na telefonie na 6 krótkich pytań. Nie pokazujcie sobie ekranów.",
+    "Potem dwie drużyny zgadują, które odpowiedzi są najpopularniejsze.",
+    "W niektórych rundach zgadujecie, co odpowiedzieli ludzie z tego pokoju.",
+    "Gramy 7 rund i finał. Ostatnie pytanie finału liczy się potrójnie.",
+  ],
+  win: "Wygrywa drużyna, która ma więcej punktów na koniec finału.",
+};
+
+const PP_RULES: TvRules = {
+  steps: [
+    "Jedna osoba jest Oszustem. Swoją rolę widzisz tylko na swoim telefonie. Nikomu jej nie pokazuj.",
+    "Jest 5 misji. W każdej wszyscy oprócz Oszusta znają tajne hasło.",
+    "Wszyscy odpowiadają na to samo pytanie. Nie zdradź hasła wprost, bo Oszust je pozna.",
+    "Czytacie odpowiedzi, rozmawiacie i wskazujecie, kto tylko udaje, że zna hasło.",
+  ],
+  win: "Po 5 misjach głosujecie. Grupa wygrywa, gdy Oszust dostanie najwięcej głosów. Przy remisie albo pomyłce wygrywa Oszust.",
+};
+
+export type TvGame = {
+  key: string;
+  slug: string;
+  title: string;
+  sentence: string;
+  badge: string;
+  art: string;
+  minPlayers: number;
+  rules: TvRules;
+  aktaCase?: "apartament-214" | "ostatni-kurs";
+};
+
+export const TV_GAMES: TvGame[] = [
+  { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", sentence: "Kręcicie kołem i odkrywacie litery, aż ktoś odgadnie hasło.", badge: "3–12 osób, jeden telefon", art: "/tv/zakrecone-haslo.webp", minPlayers: 3, rules: ZH_TV_RULES },
+  { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", sentence: "Dwie drużyny zgadują, które odpowiedzi są najpopularniejsze.", badge: "4–14 osób + prowadzący, każdy z telefonem", art: "/tv/co-wy-na-to.webp", minPlayers: 4, rules: CLP_RULES },
+  { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", sentence: "Szukacie osoby, która tylko udaje, że zna tajne hasło.", badge: "6–14 osób + prowadzący, każdy z telefonem", art: "/tv/pod-przykrywka.webp", minPlayers: 6, rules: PP_RULES },
+  { key: "apartament-214", slug: "akta-nocy", title: "Akta Nocy: Apartament 214", sentence: "Śledztwo, w którym każdy ma sekret, a jedna osoba jest sprawcą.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
+  { key: "ostatni-kurs", slug: "akta-nocy", title: "Akta Nocy: Ostatni Kurs", sentence: "Śledztwo w pociągu: sprawdzacie trasy, dowody i swoje alibi.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
+];
+
+export function findTvGame(slug: string, aktaCase?: string | null) {
+  return TV_GAMES.find((game) => game.slug === slug && (!game.aktaCase || game.aktaCase === aktaCase)) ?? null;
+}

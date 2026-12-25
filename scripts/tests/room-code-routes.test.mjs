@@ -56,6 +56,8 @@ test("invalid page URLs are rejected before database access", () => {
     "app/gra/tylko-my/[code]/page.tsx",
     "app/gra/va-banque/[code]/page.tsx",
     "app/gra/zakrecone-haslo/[code]/page.tsx",
+    "app/ekran/zakrecone-haslo/[code]/page.tsx",
+    "app/pilot/[code]/page.tsx",
   ]) {
     const code = readFileSync(path, "utf8");
     assert.match(code, /const code = cleanRoomCode\(rawCode\);/, path);
