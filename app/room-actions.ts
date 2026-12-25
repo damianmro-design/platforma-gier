@@ -10,6 +10,7 @@ import {
   lookupPlatformRoom,
   type PlatformRoom,
 } from "@/lib/platform-db";
+import { ReferralHostAccessError } from "@/lib/referral-host-access";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { gamePagePath } from "@/lib/game-paths";
@@ -62,8 +63,8 @@ export async function createRoom(formData: FormData) {
         throw new Error("Nie udało się skonfigurować sprawy Akta Nocy.");
       }
     }
-  } catch {
-    redirect(`${gamePagePath(gameSlug)}?roomError=create-failed`);
+  } catch (error) {
+    redirect(`${gamePagePath(gameSlug)}?roomError=${error instanceof ReferralHostAccessError ? error.reason : "create-failed"}`);
   }
 
   const cookieStore = await cookies();
