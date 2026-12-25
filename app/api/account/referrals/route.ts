@@ -22,7 +22,9 @@ export async function GET(request: Request) {
     if(!ctx.client || !ctx.user) return reply({error:"Program chwilowo niedostępny."},503);
     const {data,error}=await ctx.client.rpc("zagraj_referral_dashboard",{p_user:ctx.user.id});
     if(error || !data) return reply({error:"Nie udało się pobrać poleceń."},503);
-    return reply(data);
+    if(!data.enabled) return reply(data);
+    const notifications=await ctx.client.rpc("zagraj_referral_notifications",{p_user:ctx.user.id});
+    return reply({...data,notifications:notifications.error?null:notifications.data});
   } catch {return reply({error:"Program chwilowo niedostępny."},503);}
 }
 export async function POST(request: Request) {
@@ -31,6 +33,12 @@ export async function POST(request: Request) {
     if("error" in ctx && ctx.error) return ctx.error;
     if(!ctx.client || !ctx.user) return reply({error:"Program chwilowo niedostępny."},503);
     const body=await request.json().catch(()=>null);
+    if(body?.action==="read-notification") {
+      if(typeof body.id!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)) return reply({error:"Nieprawidłowe powiadomienie."},400);
+      const {data,error}=await ctx.client.rpc("zagraj_read_referral_notification",{p_user:ctx.user.id,p_referral:body.id});
+      if(error) return reply({error:"Nie udało się zapisać powiadomienia."},503);
+      return data===true?reply({result:"read"}):reply({error:"Nie znaleziono powiadomienia."},404);
+    }
     if(typeof body?.slug!=="string" || !/^[a-z0-9-]{1,80}$/.test(body.slug)) return reply({error:"Nieprawidłowa gra."},400);
     const {data,error}=await ctx.client.rpc("zagraj_redeem_game_key",{p_user:ctx.user.id,p_slug:body.slug});
     if(error) return reply({error:"Nie udało się odblokować gry."},503);
