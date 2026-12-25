@@ -229,7 +229,7 @@ function GameCard(props: GameCardProps & { owned?: boolean }) {
 
         {props.href ? (
           <span className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 text-sm font-black transition group-hover:brightness-110 ${accent.button}`}>
-            {props.external ? "Uruchom grę" : "Zobacz grę"} <Arrow />
+            {props.owned === false ? "Gra do odblokowania" : props.external ? "Uruchom grę" : "Zobacz grę"} <Arrow />
           </span>
         ) : (
           <span className="mt-5 flex w-full items-center justify-center rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm font-black text-zinc-500">
@@ -244,6 +244,10 @@ function GameCard(props: GameCardProps & { owned?: boolean }) {
 
   if (!props.href) {
     return <article className={className}>{content}</article>;
+  }
+
+  if (props.owned === false) {
+    return <article className={className}>{content}<Link href={`/profil/polecenia?gra=${encodeURIComponent(props.slug)}`} className="mx-5 mb-5 block rounded-xl border border-violet-400/40 p-3 text-center text-sm font-bold text-violet-200">Odblokuj grę</Link><Link href={props.href} className="mx-5 mb-5 block text-center text-xs text-zinc-300">Zobacz grę</Link></article>;
   }
 
   if (props.external) {
