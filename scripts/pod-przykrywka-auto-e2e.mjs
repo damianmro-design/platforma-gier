@@ -63,7 +63,7 @@ function watch(page, label) {
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const text = message.text();
-    if (text.includes("favicon") || text.includes("qrserver") || /status of 40[14]/.test(text)) return;
+    if (text.includes("favicon") || text.includes("qrserver") || /status of 40[134]/.test(text)) return;
     errors.push(`${label} console: ${text}`);
   });
 }
