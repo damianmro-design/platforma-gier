@@ -1,5 +1,5 @@
 -- REVIEW ONLY. Requires referral schema and existing token ledger.
--- Trusted server must independently verify completion and mark referral qualified.
+-- Trusted server must independently verify confirmed registration and mark referral qualified; policy pending approval.
 begin;
 create or replace function public.zagraj_reward_referral(p_referral uuid)
 returns text language plpgsql security invoker set search_path='' as $$
