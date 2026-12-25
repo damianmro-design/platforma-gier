@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const room = await createPlatformRoomServer(gameSlug);
+    const room = await createPlatformRoomServer(gameSlug, accessToken);
 
     if (gameSlug === "akta-nocy") {
       const configured = await configureAktaNocyRoom(
