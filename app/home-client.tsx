@@ -316,16 +316,22 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
   const [catalogLoading, setCatalogLoading] = useState(initialCatalog.length === 0);
   const [catalogError, setCatalogError] = useState("");
   const [ownedGames,setOwnedGames] = useState<Record<string,boolean>>({});
+  const [referralKeys,setReferralKeys] = useState<number|null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const auth = createPartyPlayAuthClient();
+    let generation=0;
     async function refresh(token?:string) {
+      const current=++generation;
       setOwnedGames({});
+      setReferralKeys(null);
       if(!token) return;
       try {
         const response=await fetch("/api/account/referrals",{headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal});
         if(!response.ok) return;
         const data=await response.json();
+        if(current!==generation || controller.signal.aborted) return;
+        if(data.enabled && Number.isInteger(data.keys) && data.keys>=0) setReferralKeys(data.keys);
         if(data.enabled && Array.isArray(data.games) && !controller.signal.aborted) setOwnedGames(Object.fromEntries(data.games.filter((g:{slug?:unknown;owned?:unknown})=>typeof g.slug==="string" && typeof g.owned==="boolean").map((g:{slug:string;owned:boolean})=>[g.slug,g.owned])));
       } catch { /* Catalog remains usable. */ }
     }
@@ -638,6 +644,10 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             </div>
           </div>
 
+          {referralKeys !== null && <div className="mt-6 rounded-2xl border border-violet-400/25 bg-violet-400/10 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div><p className="text-lg font-black text-white">Twoje gry: {Object.values(ownedGames).filter(Boolean).length}/{Object.keys(ownedGames).length}</p><p className="text-sm text-zinc-300">Klucze do wykorzystania: {referralKeys}. Zaproś znajomych i odblokuj więcej gier.</p></div>
+            <Link href="/profil/polecenia" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white">Zaproś i odblokuj</Link>
+          </div>}
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {catalogLoading ? (
               <p className="col-span-full rounded-2xl border border-white/10 bg-white/[.03] p-7 text-sm text-zinc-400">Ładowanie katalogu gier…</p>
