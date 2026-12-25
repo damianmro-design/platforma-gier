@@ -1,10 +1,10 @@
 "use client";
-import type { ReactNode } from "react";
+import type { ReactNode, CSSProperties } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { createRoom } from "@/app/room-actions";
 import { startOnePhoneGame, startTvGame } from "@/app/tv/actions";
 
-export default function ReferralHostForm({children,className,mode="room"}:{children:ReactNode;className?:string;mode?:"room"|"phone"|"tv"}) {
+export default function ReferralHostForm({children,className,style,mode="room"}:{children:ReactNode;className?:string;style?:CSSProperties;mode?:"room"|"phone"|"tv"}) {
   async function submit(data:FormData) {
     try {
       const {data:sessionData}=await createPartyPlayAuthClient().auth.getSession();
@@ -14,5 +14,5 @@ export default function ReferralHostForm({children,className,mode="room"}:{child
     else if(mode==="tv") await startTvGame(data);
     else await createRoom(data);
   }
-  return <form action={submit} className={className}>{children}</form>;
+  return <form action={submit} className={className} style={style}>{children}</form>;
 }
