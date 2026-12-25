@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   configureAktaNocyRoom,
+  configureClpPlayMode,
   configureClpRoom,
   configurePpRoom,
   lookupPlatformRoom,
@@ -36,6 +37,10 @@ export async function createRoom(formData: FormData) {
         cleanClpMode(formData.get("clpMode")),
       );
       if (!configured) throw new Error("Nie udało się wylosować pytań.");
+      if (String(formData.get("clpPlay") ?? "host").trim() === "auto") {
+        const auto = await configureClpPlayMode(room.code, room.host_token, "auto");
+        if (!auto) throw new Error("Nie udało się ustawić gry bez prowadzącego.");
+      }
     }
 
     if (gameSlug === "pod-przykrywka") {

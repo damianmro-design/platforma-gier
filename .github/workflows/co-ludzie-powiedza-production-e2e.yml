@@ -15,6 +15,7 @@ on:
       - "lib/platform-db*"
       - "components/active-game-rejoin-panel.tsx"
       - "scripts/co-ludzie-powiedza-e2e.mjs"
+      - "scripts/co-wy-na-to-auto-e2e.mjs"
       - ".github/workflows/co-ludzie-powiedza-production-e2e.yml"
 
 concurrency:
@@ -109,6 +110,9 @@ jobs:
           CLP_MODE: szybki
         run: node scripts/co-ludzie-powiedza-e2e.mjs
 
+      - name: Run CO WY NA TO bez prowadzącego
+        run: node scripts/co-wy-na-to-auto-e2e.mjs
+
       - name: Show local app log on failure
         if: failure() && github.event_name == 'pull_request'
         run: cat /tmp/clp-pr.log || true
@@ -118,5 +122,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: co-ludzie-powiedza-e2e
-          path: artifacts/co-ludzie-powiedza
+          path: |
+            artifacts/co-ludzie-powiedza
+            artifacts/co-wy-na-to-auto
           if-no-files-found: ignore

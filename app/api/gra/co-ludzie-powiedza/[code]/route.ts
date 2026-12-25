@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import {
   advanceClpPhase,
   getClpHostProgress,
+  getClpPlayMode,
   getClpPlayerAnswers,
   getClpRound1State,
   getClpRound2State,
@@ -77,7 +78,9 @@ export async function GET(
   const rawHostToken = cookieStore.get(`partyplay_host_${code}`)?.value ?? null;
   const playerToken = cookieStore.get(`partyplay_player_${code}`)?.value ?? null;
   const testView = cookieStore.get(`zagraj_test_view_${code}`)?.value ?? "host";
-  const hostToken = testView === "player" || !(await isPlatformRoomHost(code, rawHostToken)) ? null : rawHostToken;
+  // Bez prowadzącego twórca pokoju jest graczem: zawsze dostaje widok gracza.
+  const autoMode = (await getClpPlayMode(code).catch(() => "host")) === "auto";
+  const hostToken = autoMode || testView === "player" || !(await isPlatformRoomHost(code, rawHostToken)) ? null : rawHostToken;
 
   if (room.game_phase === "final" || room.game_phase === "finished") {
     const final = await getClpFinalState(code);

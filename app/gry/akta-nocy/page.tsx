@@ -70,7 +70,7 @@ export default async function AktaNocyPage() {
           </p>
 
             <div className="mt-7 flex flex-wrap gap-2 text-xs font-bold text-orange-50/70">
-              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🎤 Apartament 214: z prowadzącym", "🤖 Ostatni Kurs: także bez prowadzącego"].map((item) => (
+              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🎤 Apartament 214: z prowadzącym", "🤖 Obie sprawy: także bez prowadzącego"].map((item) => (
                 <span key={item} className="rounded-full border border-orange-100/10 bg-black/20 px-3 py-2">
                   {item}
                 </span>

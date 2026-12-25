@@ -120,7 +120,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "tags": [
       "typowe odpowiedzi",
       "drużynowa",
-      "wymagany prowadzący"
+      "z prowadzącym lub bez"
     ],
     "external": false,
     "slug": "co-ludzie-powiedza",

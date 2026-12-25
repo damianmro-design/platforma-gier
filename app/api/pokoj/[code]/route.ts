@@ -7,6 +7,7 @@ import {
   assignPlatformTeams,
   getAktaNocyRoomConfig,
   getPpRoomMode,
+  getClpPlayMode,
   getPlatformPlayer,
   getPlatformRecoveryCode,
   joinPlatformRoom,
@@ -61,7 +62,7 @@ export async function GET(_request: Request, context: RouteContext) {
     }
   }
 
-  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests, ppMode] = await Promise.all([
+  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests, ppMode, clpPlayMode] = await Promise.all([
     listPlatformLobby(code),
     playerToken ? getPlatformPlayer(code, playerToken) : Promise.resolve(null),
     playerToken ? getPlatformRecoveryCode(code, playerToken) : Promise.resolve(null),
@@ -72,6 +73,7 @@ export async function GET(_request: Request, context: RouteContext) {
       ? listPlatformRejoinRequests(code, hostToken)
       : Promise.resolve([]),
     room.game_slug === "pod-przykrywka" ? getPpRoomMode(code).catch(() => "host" as const) : Promise.resolve(null),
+    room.game_slug === "co-ludzie-powiedza" ? getClpPlayMode(code).catch(() => "host" as const) : Promise.resolve(null),
   ]);
 
   const response = NextResponse.json({
@@ -83,6 +85,7 @@ export async function GET(_request: Request, context: RouteContext) {
       aktaCase: aktaConfig?.case_key ?? null,
       aktaMode: aktaConfig?.play_mode ?? null,
       ppMode,
+      clpPlayMode,
     },
     players,
     currentPlayerId: currentPlayer?.id ?? null,

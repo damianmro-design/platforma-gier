@@ -1,8 +1,9 @@
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { lookupPlatformRoom } from "@/lib/platform-db";
+import { getClpPlayMode, lookupPlatformRoom } from "@/lib/platform-db";
 import GameClient from "./game-client";
+import ClpGrasOverlay from "./gras-overlay";
 
 type GamePageProps = {
   params: Promise<{ code: string }>;
@@ -28,6 +29,21 @@ export default async function CoLudziePowiedzaGamePage({ params }: GamePageProps
 
   if (!hostToken && !playerToken) {
     redirect(`/pokoj/${code}`);
+  }
+
+  const playMode = await getClpPlayMode(code).catch(() => "host" as const);
+  // Bez prowadzącego twórca pokoju musi dołączyć jako gracz.
+  if (playMode === "auto" && !playerToken) {
+    redirect(`/pokoj/${code}`);
+  }
+
+  if (playMode === "auto") {
+    return (
+      <>
+        <ClpGrasOverlay code={code} />
+        <GameClient code={code} />
+      </>
+    );
   }
 
   return <GameClient code={code} />;

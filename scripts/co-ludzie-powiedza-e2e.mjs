@@ -129,6 +129,7 @@ try {
   const title = ((await host.locator("h1").first().textContent()) || "").replace(/\s+/g, "").toUpperCase();
   assert(title.includes("COWYNATO?"), `Nieprawidłowa strona startowa: ${title}`);
   await host.locator(`input[name="clpMode"][value="${quick ? "szybki" : "wieczor"}"]`).check({ force: true });
+  await host.locator('input[name="clpPlay"][value="host"]').check({ force: true });
   await host.getByText(quick ? "⏱ 20–30 min" : "⏱ 45–75 min", { exact: true }).waitFor({ timeout: 5000 });
   await host.locator('input[name="clpPack"][value="sylwester"]').check({ force: true });
   await host.getByRole("button", { name: "Utwórz pokój", exact: true }).click();

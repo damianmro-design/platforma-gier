@@ -13,13 +13,13 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
   "co-ludzie-powiedza": {
     players: "4–14 graczy",
     time: "20–30 min (Szybki) lub 45–75 min (Wielki wieczór)",
-    host: "Wymagany: +1 osoba, która nie gra, tylko prowadzi teleturniej ze swojego urządzenia",
-    screen: "Zalecany: TV lub laptop, na którym prowadzący pokazuje pytania i wyniki całej grupie",
+    host: "Do wyboru: bez prowadzącego (grają wszyscy, rundy prowadzi Graś) albo z prowadzącym (+1 osoba, która nie gra)",
+    screen: "Z prowadzącym: zalecany TV lub laptop z tablicą wyników. Bez prowadzącego: wystarczą telefony",
     phones: "Każdy gracz potrzebuje własnego telefonu",
     privacy: "Tak, część odpowiedzi i głosowań jest prywatna",
-    control: "Prowadzący uruchamia kolejne etapy",
+    control: "Z prowadzącym etapy uruchamia prowadzący. Bez prowadzącego Graś przechodzi dalej po odsłonięciu wyników",
     steps: [
-      "Wybierzcie tryb i paczkę pytań. Jedna osoba tworzy pokój i zostaje prowadzącym. Prowadzący nie gra i nie wlicza się do liczby graczy.",
+      "Wybierzcie tryb, paczkę pytań i to, kto prowadzi. Z prowadzącym twórca pokoju nie gra; bez prowadzącego twórca też dołącza jako gracz.",
       "Pozostali dołączają telefonami i oznaczają gotowość.",
       "Podzielcie graczy na 2 drużyny.",
       "W rundach prywatnych patrzcie tylko na własne telefony, a w pozostałych momentach śledźcie wspólny ekran.",

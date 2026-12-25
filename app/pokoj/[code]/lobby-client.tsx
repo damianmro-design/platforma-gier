@@ -22,6 +22,7 @@ type LobbyState = {
     aktaCase?: "apartament-214" | "ostatni-kurs" | null;
     aktaMode?: "host" | "auto" | null;
     ppMode?: "host" | "auto" | null;
+    clpPlayMode?: "host" | "auto" | null;
   };
   players: Player[];
   currentPlayerId: string | null;
@@ -164,7 +165,7 @@ export default function LobbyClient({ code }: { code: string }) {
       !data ||
       data.currentPlayerId ||
       data.room.status !== "lobby" ||
-      (data.isHost && (data.room.isTest || !(["zakrecone-haslo", "tylko-my", "va-banque", "szyfr"].includes(data.room.gameSlug) || (data.room.gameSlug === "pod-przykrywka" && data.room.ppMode === "auto")))) ||
+      (data.isHost && (data.room.isTest || !(["zakrecone-haslo", "tylko-my", "va-banque", "szyfr"].includes(data.room.gameSlug) || (data.room.gameSlug === "pod-przykrywka" && data.room.ppMode === "auto") || (data.room.gameSlug === "co-ludzie-powiedza" && data.room.clpPlayMode === "auto")))) ||
       autoJoinAttempted.current
     ) {
       return;
@@ -540,6 +541,16 @@ export default function LobbyClient({ code }: { code: string }) {
       )}
 
       {error && <div className="lobby-error">{error}</div>}
+
+      {isCoLudzie && data?.room.clpPlayMode === "auto" && (
+        <section className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200/15 bg-amber-950/10 p-4">
+          <Gras game="co-ludzie-powiedza" size={56} mood="happy" />
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-300/80">CO WY NA TO?</span>
+            <strong className="mt-1 block text-sm text-amber-50/90">Bez prowadzącego · Graś prowadzi rundy, a Ty też grasz</strong>
+          </div>
+        </section>
+      )}
 
       {isUndercoverGame && (
         <section className="mb-4 flex items-center gap-3 rounded-2xl border border-cyan-200/15 bg-cyan-950/20 p-4">

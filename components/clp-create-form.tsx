@@ -7,6 +7,7 @@ import { CLP_MODES, CLP_PACKS, type ClpModeKey } from "@/lib/co-wy-na-to-packs";
 /** Wybór trybu i paczki. Czas i liczba rund nad formularzem zależą od trybu. */
 export default function ClpCreateForm() {
   const [mode, setMode] = useState<ClpModeKey>("szybki");
+  const [play, setPlay] = useState<"host" | "auto">("auto");
   const current = CLP_MODES.find((item) => item.key === mode) ?? CLP_MODES[0];
 
   return (
@@ -17,7 +18,7 @@ export default function ClpCreateForm() {
         <span>👥 4–14 graczy</span>
         <span>⭐ najlepiej 6–10</span>
         <span>🏆 2 drużyny</span>
-        <span>🎤 wymagany prowadzący</span>
+        <span>{play === "auto" ? "🤖 bez prowadzącego, prowadzi Graś" : "🎤 z prowadzącym"}</span>
       </div>
 
       <div className="survey-actions">
@@ -39,6 +40,21 @@ export default function ClpCreateForm() {
                 <small>{item.time}, {item.rounds}</small>
               </label>
             ))}
+          </fieldset>
+          <fieldset className="clp-pack-picker clp-mode-picker">
+            <legend>Kto prowadzi?</legend>
+            <label>
+              <input type="radio" name="clpPlay" value="auto" checked={play === "auto"} onChange={() => setPlay("auto")} />
+              <span aria-hidden="true">🤖</span>
+              <strong>Gra bez prowadzącego</strong>
+              <small>Grają wszyscy, Graś prowadzi rundy na telefonach</small>
+            </label>
+            <label>
+              <input type="radio" name="clpPlay" value="host" checked={play === "host"} onChange={() => setPlay("host")} />
+              <span aria-hidden="true">🎤</span>
+              <strong>Gra z prowadzącym</strong>
+              <small>+1 osoba nie gra i prowadzi teleturniej na TV</small>
+            </label>
           </fieldset>
           <fieldset className="clp-pack-picker">
             <legend>Wybierz paczkę pytań</legend>

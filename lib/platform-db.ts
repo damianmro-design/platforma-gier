@@ -1884,6 +1884,26 @@ export async function isClpQuickRoom(code: string) {
   return data === "szybki";
 }
 
+export type ClpPlayMode = "host" | "auto";
+
+export async function configureClpPlayMode(code: string, hostToken: string, playMode: ClpPlayMode) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("configure_clp_play_mode", {
+    p_code: code,
+    p_host_token: hostToken,
+    p_play_mode: playMode,
+  });
+  if (error) throw new Error(error.message);
+  return Boolean(data);
+}
+
+export async function getClpPlayMode(code: string): Promise<ClpPlayMode> {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("get_clp_play_mode", { p_code: code });
+  if (error) throw new Error(error.message);
+  return data === "auto" ? "auto" : "host";
+}
+
 export async function configureAktaNocyRoom(
   code: string,
   hostToken: string,
