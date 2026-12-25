@@ -6,6 +6,7 @@ import FramedAvatar from "@/components/framed-avatar";
 import ProfileFramePicker from "@/components/profile-frame-picker";
 import PublicProfileEditor from "@/components/public-profile-editor";
 import TokenWallet from "@/components/token-wallet";
+import ReferralProfileCard from "@/components/referral-profile-card";
 import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -448,6 +449,7 @@ export default function ProfilePage() {
           </div>
 
           {tab === "przeglad" && (<>
+            <ReferralProfileCard />
           {platformStats?.progression && (
             <div className="mt-7 rounded-3xl border border-violet-300/18 bg-gradient-to-br from-violet-400/[.08] via-fuchsia-400/[.04] to-cyan-300/[.05] p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
