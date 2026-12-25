@@ -3,6 +3,7 @@ import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+const STATUS_LABELS: Record<string,string> = {pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"};
 type Dashboard={enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
 async function request(slug?:string){
  const {data}=await createPartyPlayAuthClient().auth.getSession();
@@ -23,7 +24,7 @@ export default function ReferralsPage(){
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
- async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");setData(await request());}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
+ async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");try{setData(await request());}catch{setNotice("Gra odblokowana. Odśwież stronę, aby zobaczyć aktualne saldo.");}}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
  <Link href="/profil" className="text-sm text-violet-300">← Wróć do profilu</Link>
  <h1 className="text-3xl font-black">Zaproś do gry!</h1>
@@ -35,6 +36,7 @@ export default function ReferralsPage(){
  <p className="text-zinc-300">Zaproś znajomych i rozbuduj swoją kolekcję gier.</p>
  <div className="grid grid-cols-3 gap-2">{[["Polecenia",data.counts.total],["Skuteczne",data.counts.rewarded],["Klucze",data.keys]].map(([label,value])=><div key={label} className="rounded-2xl bg-[#24203c] p-3"><strong className="block text-2xl">{value}</strong><span className="text-xs">{label}</span></div>)}</div>
  <label className="block text-sm" htmlFor="ref-link">Twój link polecający</label><input id="ref-link" readOnly value={link} onFocus={e=>e.target.select()} className="w-full rounded-xl bg-[#16182a] p-3"/>
+ <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}catch{setNotice("Zaznacz i skopiuj link ręcznie.");}}} className="w-full rounded-xl border border-violet-400 p-3">Kopiuj link</button>
  <button onClick={share} className="w-full rounded-xl bg-violet-700 p-3 font-bold">Udostępnij link</button>
  <button type="button" aria-expanded={showQr} onClick={()=>setShowQr(v=>!v)} className="w-full rounded-xl border border-violet-400 p-3">{showQr?"Ukryj kod QR":"Pokaż kod QR"}</button>
  {qrImage&&<section className="rounded-2xl bg-white p-4 text-center text-black"><h2 className="font-bold">Zeskanuj i dołącz do zaGRAj!</h2><img src={qrImage} alt="Kod QR indywidualnego linku polecającego" className="mx-auto h-auto w-full max-w-[280px]" /><p className="break-all text-xs">{link}</p></section>}
@@ -43,7 +45,7 @@ export default function ReferralsPage(){
  {selected&&<section className="rounded-xl border border-violet-400 p-4"><p>Odblokować {data.games.find(g=>g.slug===selected)?.title} za 1 Klucz?</p><div className="mt-3 flex gap-3"><button disabled={busy} onClick={()=>setSelected(null)}>Anuluj</button><button disabled={busy} onClick={redeem} className="rounded-lg bg-violet-700 p-2">Potwierdź</button></div></section>}
  <h2 className="text-xl font-bold">Historia poleceń</h2>
  <p className="text-sm text-zinc-400">Oczekujące: {data.counts.pending}</p>
- {data.history.length===0?<p>Nie masz jeszcze poleceń.</p>:data.history.map((h,i)=><div key={i} className="flex justify-between rounded-xl bg-[#16182a] p-3"><time>{new Date(h.created_at).toLocaleDateString("pl-PL")}</time><span>{{pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"}[h.status]||h.status}</span></div>)}
+ {data.history.length===0?<p>Nie masz jeszcze poleceń.</p>:data.history.map((h,i)=><div key={i} className="flex justify-between rounded-xl bg-[#16182a] p-3"><time>{new Date(h.created_at).toLocaleDateString("pl-PL")}</time><span>{STATUS_LABELS[h.status]||h.status}</span></div>)}
  </>}
  </section></main>;
 }
