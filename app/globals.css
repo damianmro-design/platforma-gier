@@ -5458,3 +5458,8 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--line); }
 .survey-board > span { text-align: center; }
 .survey-stage .bubble-a { transform: translate(-6px, -44px) rotate(-8deg); }
 @media (max-width: 620px) { .survey-actions form:has(.clp-pack-picker) button { width: 100%; } }
+
+/* Graś, wirtualny asystent: delikatne podskakiwanie */
+@keyframes gras-bob { from { transform: translateY(4px); } to { transform: translateY(0); } }
+.gras-bob { animation: gras-bob 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .gras-bob { animation: none; } }

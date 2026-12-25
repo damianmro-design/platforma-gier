@@ -28,16 +28,16 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
   "pod-przykrywka": {
     players: "6–14 graczy",
     time: "45–75 min",
-    host: "Wymagany: +1 osoba, która nie gra i nie wie, kto jest Oszustem",
-    screen: "Zalecany: TV lub laptop, na którym wszyscy widzą odpowiedzi, dyskusję i werdykt",
+    host: "Do wyboru: z prowadzącym (+1 osoba, która nie gra i nie wie, kto jest Oszustem) albo bez prowadzącego, gdy misje prowadzi Graś",
+    screen: "Z prowadzącym: zalecany TV lub laptop. Bez prowadzącego: niepotrzebny, wszystko widać na telefonach",
     phones: "Każdy gracz potrzebuje własnego telefonu",
     privacy: "Tak, role, hasła i głosy są prywatne",
-    control: "Prowadzący steruje tempem i kolejnymi fazami",
+    control: "Z prowadzącym tempo ustala prowadzący. Bez prowadzącego Graś sam przechodzi do kolejnych faz, a twórca pokoju może przyspieszyć lub dodać czas",
     steps: [
-      "Jedna osoba tworzy pokój i prowadzi grę. Prowadzący nie gra i nie wlicza się do liczby graczy.",
-      "Każdy gracz dołącza na własnym telefonie.",
-      "Po starcie nie pokazujcie ekranów innym, każdy dostaje prywatne informacje.",
-      "Gdy gra prosi o dyskusję lub werdykt, odłóżcie telefony i patrzcie na wspólny ekran.",
+      "Wybierz tryb: „Gra z prowadzącym” albo „Gra bez prowadzącego”.",
+      "Z prowadzącym: twórca pokoju prowadzi grę i nie wlicza się do graczy. Bez prowadzącego: twórca pokoju też jest graczem.",
+      "Każdy gracz dołącza na własnym telefonie. Po starcie nie pokazujcie ekranów innym.",
+      "Gdy gra prosi o dyskusję lub werdykt, odłóżcie telefony i rozmawiajcie przy stole.",
     ],
   },
   "akta-nocy": {
