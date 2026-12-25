@@ -108,6 +108,8 @@ function watch(page, label) {
     if (response.status() < 400) return;
     const url = response.url();
     if (url.includes("favicon") || url.includes("qrserver.com")) return;
+    // Nagrania lektora (miejsca na pliki MP3) mogą jeszcze nie istnieć: gra działa bez nich.
+    if (url.includes("/akta-nocy/audio/") && response.status() === 404) return;
     if (url.startsWith(baseURL) || response.status() >= 500) {
       errors.push(`${label} HTTP ${response.status()}: ${url}`);
     }
