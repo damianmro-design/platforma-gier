@@ -43,3 +43,15 @@ export async function openTvCode(formData: FormData) {
   if (!room) redirect("/tv/kod?blad=kod");
   redirect(room.game_slug === "zakrecone-haslo" ? `/ekran/zakrecone-haslo/${code}` : `/ekran/gra/${code}`);
 }
+
+// Prowadzący zaczyna na telefonie, a telewizor dołącza kodem.
+export async function startOnePhoneGame() {
+  let room;
+  try {
+    room = await createPlatformRoomServer("zakrecone-haslo");
+  } catch {
+    redirect("/gry/zakrecone-haslo?roomError=create-failed");
+  }
+  (await cookies()).set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
+  redirect(`/pilot/${room.code}?kod=1`);
+}

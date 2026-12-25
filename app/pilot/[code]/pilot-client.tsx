@@ -4,7 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useScreenAwake, useZhRoom } from "@/lib/use-zh-room";
 import { ZH_ALPHABET, ZH_VOWELS, type ZhGameState } from "@/lib/zakrecone-haslo";
 import { checkPlayerNames } from "@/lib/zakrecone-haslo-names.mjs";
-import { ZH_TV_RULES } from "@/lib/tv-games";
+import { ZH_ONE_PHONE_RULE, ZH_TV_RULES } from "@/lib/tv-games";
 import { beforeFirstSpin, rankPlayers } from "@/lib/zakrecone-haslo-view";
 
 // Serwer przyjmuje kolejny ruch 7,2 s po zakręceniu, więc przyciski wracają tuż po tym czasie.
@@ -38,7 +38,7 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function PlayersForm({ busy, error, send }: { busy: boolean; error: string; send: Send }) {
+function PlayersForm({ tvCode, busy, error, send }: { tvCode: string; busy: boolean; error: string; send: Send }) {
   const [names, setNames] = useState(["", "", ""]);
   const [problem, setProblem] = useState("");
 
@@ -66,9 +66,14 @@ function PlayersForm({ busy, error, send }: { busy: boolean; error: string; send
 
   return (
     <Shell>
-      <p className="font-bold text-[#ffd23f]">Telefon połączony</p>
+      {tvCode ? (
+        <div className="mb-6 rounded-2xl bg-[#ffd23f] p-4 text-[#170b36]">
+          <p className="font-bold leading-6">Na telewizorze otwórz <b className="font-black">zagraj.fun/tv</b>, wybierz „Mam kod gry” i wpisz:</p>
+          <p className="mt-1 text-5xl font-black tracking-[.14em]">{tvCode}</p>
+        </div>
+      ) : <p className="font-bold text-[#ffd23f]">Telefon połączony</p>}
       <h1 className="mt-1 text-4xl font-black leading-none tracking-tighter">Kto dziś gra?</h1>
-      <p className="mt-3 leading-6 text-[#d9ccff]">Wpisz imiona w kolejności, w jakiej siedzicie. Siebie też, bo prowadzący gra razem ze wszystkimi.</p>
+      <p className="mt-3 leading-6 text-[#d9ccff]">Wpisz imiona w kolejności, w jakiej siedzicie. Siebie też, bo prowadzący gra razem ze wszystkimi. Reszta nie potrzebuje telefonów.</p>
 
       <form onSubmit={submit} className="mt-6 flex flex-1 flex-col">
         <ol className="space-y-2.5">
@@ -188,7 +193,7 @@ function Turn({ game, busy, send }: { game: ZhGameState; busy: boolean; send: Se
   if (game.mode === "choose_letter") {
     return (
       <>
-        <p className="mb-4 text-lg font-extrabold">Na kole {game.wheel?.label}. Wybierzcie spółgłoskę:</p>
+        <p className="mb-4 text-lg font-extrabold">Na kole {game.wheel?.label}. Jaką spółgłoskę mówi {active.displayName}?</p>
         <LetterPicker letters={CONSONANTS} used={game.usedLetters} busy={busy} onPick={(letter) => act({ action: "letter", letter })} />
         <button type="button" disabled={busy} onClick={() => setPanel("solve")} className={`${SECONDARY} mt-3`}>Zgaduję całe hasło</button>
       </>
@@ -216,7 +221,7 @@ function RulesList() {
   return (
     <>
       <ol className="mt-4 list-decimal space-y-3 pl-6 text-lg leading-7 marker:font-black marker:text-[#ffd23f]">
-        {ZH_TV_RULES.steps.map((step) => <li key={step}>{step}</li>)}
+        {[ZH_ONE_PHONE_RULE, ...ZH_TV_RULES.steps].map((step) => <li key={step}>{step}</li>)}
       </ol>
       <p className="mt-4 text-lg font-bold leading-7 text-[#ffd23f]">{ZH_TV_RULES.win}</p>
     </>
@@ -247,7 +252,7 @@ function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameStat
         <p className="font-bold text-[#ffd23f]">Koniec gry</p>
         <h1 className="mt-1 text-4xl font-black leading-none tracking-tighter">Wyniki</h1>
         <div className="mt-6"><Scores game={game} /></div>
-        <p className="mt-8 rounded-2xl bg-[#2f1a66] p-5 text-lg font-bold leading-7">Gracie jeszcze raz? Zeskanuj nowy kod QR z telewizora. Imiona będą już wpisane.</p>
+        <p className="mt-8 rounded-2xl bg-[#2f1a66] p-5 text-lg font-bold leading-7">Gracie jeszcze raz? Zeskanuj nowy kod QR z telewizora. Imiona będą już wpisane. Nie ma kodu? Kliknij na telewizorze „Nowa gra”.</p>
       </Shell>
     );
   }
@@ -321,7 +326,7 @@ function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameStat
   );
 }
 
-export default function PilotClient({ code }: { code: string }) {
+export default function PilotClient({ code, showCode }: { code: string; showCode: boolean }) {
   const [paired, setPaired] = useState(false);
   const [pairError, setPairError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -378,7 +383,7 @@ export default function PilotClient({ code }: { code: string }) {
   if (room.status === "unpaired") return <Notice title="Zeskanuj kod QR">Otwórz aparat i skieruj go na kod widoczny na telewizorze.</Notice>;
   if (room.status === "gone") return <Notice title="Ta gra już wygasła">Otwórz na telewizorze zagraj.fun/tv i zeskanuj nowy kod.</Notice>;
   if (room.status === "loading") return <Notice title="Łączymy telefon…">To potrwa chwilę.</Notice>;
-  if (!room.game || !room.latest) return <PlayersForm busy={busy} error={error} send={send} />;
+  if (!room.game || !room.latest) return <PlayersForm tvCode={showCode ? code : ""} busy={busy} error={error} send={send} />;
 
   return (
     <Game

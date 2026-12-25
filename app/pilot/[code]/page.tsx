@@ -5,9 +5,9 @@ import PilotClient from "./pilot-client";
 
 export const metadata: Metadata = { title: "Pilot prowadzącego | zaGRAj" };
 
-export default async function PilotPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function PilotPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ kod?: string }> }) {
   const { code: rawCode } = await params;
   const code = cleanRoomCode(rawCode);
   if (!code) notFound();
-  return <PilotClient code={code} />;
+  return <PilotClient code={code} showCode={Boolean((await searchParams).kod)} />;
 }

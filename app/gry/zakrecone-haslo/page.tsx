@@ -6,6 +6,7 @@ import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createRoom } from "../../room-actions";
+import { startOnePhoneGame } from "../../tv/actions";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,32 +49,33 @@ export default async function ZakreconeHasloPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2 text-xs font-black">
-            {["👥 3–12 graczy", "⏱ 20–35 min", "🏆 każdy gra na siebie", "🧠 6 haseł", "🤖 bez prowadzącego"].map((item) => (
+            {["👥 3–12 graczy", "⏱ 20–35 min", "🏆 każdy gra na siebie", "🧠 6 haseł", "📱 wystarczy jeden telefon"].map((item) => (
               <span key={item} className="rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-zinc-300">{item}</span>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <form action={startOnePhoneGame} className="mt-8 max-w-xl">
+            <button
+              type="submit"
+              className="w-full rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-7 py-5 text-lg! font-black! shadow-[0_18px_55px_rgba(139,92,246,.3)] transition hover:brightness-110"
+            >
+              Graj z jednym telefonem →
+            </button>
+            <p className="mt-3 text-sm leading-6 text-zinc-300">
+              Ty prowadzisz i wpisujesz litery, a reszta mówi je na głos i patrzy na telewizor. Na telewizorze otwórz <Link href="/tv" className="font-black text-white underline">zagraj.fun/tv</Link>.
+            </p>
+          </form>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <form action={createRoom}>
               <input type="hidden" name="gameSlug" value="zakrecone-haslo" />
-              <button
-                type="submit"
-                className="w-full rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-7 py-4 text-sm font-black shadow-[0_18px_55px_rgba(139,92,246,.3)] transition hover:brightness-110 sm:w-auto"
-              >
-                Utwórz pokój →
+              <button type="submit" className="w-full rounded-2xl border border-white/12 bg-white/[.04] px-7 py-4 text-sm font-black text-zinc-300 sm:w-auto">
+                Każdy na swoim telefonie
               </button>
             </form>
             <a href="#zasady" className="inline-flex items-center justify-center rounded-2xl border border-white/12 bg-white/[.04] px-7 py-4 text-sm font-black text-zinc-300">
               Jak gramy?
             </a>
           </div>
-          <Link href="/tv" className="mt-4 flex max-w-xl items-center gap-4 rounded-2xl border border-[#ffd23f]/40 bg-[#ffd23f]/10 p-4 transition hover:bg-[#ffd23f]/15">
-            <span className="text-3xl" aria-hidden="true">📺</span>
-            <span>
-              <strong className="block text-base font-black text-[#ffd23f]">Graj na telewizorze jednym telefonem</strong>
-              <span className="mt-0.5 block text-sm leading-6 text-zinc-300">Otwórz zagraj.fun/tv na telewizorze i zeskanuj QR. Prowadzący gra i steruje za wszystkich.</span>
-            </span>
-          </Link>
           <TestGameButton gameSlug="zakrecone-haslo" className="mt-4" />
         </div>
 

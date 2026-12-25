@@ -5,7 +5,7 @@ import { useZhSoundEffects } from "@/app/gra/zakrecone-haslo/[code]/game-client"
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
 import { useScreenAwake, useZhRoom } from "@/lib/use-zh-room";
 import { ZH_ALPHABET, ZH_VOWELS, ZH_WHEEL_SEGMENTS, type ZhGameState, type ZhLastEvent } from "@/lib/zakrecone-haslo";
-import { ZH_TV_RULES } from "@/lib/tv-games";
+import { ZH_ONE_PHONE_RULE, ZH_TV_RULES } from "@/lib/tv-games";
 import { beforeFirstSpin, isWheelEvent, rankPlayers, scoreOf } from "@/lib/zakrecone-haslo-view";
 import { QrCode, RulesToRead, Stage, type Qr } from "@/components/tv/stage";
 import TvLobby from "@/components/tv/tv-lobby";
@@ -133,7 +133,7 @@ function Wheel({ event, center }: { event: ZhLastEvent; center: string }) {
 function describe(event: ZhLastEvent) {
   const name = event?.playerName ?? "Gracz";
   switch (event?.type) {
-    case "spin": return `Na kole ${event.label}. Jaka spółgłoska?`;
+    case "spin": return `Na kole ${event.label}. Powiedz spółgłoskę na głos!`;
     case "bankrupt": return `Bankrut! ${name} traci punkty z tej rundy.`;
     case "pass": return `Pas! ${name} oddaje kolejkę.`;
     case "letter": return event.correct
@@ -274,8 +274,8 @@ function Results({ code, game, rematch }: { code: string; game: ZhGameState; rem
 }
 
 // pairing: telewizor sam założył grę i steruje nią jeden telefon.
-// join: pokój powstał na telefonie, a każdy gracz ma własne urządzenie.
-export default function TvScreen({ code, pairing, join }: { code: string; pairing: Qr | null; join: Qr }) {
+// Bez pairing: gra powstała na telefonie, a telewizor włączył ją kodem i tylko ją pokazuje.
+export default function TvScreen({ code, pairing }: { code: string; pairing: Qr | null }) {
   const room = useZhRoom(pairing ? `/api/pilot/${code}` : `/api/gra/zakrecone-haslo/${code}?display=1`, 1000, SPIN_HOLD_MS);
   const [changingPhone, setChangingPhone] = useState(false);
   useScreenAwake();
@@ -291,7 +291,7 @@ export default function TvScreen({ code, pairing, join }: { code: string; pairin
     );
   }
 
-  if (!pairing && !room.game) return <TvLobby code={code} title="Zakręcone Hasło" join={join} pairing={null} />;
+  if (!pairing && !room.game) return <TvLobby code={code} title="Zakręcone Hasło" pairing={null} />;
 
   return (
     <Stage>
@@ -305,7 +305,7 @@ export default function TvScreen({ code, pairing, join }: { code: string; pairin
             <p className={styles.kicker}>Zakręcone Hasło</p>
             <h1 className={styles.pairingTitle}>Połącz jeden telefon i grajcie razem</h1>
             <PairingSteps />
-            <p className={styles.note}>Telefon trzyma prowadzący. On też gra. Pozostali patrzą na telewizor.</p>
+            <p className={styles.note}>Telefon trzyma prowadzący. On też gra. Pozostali mówią litery i hasła na głos.</p>
             <a className={styles.textLink} href="/tv/kod">Mam już kod gry z telefonu</a>
             <a className={styles.textLink} href="/tv">Wybierz inną grę</a>
           </div>
@@ -314,7 +314,11 @@ export default function TvScreen({ code, pairing, join }: { code: string; pairin
       )}
 
       {room.latest && beforeFirstSpin(room.latest) && (
-        <RulesToRead {...ZH_TV_RULES} footer={pairing ? "Po przeczytaniu kliknij przycisk na telefonie." : "Po przeczytaniu pierwsza osoba kręci kołem na swoim telefonie."} />
+        <RulesToRead
+          steps={pairing ? [ZH_ONE_PHONE_RULE, ...ZH_TV_RULES.steps] : ZH_TV_RULES.steps}
+          win={ZH_TV_RULES.win}
+          footer="Po przeczytaniu zakręćcie kołem na telefonie."
+        />
       )}
 
       {changingPhone && pairing && (

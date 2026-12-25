@@ -11,7 +11,7 @@ type Player = { id: string; display_name: string; avatar: string; ready: boolean
 
 // Poczekalnia na telewizorze. Gdy gra rusza, przechodzi pod gameHref (jeśli jest podany).
 // Gdy wszyscy są gotowi, kody QR ustępują miejsca zasadom, a start czeka na kliknięcie prowadzącego.
-export default function TvLobby({ code, title, join, pairing, gameHref, minPlayers = 0, rules }: { code: string; title: string; join: Qr; pairing: Qr | null; gameHref?: string; minPlayers?: number; rules?: TvRules }) {
+export default function TvLobby({ code, title, join, pairing, gameHref, minPlayers = 0, rules }: { code: string; title: string; join?: Qr; pairing: Qr | null; gameHref?: string; minPlayers?: number; rules?: TvRules }) {
   const [players, setPlayers] = useState<Player[]>([]);
   const [gone, setGone] = useState(false);
   useScreenAwake();
@@ -64,7 +64,14 @@ export default function TvLobby({ code, title, join, pairing, gameHref, minPlaye
               <a className={styles.small} href="/tv">Inna gra</a>
             </span>
           </header>
-          <section className={styles.lobby}>
+          {!join && (
+            <section className={styles.waiting}>
+              <p className={styles.kicker}>Telewizor połączony z grą {code}</p>
+              <h1 className={styles.pairingTitle}>{players.length ? "Zaraz zaczynamy" : "Prowadzący wpisuje imiona na telefonie"}</h1>
+              <p className={styles.note}>{players.length ? "Gra ruszy, gdy wszyscy klikną „Gotowy”." : "Pozostali odkładają telefony i patrzą tutaj. Gra pojawi się sama."}</p>
+            </section>
+          )}
+          <section className={join ? styles.lobby : styles.lobbyEmpty}>
             {pairing && (
               <div className={styles.lobbyCard}>
                 <h1>1. Prowadzący</h1>
@@ -72,18 +79,18 @@ export default function TvLobby({ code, title, join, pairing, gameHref, minPlaye
                 <p>Jedna osoba skanuje ten kod i steruje grą z telefonu.</p>
               </div>
             )}
-            <div className={styles.lobbyCard}>
-              <h1>{pairing ? "2. Gracze" : "Dołączcie do gry"}</h1>
+            {join && <div className={styles.lobbyCard}>
+              <h1>2. Gracze</h1>
               <QrCode qr={join} className={styles.qrLobby} label="Kod QR dla graczy" />
               <p>Każdy gracz skanuje ten kod i klika „Gotowy”. Kod gry: <b className={styles.code}>{code}</b></p>
-            </div>
+            </div>}
           </section>
           <section className={styles.joined} aria-live="polite">
             {players.length ? players.map((player) => (
               <span key={player.id} className={player.ready ? styles.joinedReady : styles.joinedPlayer}>
                 <PartyPlayAvatar id={player.avatar} size={44} />{player.display_name}
               </span>
-            )) : <span>Czekamy na pierwszego gracza…</span>}
+            )) : join && <span>Czekamy na pierwszego gracza…</span>}
           </section>
         </>
       )}

@@ -4,6 +4,9 @@ import { APARTAMENT_214_RULES, OSTATNI_KURS_RULES } from "@/lib/akta-nocy-rules"
 // Zasady do przeczytania na głos przed grą: krótkie zdania, bez żargonu.
 export type TvRules = { steps: string[]; win: string };
 
+// Dotyczy tylko gry z jednym telefonem, więc wspólny ekran dodaje to zdanie osobno.
+export const ZH_ONE_PHONE_RULE = "W swojej kolejce mówisz literę albo hasło na głos. Prowadzący wpisuje je na telefonie.";
+
 export const ZH_TV_RULES: TvRules = {
   steps: [
     "Zakręć kołem i podaj spółgłoskę. Za każde jej miejsce w haśle dostajesz tyle punktów, ile wypadło na kole.",
@@ -39,21 +42,20 @@ export type TvGame = {
   key: string;
   slug: string;
   title: string;
-  players: string;
-  phones: string;
-  color: string;
-  ink: string;
+  sentence: string;
+  badge: string;
+  art: string;
   minPlayers: number;
   rules: TvRules;
   aktaCase?: "apartament-214" | "ostatni-kurs";
 };
 
 export const TV_GAMES: TvGame[] = [
-  { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", players: "3–12 osób", phones: "Wystarczy jeden telefon", color: "#ffd23f", ink: "#170b36", minPlayers: 3, rules: ZH_TV_RULES },
-  { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", players: "4–14 osób i prowadzący", phones: "Każdy z telefonem", color: "#ff8a1f", ink: "#170b36", minPlayers: 4, rules: CLP_RULES },
-  { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", players: "6–14 osób i prowadzący", phones: "Każdy z telefonem", color: "#22c3e6", ink: "#170b36", minPlayers: 6, rules: PP_RULES },
-  { key: "apartament-214", slug: "akta-nocy", title: "Akta Nocy: Apartament 214", players: "5–12 osób i prowadzący", phones: "Każdy z telefonem", color: "#b3122f", ink: "#ffffff", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
-  { key: "ostatni-kurs", slug: "akta-nocy", title: "Akta Nocy: Ostatni Kurs", players: "5–12 osób i prowadzący", phones: "Każdy z telefonem", color: "#6a3be0", ink: "#ffffff", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
+  { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", sentence: "Kręcicie kołem i odkrywacie litery, aż ktoś odgadnie hasło.", badge: "3–12 osób, jeden telefon", art: "/tv/zakrecone-haslo.webp", minPlayers: 3, rules: ZH_TV_RULES },
+  { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", sentence: "Dwie drużyny zgadują, które odpowiedzi są najpopularniejsze.", badge: "4–14 osób + prowadzący, każdy z telefonem", art: "/tv/co-wy-na-to.webp", minPlayers: 4, rules: CLP_RULES },
+  { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", sentence: "Szukacie osoby, która tylko udaje, że zna tajne hasło.", badge: "6–14 osób + prowadzący, każdy z telefonem", art: "/tv/pod-przykrywka.webp", minPlayers: 6, rules: PP_RULES },
+  { key: "apartament-214", slug: "akta-nocy", title: "Akta Nocy: Apartament 214", sentence: "Śledztwo, w którym każdy ma sekret, a jedna osoba jest sprawcą.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
+  { key: "ostatni-kurs", slug: "akta-nocy", title: "Akta Nocy: Ostatni Kurs", sentence: "Śledztwo w pociągu: sprawdzacie trasy, dowody i swoje alibi.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
 ];
 
 export function findTvGame(slug: string, aktaCase?: string | null) {

@@ -64,8 +64,8 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     privacy: "Nie, kluczowe informacje są wspólne",
     control: "Gra prowadzi rundy automatycznie, aktywny gracz steruje ruchem",
     steps: [
-      "Macie jeden telefon? Otwórzcie na telewizorze zagraj.fun/tv, zeskanujcie QR i wpiszcie imiona. Reszta kroków dotyczy gry na wielu telefonach.",
-      "Jedna osoba tworzy pokój, ale może normalnie grać.",
+      "Najprościej: otwórzcie na telewizorze zagraj.fun/tv, zeskanujcie QR jednym telefonem i wpiszcie imiona. Prowadzący wpisuje litery, a reszta mówi je na głos.",
+      "Wolicie, żeby każdy miał własny telefon? Jedna osoba tworzy pokój i też może grać.",
       "Otwórzcie osobny „Ekran główny” na TV, laptopie lub projektorze.",
       "Każdy gracz dołącza telefonem i klika „Gotowy”.",
       "Podczas rozgrywki patrzcie na ekran główny, a osoba w swojej turze wykonuje akcje na telefonie.",

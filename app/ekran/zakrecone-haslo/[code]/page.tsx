@@ -2,7 +2,7 @@ import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isPlatformRoomHost, lookupPlatformRoom } from "@/lib/platform-db";
-import { hostCookie, isUuid, joinQr, originFrom, pairingQr, tvCookie } from "@/lib/tv-room";
+import { hostCookie, isUuid, originFrom, pairingQr, tvCookie } from "@/lib/tv-room";
 import TvScreen from "./tv-screen";
 
 type DisplayPageProps = {
@@ -21,7 +21,6 @@ export default async function ZakreconeHasloDisplayPage({ params }: DisplayPageP
   const cookieStore = await cookies();
   const hostToken = cookieStore.get(hostCookie(code))?.value;
   const ownsRoom = Boolean(cookieStore.get(tvCookie(code))) && isUuid(hostToken) && (await isPlatformRoomHost(code, hostToken));
-  const origin = originFrom(await headers());
 
-  return <TvScreen code={code} pairing={ownsRoom ? pairingQr(origin, code, hostToken) : null} join={joinQr(origin, code)} />;
+  return <TvScreen code={code} pairing={ownsRoom ? pairingQr(originFrom(await headers()), code, hostToken) : null} />;
 }
