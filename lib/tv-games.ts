@@ -51,12 +51,18 @@ export type TvGame = {
 };
 
 export const TV_GAMES: TvGame[] = [
-  { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", sentence: "Kręcicie kołem i odkrywacie litery, aż ktoś odgadnie hasło.", badge: "3–12 osób, jeden telefon", art: "/tv/zakrecone-haslo.webp", minPlayers: 3, rules: ZH_TV_RULES },
-  { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", sentence: "Dwie drużyny zgadują, które odpowiedzi są najpopularniejsze.", badge: "4–14 osób + prowadzący, każdy z telefonem", art: "/tv/co-wy-na-to.webp", minPlayers: 4, rules: CLP_RULES },
-  { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", sentence: "Szukacie osoby, która tylko udaje, że zna tajne hasło.", badge: "6–14 osób + prowadzący, każdy z telefonem", art: "/tv/pod-przykrywka.webp", minPlayers: 6, rules: PP_RULES },
-  { key: "apartament-214", slug: "akta-nocy", title: "Akta Nocy: Apartament 214", sentence: "Śledztwo, w którym każdy ma sekret, a jedna osoba jest sprawcą.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
-  { key: "ostatni-kurs", slug: "akta-nocy", title: "Akta Nocy: Ostatni Kurs", sentence: "Śledztwo w pociągu: sprawdzacie trasy, dowody i swoje alibi.", badge: "5–12 osób + prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
+  { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", sentence: "Kręcicie kołem i odgadujecie hasła.", badge: "3–12 osób, jeden telefon", art: "/tv/zakrecone-haslo.webp", minPlayers: 3, rules: ZH_TV_RULES },
+  { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", sentence: "Drużyny zgadują typowe odpowiedzi.", badge: "4–14 osób i prowadzący, każdy z telefonem", art: "/tv/co-wy-na-to.webp", minPlayers: 4, rules: CLP_RULES },
+  { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", sentence: "Szukacie osoby, która tylko udaje, że zna tajne hasło.", badge: "6–14 osób i prowadzący, każdy z telefonem", art: "/tv/pod-przykrywka.webp", minPlayers: 6, rules: PP_RULES },
+  { key: "apartament-214", slug: "akta-nocy", title: "Apartament 214", sentence: "Każdy ma sekret, a jedna osoba jest sprawcą.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
+  { key: "ostatni-kurs", slug: "akta-nocy", title: "Ostatni Kurs", sentence: "Śledztwo w nocnym pociągu.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
 ];
+
+// Gry z własnych adresów. Kafelek jest linkiem, bo tam powstaje pokój.
+export const TV_LINKS = [
+  { href: "https://zasieg.zagraj.fun/?view=screen&tv=1", title: "Zasięg", sentence: "Pojedynki na wiedzę o pola na mapie.", badge: "2–20 osób, jeden telefon", art: "/game-art/zasieg.svg" },
+  { href: "https://polowanienamilionera.pl", title: "Polowanie na Milionera", sentence: "Kto z Was ukrywa milion?", badge: "6–14 osób, każdy z telefonem", art: "/tv/polowanie-na-milionera.webp" },
+] as const;
 
 export function findTvGame(slug: string, aktaCase?: string | null) {
   return TV_GAMES.find((game) => game.slug === slug && (!game.aktaCase || game.aktaCase === aktaCase)) ?? null;
