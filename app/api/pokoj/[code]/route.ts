@@ -6,6 +6,7 @@ import { getPartyPlayUserFromAccessToken } from "@/lib/partyplay-auth";
 import {
   assignPlatformTeams,
   getAktaNocyRoomConfig,
+  getPpRoomMode,
   getPlatformPlayer,
   getPlatformRecoveryCode,
   joinPlatformRoom,
@@ -60,7 +61,7 @@ export async function GET(_request: Request, context: RouteContext) {
     }
   }
 
-  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests] = await Promise.all([
+  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests, ppMode] = await Promise.all([
     listPlatformLobby(code),
     playerToken ? getPlatformPlayer(code, playerToken) : Promise.resolve(null),
     playerToken ? getPlatformRecoveryCode(code, playerToken) : Promise.resolve(null),
@@ -70,6 +71,7 @@ export async function GET(_request: Request, context: RouteContext) {
     hostToken && room.status === "active"
       ? listPlatformRejoinRequests(code, hostToken)
       : Promise.resolve([]),
+    room.game_slug === "pod-przykrywka" ? getPpRoomMode(code).catch(() => "host" as const) : Promise.resolve(null),
   ]);
 
   const response = NextResponse.json({
@@ -80,6 +82,7 @@ export async function GET(_request: Request, context: RouteContext) {
       isTest,
       aktaCase: aktaConfig?.case_key ?? null,
       aktaMode: aktaConfig?.play_mode ?? null,
+      ppMode,
     },
     players,
     currentPlayerId: currentPlayer?.id ?? null,
