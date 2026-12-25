@@ -13,7 +13,7 @@ const expectedSetup = [
   "Obie sprawy: z prowadzącym (+1 osoba, która nie gra) albo bez prowadzącego, gdy grają wszyscy, a śledztwo prowadzi Graś lub system",
   "Z prowadzącym: zalecany wspólny ekran. Bez prowadzącego: niepotrzebny",
   "Każdy gracz potrzebuje własnego telefonu. Prowadzący może użyć laptopa lub TV jako wspólnego ekranu",
-  "W Ostatnim Kursie bez prowadzącego twórca pokoju również dołącza jako gracz. Gdy 5–12 graczy kliknie „Gotowy”, gra wystartuje automatycznie.",
+  "Bez prowadzącego twórca pokoju również dołącza jako gracz. Gdy 5–12 graczy kliknie „Gotowy”, gra wystartuje automatycznie.",
 ];
 
 for (const text of expectedSetup) {
