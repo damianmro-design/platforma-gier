@@ -38,4 +38,15 @@ begin
  if n is distinct from 100 then raise exception 'Token balance: %',n; end if;
  if has_table_privilege('authenticated','public.zagraj_referral_key_ledger','INSERT') or has_table_privilege('anon','public.zagraj_game_entitlements','INSERT') or has_function_privilege('authenticated','public.zagraj_reward_referral(uuid)','EXECUTE') then raise exception 'Unexpected client write privilege'; end if;
 end $;
+update public.zagraj_game_access_policy set hosting_gate_enabled=true;
+set local role service_role;
+do $
+begin
+ if public.zagraj_check_host_access(null,'game-1') is distinct from 'login_required' then raise exception 'Anonymous hosting'; end if;
+ if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000002','game-1') is distinct from 'allowed' then raise exception 'Starter access'; end if;
+ if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000002','game-4') is distinct from 'locked' then raise exception 'Locked access'; end if;
+ if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000001','game-4') is distinct from 'allowed' then raise exception 'Entitlement access'; end if;
+ if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000001','missing') is distinct from 'unavailable' then raise exception 'Unknown game'; end if;
+end $;
+reset role;
 rollback;
