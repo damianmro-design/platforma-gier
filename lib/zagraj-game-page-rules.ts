@@ -6,7 +6,7 @@ export const PAGE_RULE_COPY_SCHEMA = 1 as const;
 export const GAME_PAGE_RULES = {
   "akta-nocy": [
     ["1","Każdy ma telefon","Na nim czytasz swoją postać i sekret. Niczego nie trzeba drukować."],
-    ["2","Wybieracie tryb","Apartament 214 zawsze wymaga prowadzącego. W Ostatnim Kursie może prowadzić jedna osoba albo system może prowadzić wszystkich automatycznie."],
+    ["2","Wybieracie tryb","W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego Apartament 214 prowadzi Graś, a Ostatni Kurs system."],
     ["3","Rozmawiacie naprawdę","Gra podaje dowody i pytania, ale śledztwo toczy się między Wami, na głos."],
     ["4","Oskarżacie prywatnie","Na końcu każdy wskazuje podejrzanego, motyw i kluczowy dowód. W Ostatnim Kursie dodatkowo wskazujecie sposób zniknięcia, zanim prawda zostanie ujawniona."],
   ],

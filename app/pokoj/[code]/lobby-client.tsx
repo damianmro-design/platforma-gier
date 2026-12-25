@@ -561,8 +561,15 @@ export default function LobbyClient({ code }: { code: string }) {
             {isOstatniKurs ? "SPRAWA #002 · OSTATNI KURS" : "SPRAWA #001 · APARTAMENT 214"}
           </span>
           <strong className="mt-1 block text-sm text-orange-50/85">
-            {isAktaAuto ? "Automatyczne śledztwo · bez prowadzącego" : "Tryb z prowadzącym"}
+            {isAktaAuto
+              ? isOstatniKurs
+                ? "Automatyczne śledztwo · bez prowadzącego"
+                : "Bez prowadzącego · śledztwo prowadzi Graś, a Ty też grasz"
+              : "Tryb z prowadzącym"}
           </strong>
+          {isAktaAuto && !isOstatniKurs && (
+            <div className="mt-3"><Gras game="akta-nocy" size={56} mood="happy" /></div>
+          )}
         </section>
       )}
 
@@ -688,7 +695,7 @@ export default function LobbyClient({ code }: { code: string }) {
                     : "Do startu: 6–14 osób i wszyscy oznaczeni jako gotowi."
                   : isAktaNocy
                     ? isAktaAuto
-                      ? `Do startu Ostatniego Kursu: 5–12 osób. Każdy, także twórca pokoju, dołącza jako gracz i klika „Gotowy”.`
+                      ? `Do startu: 5–12 osób. Każdy, także twórca pokoju, dołącza jako gracz i klika „Gotowy”.`
                       : "Do startu: 5–12 osób i wszyscy oznaczeni jako gotowi."
                     : isTylkoMy
                       ? data.players.length < 2
