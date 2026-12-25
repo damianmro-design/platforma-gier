@@ -1,4 +1,5 @@
 import "server-only";
+import { assertReferralHostAccess } from "@/lib/referral-host-access";
 import { createClient } from "@supabase/supabase-js";
 import {
   createPlatformRoom as createPublicPlatformRoom,
@@ -12,7 +13,8 @@ import {
  * Never expose SUPABASE_ROOM_CREATE_SECRET_KEY as NEXT_PUBLIC_, in a response,
  * a client component or a log. It must remain a Vercel server environment value.
  */
-export async function createPlatformRoomServer(gameSlug: string): Promise<CreatedPlatformRoom> {
+export async function createPlatformRoomServer(gameSlug: string, accessToken?: string): Promise<CreatedPlatformRoom> {
+  await assertReferralHostAccess(gameSlug, accessToken);
   const mode = process.env.ZAGRAJ_ROOM_CREATION_MODE ?? "public";
 
   if (mode === "public") {
