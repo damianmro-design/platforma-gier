@@ -13,6 +13,7 @@
     "@supabase/supabase-js": "2.57.4",
     "@vercel/analytics": "^2.0.1",
     "next": "16.5.3",
+    "qrcode-generator": "2.0.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -28,4 +29,3 @@
     "node": "22.x"
   }
 }
-

@@ -67,6 +67,13 @@ export default async function ZakreconeHasloPage() {
               Jak gramy?
             </a>
           </div>
+          <Link href="/tv" className="mt-4 flex max-w-xl items-center gap-4 rounded-2xl border border-[#ffd23f]/40 bg-[#ffd23f]/10 p-4 transition hover:bg-[#ffd23f]/15">
+            <span className="text-3xl" aria-hidden="true">📺</span>
+            <span>
+              <strong className="block text-base font-black text-[#ffd23f]">Graj na telewizorze jednym telefonem</strong>
+              <span className="mt-0.5 block text-sm leading-6 text-zinc-300">Otwórz zagraj.fun/tv na telewizorze i zeskanuj QR. Prowadzący gra i steruje za wszystkich.</span>
+            </span>
+          </Link>
           <TestGameButton gameSlug="zakrecone-haslo" className="mt-4" />
         </div>
 

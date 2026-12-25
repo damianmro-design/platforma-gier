@@ -58,12 +58,13 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
   "zakrecone-haslo": {
     players: "3–12 graczy",
     time: "20–35 min",
-    host: "Niepotrzebny",
+    host: "Niepotrzebny. W trybie z jednym telefonem prowadzący steruje i też gra",
     screen: "Wymagany „ekran główny”: TV, laptop lub projektor, na którym wszyscy widzą koło i hasło",
-    phones: "Każdy gracz steruje swoją turą z telefonu",
+    phones: "Do wyboru: każdy ma własny telefon albo wystarczy jeden telefon prowadzącego",
     privacy: "Nie, kluczowe informacje są wspólne",
     control: "Gra prowadzi rundy automatycznie, aktywny gracz steruje ruchem",
     steps: [
+      "Macie jeden telefon? Otwórzcie na telewizorze zagraj.fun/tv, zeskanujcie QR i wpiszcie imiona. Reszta kroków dotyczy gry na wielu telefonach.",
       "Jedna osoba tworzy pokój, ale może normalnie grać.",
       "Otwórzcie osobny „Ekran główny” na TV, laptopie lub projektorze.",
       "Każdy gracz dołącza telefonem i klika „Gotowy”.",
