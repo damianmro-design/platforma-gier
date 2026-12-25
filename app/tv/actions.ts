@@ -40,6 +40,8 @@ export async function openTvCode(formData: FormData) {
   } catch {
     redirect("/tv/kod?blad=polaczenie");
   }
+  // Zasięg nie ma pokoju w bazie: jego telewizor sam pyta telefon o grę z tym kodem i w razie braku wraca tu z błędem.
+  if (!room && code.length === 4) redirect(`https://zasieg.zagraj.fun/?view=screen&tv=1&kod=${code}`);
   if (!room) redirect("/tv/kod?blad=kod");
   redirect(room.game_slug === "zakrecone-haslo" ? `/ekran/zakrecone-haslo/${code}` : `/ekran/gra/${code}`);
 }
