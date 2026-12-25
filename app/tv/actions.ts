@@ -15,7 +15,7 @@ export async function startTvGame(formData: FormData) {
 
   let room;
   try {
-    room = await createPlatformRoomServer(game.slug);
+    room = await createPlatformRoomServer(game.slug, String(formData.get("accessToken") ?? ""));
     if (game.slug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, cleanClpPack(null)))) {
       throw new Error("Nie udało się wylosować pytań.");
     }
@@ -47,10 +47,10 @@ export async function openTvCode(formData: FormData) {
 }
 
 // Prowadzący zaczyna na telefonie, a telewizor dołącza kodem.
-export async function startOnePhoneGame() {
+export async function startOnePhoneGame(formData?: FormData) {
   let room;
   try {
-    room = await createPlatformRoomServer("zakrecone-haslo");
+    room = await createPlatformRoomServer("zakrecone-haslo", String(formData?.get("accessToken") ?? ""));
   } catch {
     redirect("/gry/zakrecone-haslo?roomError=create-failed");
   }
