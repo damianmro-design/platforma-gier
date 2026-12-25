@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -10,7 +11,7 @@ import {
   OSTATNI_KURS_CASE,
   OSTATNI_KURS_PHASES,
 } from "@/lib/akta-nocy-ostatni-kurs";
-import { createRoom } from "../../room-actions";
+
 import TestGameButton from "@/components/test-game-button";
 import AktaNocyCoverArtwork from "@/components/akta-nocy-cover-artwork";
 import AktaNocyRulesCard from "@/components/akta-nocy-rules-card";
@@ -177,14 +178,14 @@ export default async function AktaNocyPage() {
                     <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-2">potrzebny prowadzący, który nie gra</span>
                   </div>
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                    <form action={createRoom}>
+                    <ReferralHostForm>
                       <input type="hidden" name="gameSlug" value="akta-nocy" />
                       <input type="hidden" name="aktaCase" value="apartament-214" />
                       <input type="hidden" name="aktaMode" value="host" />
                       <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-red-700 to-orange-600 px-5 py-3.5 text-xs font-black text-white">
                         UTWÓRZ POKÓJ
                       </button>
-                    </form>
+                    </ReferralHostForm>
                     <TestGameButton gameSlug="akta-nocy" aktaCase="apartament-214" aktaMode="host" label="Test #001" />
                   </div>
                 </div>
@@ -205,22 +206,22 @@ export default async function AktaNocyPage() {
                     <span className="rounded-full border border-white/10 px-3 py-2">z prowadzącym lub bez</span>
                   </div>
                   <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    <form action={createRoom}>
+                    <ReferralHostForm>
                       <input type="hidden" name="gameSlug" value="akta-nocy" />
                       <input type="hidden" name="aktaCase" value="ostatni-kurs" />
                       <input type="hidden" name="aktaMode" value="host" />
                       <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-red-800 to-amber-700 px-5 py-3.5 text-xs font-black text-white">
                         Z PROWADZĄCYM
                       </button>
-                    </form>
-                    <form action={createRoom}>
+                    </ReferralHostForm>
+                    <ReferralHostForm>
                       <input type="hidden" name="gameSlug" value="akta-nocy" />
                       <input type="hidden" name="aktaCase" value="ostatni-kurs" />
                       <input type="hidden" name="aktaMode" value="auto" />
                       <button type="submit" className="w-full rounded-xl border border-amber-300/20 bg-amber-300/[.07] px-5 py-3.5 text-xs font-black text-amber-100">
                         BEZ PROWADZĄCEGO
                       </button>
-                    </form>
+                    </ReferralHostForm>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-3">
                     <TestGameButton gameSlug="akta-nocy" aktaCase="ostatni-kurs" aktaMode="host" label="Test z prowadzącym" />
