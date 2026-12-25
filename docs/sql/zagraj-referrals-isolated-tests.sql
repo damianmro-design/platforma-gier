@@ -21,4 +21,21 @@ begin
  select sum(amount) into n from public.zagraj_referral_key_ledger;
  if n is distinct from 0 then raise exception 'Balance: %',n; end if;
 end $$;
+do $
+declare c text; result text; n bigint;
+begin
+ c:=public.zagraj_get_or_create_referral_code('00000000-0000-0000-0000-000000000001');
+ insert into auth.users(id,email_confirmed_at,raw_user_meta_data) values ('00000000-0000-0000-0000-000000000003',now(),jsonb_build_object('zagraj_referral_candidate',c));
+ result:=public.zagraj_process_referral('00000000-0000-0000-0000-000000000003');
+ if result is distinct from 'key' then raise exception 'Second key: %',result; end if;
+ result:=public.zagraj_redeem_game_key('00000000-0000-0000-0000-000000000001','game-5');
+ if result is distinct from 'unlocked' then raise exception 'Final game: %',result; end if;
+ insert into auth.users(id,email_confirmed_at,raw_user_meta_data) values ('00000000-0000-0000-0000-000000000004',now(),jsonb_build_object('zagraj_referral_candidate',c));
+ result:=public.zagraj_process_referral('00000000-0000-0000-0000-000000000004');
+ if result is distinct from 'tokens' then raise exception 'Overflow: %',result; end if;
+ perform public.zagraj_process_referral('00000000-0000-0000-0000-000000000004');
+ select sum(amount) into n from public.zagraj_token_ledger where user_id='00000000-0000-0000-0000-000000000001';
+ if n is distinct from 100 then raise exception 'Token balance: %',n; end if;
+ if has_table_privilege('authenticated','public.zagraj_referral_key_ledger','INSERT') or has_table_privilege('anon','public.zagraj_game_entitlements','INSERT') or has_function_privilege('authenticated','public.zagraj_reward_referral(uuid)','EXECUTE') then raise exception 'Unexpected client write privilege'; end if;
+end $;
 rollback;
