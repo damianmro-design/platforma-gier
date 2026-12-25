@@ -15,6 +15,19 @@ export type GrasCostume = {
 };
 
 export const GRAS_COSTUMES: Record<string, GrasCostume> = {
+  "zagraj": {
+    "slug": "zagraj",
+    "name": "zaGRAj",
+    "color": "#7c3aed",
+    "light": "#c4b5fd",
+    "tip": "#22d3ee",
+    "accent": "#a78bfa",
+    "bg": "#0b0718",
+    "antenna": true,
+    "eyes": true,
+    "heartCheeks": false,
+    "costume": "<path d=\"M93 198 L115 207 L93 216 Z M137 198 L115 207 L137 216 Z\" fill=\"#e879f9\"/><circle cx=\"115\" cy=\"207\" r=\"6\" fill=\"#22d3ee\"/>"
+  },
   "polowanie-na-milionera": {
     "slug": "polowanie-na-milionera",
     "name": "Polowanie na Milionera",
