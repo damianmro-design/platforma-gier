@@ -49,4 +49,24 @@ begin
  if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000001','missing') is distinct from 'unavailable' then raise exception 'Unknown game'; end if;
 end $$;
 reset role;
+-- Worker and notification tests with synthetic accounts.
+insert into auth.users(id,email_confirmed_at,raw_user_meta_data)
+select '00000000-0000-0000-0000-000000000005',now(),jsonb_build_object('zagraj_referral_candidate',code)
+from public.zagraj_referral_codes where user_id='00000000-0000-0000-0000-000000000001';
+set local role service_role;
+do $$
+declare result jsonb; notices jsonb; notice_id uuid;
+begin
+ result:=public.zagraj_process_referral_batch(25);
+ if (result->>'processed')::integer is distinct from 1 then raise exception 'Worker: %',result; end if;
+ result:=public.zagraj_process_referral_batch(25);
+ if (result->>'processed')::integer is distinct from 0 then raise exception 'Duplicate worker: %',result; end if;
+ notices:=public.zagraj_referral_notifications('00000000-0000-0000-0000-000000000001');
+ if jsonb_array_length(notices)<>4 then raise exception 'Notifications: %',notices; end if;
+ notice_id:=(notices->0->>'id')::uuid;
+ if public.zagraj_read_referral_notification('00000000-0000-0000-0000-000000000002',notice_id) then raise exception 'Cross-account read'; end if;
+ if not public.zagraj_read_referral_notification('00000000-0000-0000-0000-000000000001',notice_id) then raise exception 'Own notification read'; end if;
+ if jsonb_array_length(public.zagraj_referral_notifications('00000000-0000-0000-0000-000000000001'))<>3 then raise exception 'Unread count'; end if;
+end $$;
+reset role;
 rollback;
