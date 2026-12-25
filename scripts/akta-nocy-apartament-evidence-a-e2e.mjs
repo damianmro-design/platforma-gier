@@ -71,7 +71,7 @@ try {
   watch(host, "host");
 
   await host.goto(`${baseURL}/gry/akta-nocy`, { waitUntil: "networkidle", timeout: 60000 });
-  await host.getByRole("button", { name: "UTWÓRZ POKÓJ", exact: true }).click();
+  await host.getByRole("button", { name: "Z PROWADZĄCYM", exact: true }).first().click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/, { timeout: 30000 });
   const code = host.url().split("/").pop();
   assert(code, "Brak kodu pokoju");

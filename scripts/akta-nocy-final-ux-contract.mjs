@@ -10,8 +10,8 @@ const pageSource = await fs.readFile("app/gry/akta-nocy/page.tsx", "utf8");
 
 const expectedSetup = [
   "75–115 min, zależnie od sprawy",
-  "Apartament 214: wymagany (+1 osoba, która nie gra). Ostatni Kurs: prowadzący albo tryb automatyczny, w którym grają wszyscy",
-  "Z prowadzącym: zalecany wspólny ekran. Ostatni Kurs bez prowadzącego: niepotrzebny",
+  "Obie sprawy: z prowadzącym (+1 osoba, która nie gra) albo bez prowadzącego, gdy grają wszyscy, a śledztwo prowadzi Graś lub system",
+  "Z prowadzącym: zalecany wspólny ekran. Bez prowadzącego: niepotrzebny",
   "Każdy gracz potrzebuje własnego telefonu. Prowadzący może użyć laptopa lub TV jako wspólnego ekranu",
   "W Ostatnim Kursie bez prowadzącego twórca pokoju również dołącza jako gracz. Gdy 5–12 graczy kliknie „Gotowy”, gra wystartuje automatycznie.",
 ];
@@ -21,7 +21,7 @@ for (const text of expectedSetup) {
 }
 
 const expectedRules = [
-  "Apartament 214 zawsze wymaga prowadzącego. W Ostatnim Kursie może prowadzić jedna osoba albo system może prowadzić wszystkich automatycznie.",
+  "W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego Apartament 214 prowadzi Graś, a Ostatni Kurs system.",
   "Na końcu każdy wskazuje podejrzanego, motyw i kluczowy dowód. W Ostatnim Kursie dodatkowo wskazujecie sposób zniknięcia, zanim prawda zostanie ujawniona.",
 ];
 
@@ -52,15 +52,15 @@ try {
 
   await page.getByRole("heading", { name: "Jak gramy?", exact: true }).waitFor({ timeout: 20000 });
   await page.getByText("75–115 min, zależnie od sprawy", { exact: true }).waitFor({ timeout: 10000 });
-  await page.getByText("Apartament 214: wymagany (+1 osoba, która nie gra). Ostatni Kurs: prowadzący albo tryb automatyczny, w którym grają wszyscy", { exact: true }).waitFor({ timeout: 10000 });
-  await page.getByText("Z prowadzącym: zalecany wspólny ekran. Ostatni Kurs bez prowadzącego: niepotrzebny", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("Obie sprawy: z prowadzącym (+1 osoba, która nie gra) albo bez prowadzącego, gdy grają wszyscy, a śledztwo prowadzi Graś lub system", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("Z prowadzącym: zalecany wspólny ekran. Bez prowadzącego: niepotrzebny", { exact: true }).waitFor({ timeout: 10000 });
 
   const cases = page.locator("#sprawy");
   await cases.getByRole("heading", { name: "Apartament 214", exact: true }).waitFor({ timeout: 10000 });
-  await cases.getByRole("button", { name: "UTWÓRZ POKÓJ", exact: true }).waitFor({ timeout: 10000 });
+  await cases.getByRole("button", { name: "Z PROWADZĄCYM", exact: true }).first().waitFor({ timeout: 10000 });
   await cases.getByRole("heading", { name: "Ostatni Kurs", exact: true }).waitFor({ timeout: 10000 });
-  await cases.getByRole("button", { name: "Z PROWADZĄCYM", exact: true }).waitFor({ timeout: 10000 });
-  await cases.getByRole("button", { name: "BEZ PROWADZĄCEGO", exact: true }).waitFor({ timeout: 10000 });
+  await cases.getByRole("button", { name: "Z PROWADZĄCYM", exact: true }).nth(1).waitFor({ timeout: 10000 });
+  await cases.getByRole("button", { name: "BEZ PROWADZĄCEGO", exact: true }).nth(1).waitFor({ timeout: 10000 });
 
   // Te 2 teksty przechodzą przez warstwę CMS. Jeśli produkcja nadal ma stary override,
   // test ma celowo wykryć niespójność zamiast ją maskować.

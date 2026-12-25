@@ -120,7 +120,7 @@ try {
   watch(host, "host");
 
   await host.goto(`${baseURL}/gry/akta-nocy`, { waitUntil: "networkidle", timeout: 60000 });
-  await host.getByRole("button", { name: "UTWÓRZ POKÓJ", exact: true }).click();
+  await host.getByRole("button", { name: "Z PROWADZĄCYM", exact: true }).first().click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/, { timeout: 30000 });
   const code = host.url().split("/").pop();
   assert(code, "Brak kodu pokoju");
@@ -293,7 +293,8 @@ try {
   assert(hostReveal3.reveal?.content?.subtitle === "Młody reporter", "Nieprawidłowy opis sprawcy");
   assert(hostReveal3.reveal?.culprit?.characterName === "Maks Wicher", `Nieprawidłowy sprawca w danych: ${hostReveal3.reveal?.culprit?.characterName}`);
   assert(hostReveal3.accusation?.players?.every(item => item.submitted === true), "Po ujawnieniu sprawcy zniknął komplet 5 oskarżeń");
-  assert(hostReveal3.accusation?.summary?.total === 5, `Podsumowanie oskarżeń ma złą liczbę graczy: ${hostReveal3.accusation?.summary?.total}`);
+  // Podsumowanie liczy tylko detektywów: sprawca nie oskarża sam siebie.
+  assert(hostReveal3.accusation?.summary?.total === 4, `Podsumowanie oskarżeń ma złą liczbę detektywów: ${hostReveal3.accusation?.summary?.total}`);
   assert(hostReveal3.accusation?.summary?.results?.length === 5, `Brak 5 wyników oskarżeń: ${hostReveal3.accusation?.summary?.results?.length}`);
   check("część 3 po raz pierwszy ujawnia sprawcę i zbiorczy wynik oskarżeń");
 
@@ -334,7 +335,7 @@ try {
   assert(hostReveal4.reveal?.content?.title === "Każdy kłamał. Tylko jedna osoba kłamała o zbrodni.", "Nieprawidłowy tytuł pełnych akt");
   assert(hostReveal4.reveal?.culprit?.characterName === "Maks Wicher", "W pełnych aktach zniknął lub zmienił się sprawca");
   assert(Array.isArray(hostReveal4.reveal?.content?.redHerrings) && hostReveal4.reveal.content.redHerrings.length === 5, "Pełne akta nie zawierają kompletu wyjaśnień fałszywych tropów");
-  assert(hostReveal4.accusation?.summary?.total === 5, "W pełnych aktach zniknęło podsumowanie 5 oskarżeń");
+  assert(hostReveal4.accusation?.summary?.total === 4, "W pełnych aktach zniknęło podsumowanie 4 detektywów");
   assert(hostReveal4.accusation?.summary?.results?.length === 5, "W pełnych aktach brakuje indywidualnych wyników oskarżeń");
   check("pełne akta pokazują rozwiązanie, fałszywe tropy i komplet wyników bez zamykania sprawy");
 

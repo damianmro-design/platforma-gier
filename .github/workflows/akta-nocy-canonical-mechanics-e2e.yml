@@ -7,6 +7,8 @@ on:
     paths:
       - "scripts/akta-nocy-apartament-reveal-entry-e2e.mjs"
       - "scripts/akta-nocy-ostatni-kurs-auto-close-e2e.mjs"
+      - "scripts/akta-nocy-apartament-auto-e2e.mjs"
+      - "components/gras.tsx"
       - ".github/workflows/akta-nocy-canonical-mechanics-e2e.yml"
       - "app/gra/akta-nocy/**"
       - "app/api/gra/akta-nocy/**"
@@ -68,6 +70,9 @@ jobs:
       - name: Run Apartament 214 canonical regression
         run: node scripts/akta-nocy-apartament-reveal-entry-e2e.mjs
 
+      - name: Run Apartament 214 bez prowadzącego
+        run: node scripts/akta-nocy-apartament-auto-e2e.mjs
+
       - name: Run Ostatni Kurs canonical regression
         run: node scripts/akta-nocy-ostatni-kurs-auto-close-e2e.mjs
 
@@ -83,4 +88,5 @@ jobs:
           path: |
             artifacts/akta-nocy-apartament-reveal-entry
             artifacts/akta-nocy-ostatni-kurs-auto-close
+            artifacts/akta-nocy-apartament-auto
           if-no-files-found: ignore
