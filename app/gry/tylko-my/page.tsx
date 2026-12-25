@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -5,7 +6,7 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom, joinRoom } from "../../room-actions";
+import { joinRoom } from "../../room-actions";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -85,7 +86,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
           </div>
 
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
-            <form action={createRoom} className="rounded-2xl border border-pink-300/15 bg-pink-300/[.045] p-4">
+            <ReferralHostForm className="rounded-2xl border border-pink-300/15 bg-pink-300/[.045] p-4">
               <input type="hidden" name="gameSlug" value="tylko-my" />
               <span className="text-[11px] font-black uppercase tracking-[.18em] text-pink-200">
                 OSOBA 1
@@ -100,7 +101,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
               >
                 Utwórz pokój →
               </button>
-            </form>
+            </ReferralHostForm>
 
             <form
               id="dolacz"
