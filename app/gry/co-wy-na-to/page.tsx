@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -5,7 +6,7 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom } from "../../room-actions";
+
 import { CLP_PACKS } from "@/lib/co-wy-na-to-packs";
 import TestGameButton from "@/components/test-game-button";
 
@@ -59,7 +60,7 @@ export default async function CoLudziePowiedzaPage() {
           </div>
 
           <div className="survey-actions">
-            <form action={createRoom}>
+            <ReferralHostForm>
               <input type="hidden" name="gameSlug" value="co-ludzie-powiedza" />
               <fieldset className="clp-pack-picker">
                 <legend>Wybierz paczkę pytań</legend>
@@ -73,7 +74,7 @@ export default async function CoLudziePowiedzaPage() {
                 ))}
               </fieldset>
               <button type="submit">Utwórz pokój</button>
-            </form>
+            </ReferralHostForm>
             <a href="#jak-gramy">Zobacz zasady</a>
           </div>
           <TestGameButton gameSlug="co-ludzie-powiedza" className="mt-4" />
