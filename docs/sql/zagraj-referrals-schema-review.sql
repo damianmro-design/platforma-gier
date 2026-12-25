@@ -1,0 +1,61 @@
+-- REVIEW ONLY. Central auth database. Do not apply to production.
+begin;
+create table public.zagraj_referral_codes (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ code text not null unique check (code ~ '^[A-Z0-9]{12,32}$'),
+ created_at timestamptz not null default now()
+);
+create table public.zagraj_referrals (
+ id uuid primary key default gen_random_uuid(),
+ referrer_id uuid not null references auth.users(id) on delete cascade,
+ referred_id uuid not null unique references auth.users(id) on delete cascade,
+ status text not null default 'pending' check(status in ('pending','qualified','rewarded','rejected')),
+ created_at timestamptz not null default now(),
+ qualified_at timestamptz,
+ rewarded_at timestamptz,
+ check(referrer_id <> referred_id),
+ check(status not in ('qualified','rewarded') or qualified_at is not null),
+ check(status <> 'rewarded' or rewarded_at is not null)
+);
+create index zagraj_referrals_referrer_idx on public.zagraj_referrals(referrer_id,status);
+create table public.zagraj_referral_key_ledger (
+ id bigint generated always as identity primary key,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ source_key text not null check(length(source_key) between 1 and 160),
+ amount smallint not null check(amount in (-1,1)),
+ created_at timestamptz not null default now(),
+ unique(user_id,source_key)
+);
+create table public.zagraj_game_entitlements (
+ user_id uuid not null references auth.users(id) on delete cascade,
+ game_slug text not null references public.zagraj_catalog_games(slug) on delete restrict,
+ source text not null check(source in ('referral','legacy','admin','purchase','tokens')),
+ created_at timestamptz not null default now(),
+ primary key(user_id,game_slug)
+);
+create table public.zagraj_game_access_policy (
+ singleton boolean primary key default true check(singleton),
+ capture_enabled boolean not null default false,
+ rewards_enabled boolean not null default false,
+ hosting_gate_enabled boolean not null default false,
+ starter_slugs text[] not null default '{}',
+ overflow_tokens integer check(overflow_tokens between 0 and 100000),
+ check(cardinality(starter_slugs) in (0,3)),
+ check(not hosting_gate_enabled or cardinality(starter_slugs)=3),
+ check(not rewards_enabled or (capture_enabled and cardinality(starter_slugs)=3 and overflow_tokens is not null))
+);
+insert into public.zagraj_game_access_policy(singleton) values(true);
+alter table public.zagraj_referral_codes enable row level security;
+alter table public.zagraj_referrals enable row level security;
+alter table public.zagraj_referral_key_ledger enable row level security;
+alter table public.zagraj_game_entitlements enable row level security;
+alter table public.zagraj_game_access_policy enable row level security;
+revoke all on public.zagraj_referral_codes,public.zagraj_referrals,public.zagraj_referral_key_ledger,public.zagraj_game_entitlements,public.zagraj_game_access_policy from public,anon,authenticated;
+grant select,insert,update,delete on public.zagraj_referral_codes,public.zagraj_referrals,public.zagraj_referral_key_ledger,public.zagraj_game_entitlements,public.zagraj_game_access_policy to service_role;
+revoke all on sequence public.zagraj_referral_key_ledger_id_seq from public,anon,authenticated;
+grant usage,select on sequence public.zagraj_referral_key_ledger_id_seq to service_role;
+-- Follow-up: transactional RPCs, immutable audit history, validate distinct
+-- starter slugs against eligible catalog, enforce state transitions and nonnegative
+-- key balance under per-user locks, verify trusted signup/completion evidence.
+-- No client grants or feature activation until integration tests and approval.
+commit;
