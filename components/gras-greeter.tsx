@@ -13,7 +13,7 @@ const LINES: { text: string; mood: GrasMood }[] = [
 ];
 
 /** Graś wita gości na stronie głównej i co kilka sekund rzuca nowym tekstem. */
-export function GrasGreeter() {
+export function GrasGreeter({ className = "", size = 128 }: { className?: string; size?: number }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -24,11 +24,11 @@ export function GrasGreeter() {
 
   const line = LINES[index];
   return (
-    <div className="relative mb-4 flex items-end gap-3 sm:gap-4">
-      <Gras game="zagraj" mood={line.mood} size={104} className="drop-shadow-[0_18px_30px_rgba(124,58,237,.35)]" />
+    <div className={`relative mb-4 items-end gap-3 sm:gap-4 ${className}`}>
+      <Gras game="zagraj" mood={line.mood} size={size} className="drop-shadow-[0_18px_30px_rgba(124,58,237,.35)]" />
       <div className="relative mb-6 min-w-0 flex-1 rounded-3xl bg-white px-4 py-3 text-slate-950 shadow-[0_16px_40px_rgba(0,0,0,.35)] sm:px-5">
         <span aria-hidden="true" className="absolute -left-2 bottom-5 h-4 w-4 rotate-45 bg-white" />
-        <p className="text-[11px] font-black uppercase tracking-[.16em] text-violet-700">Graś, gospodarz zaGRAj</p>
+        <p className="text-[11px] font-black tracking-[.08em] text-violet-700">Graś · gospodarz zaGRAj</p>
         <p key={index} className="gras-line mt-1 text-base font-black leading-snug sm:text-lg">
           {line.text}
         </p>
