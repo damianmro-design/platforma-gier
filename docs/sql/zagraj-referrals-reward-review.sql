@@ -1,0 +1,41 @@
+-- REVIEW ONLY. Requires referral schema and existing token ledger.
+-- Trusted server must independently verify completion and mark referral qualified.
+begin;
+create or replace function public.zagraj_reward_referral(p_referral uuid)
+returns text language plpgsql security invoker set search_path='' as $$
+declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype; v_remaining bigint; v_keys bigint;
+begin
+ select * into p from public.zagraj_game_access_policy where singleton for share;
+ if not found or not p.rewards_enabled then return 'disabled'; end if;
+ select * into r from public.zagraj_referrals where id=p_referral for update;
+ if not found then return 'missing'; end if;
+ if r.status='rewarded' then return 'already_rewarded'; end if;
+ if r.status<>'qualified' then return 'not_qualified'; end if;
+ if not exists(select 1 from auth.users where id=r.referred_id and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'not_confirmed'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||r.referrer_id::text,0));
+ -- Conservative initial policy: only catalog rows with published payload.
+ -- Review actual availability semantics before enabling.
+ select count(*) into v_remaining from public.zagraj_catalog_games g
+ where g.published is not null and g.published <> 'null'::jsonb
+ and not(g.slug=any(p.starter_slugs))
+ and not exists(select 1 from public.zagraj_game_entitlements e where e.user_id=r.referrer_id and e.game_slug=g.slug);
+ select coalesce(sum(amount),0) into v_keys from public.zagraj_referral_key_ledger where user_id=r.referrer_id;
+ if v_keys < 0 then raise exception 'Invalid key balance'; end if;
+ if v_remaining > v_keys then
+ insert into public.zagraj_referral_key_ledger(user_id,source_key,amount) values(r.referrer_id,'referral:'||r.id::text,1);
+ else
+ if p.overflow_tokens is null or p.overflow_tokens<=0 then return 'overflow_not_configured'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_tokens:'||r.referrer_id::text,0));
+ insert into public.zagraj_token_ledger(user_id,kind,source_key,amount,label)
+ values(r.referrer_id,'bonus','referral:'||r.id::text,p.overflow_tokens,'Nagroda za polecenie');
+ end if;
+ update public.zagraj_referrals set status='rewarded',rewarded_at=now() where id=r.id;
+ return case when v_remaining>v_keys then 'key' else 'tokens' end;
+end;
+$$;
+revoke all on function public.zagraj_reward_referral(uuid) from public,anon,authenticated;
+grant execute on function public.zagraj_reward_referral(uuid) to service_role;
+-- Review existing token ledger constraints, lock convention and grants.
+-- All future entitlement writers must share the key lock.
+-- Qualification, catalog eligibility, legacy access and overflow policy not yet finalized.
+commit;
