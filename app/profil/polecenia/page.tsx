@@ -1,0 +1,44 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+type Dashboard={enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
+async function request(slug?:string){
+ const {data}=await createPartyPlayAuthClient().auth.getSession();
+ if(!data.session) throw new Error("Zaloguj się, aby zobaczyć polecenia.");
+ const response=await fetch("/api/account/referrals",{method:slug?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+data.session.access_token,...(slug?{"Content-Type":"application/json"}:{})},...(slug?{body:JSON.stringify({slug})}:{})});
+ const payload=await response.json();
+ if(!response.ok) throw new Error(payload.error || (response.status===404?"Program poleceń nie jest jeszcze dostępny.":"Nie udało się wykonać operacji."));
+ return payload;
+}
+export default function ReferralsPage(){
+ const [data,setData]=useState<Dashboard|null>(null);
+ const [error,setError]=useState("");
+ const [notice,setNotice]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [selected,setSelected]=useState<string|null>(null);
+ useEffect(()=>{let active=true;request().then(d=>{if(active)setData(d)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+ const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
+ async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
+ async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");setData(await request());}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
+ return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
+ <Link href="/profil" className="text-sm text-violet-300">← Wróć do profilu</Link>
+ <h1 className="text-3xl font-black">Zaproś do gry!</h1>
+ {error&&<p role="alert" className="rounded-xl bg-red-950 p-3">{error}</p>}
+ {notice&&<p role="status" className="text-emerald-300">{notice}</p>}
+ {!data&&!error&&<p role="status">Wczytywanie poleceń…</p>}
+ {data&&!data.enabled&&<p>Program poleceń nie jest jeszcze dostępny.</p>}
+ {data?.enabled&&<>
+ <p className="text-zinc-300">Zaproś znajomych i rozbuduj swoją kolekcję gier.</p>
+ <div className="grid grid-cols-3 gap-2">{[["Polecenia",data.counts.total],["Skuteczne",data.counts.rewarded],["Klucze",data.keys]].map(([label,value])=><div key={label} className="rounded-2xl bg-[#24203c] p-3"><strong className="block text-2xl">{value}</strong><span className="text-xs">{label}</span></div>)}</div>
+ <label className="block text-sm" htmlFor="ref-link">Twój link polecający</label><input id="ref-link" readOnly value={link} onFocus={e=>e.target.select()} className="w-full rounded-xl bg-[#16182a] p-3"/>
+ <button onClick={share} className="w-full rounded-xl bg-violet-700 p-3 font-bold">Udostępnij link</button>
+ <h2 className="text-xl font-bold">Twoja kolekcja ({data.games.filter(g=>g.owned).length}/{data.games.length})</h2>
+ <div className="space-y-2">{data.games.map(g=><div key={g.slug} className="flex items-center justify-between gap-3 rounded-xl bg-[#16182a] p-3"><span>{g.title}</span>{g.owned?<span className="text-sm text-emerald-300">Odblokowana</span>:<button disabled={busy||data.keys<1} onClick={()=>setSelected(g.slug)} className="rounded-lg bg-violet-700 px-3 py-2 text-sm disabled:opacity-40">1 Klucz</button>}</div>)}</div>
+ {selected&&<section className="rounded-xl border border-violet-400 p-4"><p>Odblokować {data.games.find(g=>g.slug===selected)?.title} za 1 Klucz?</p><div className="mt-3 flex gap-3"><button disabled={busy} onClick={()=>setSelected(null)}>Anuluj</button><button disabled={busy} onClick={redeem} className="rounded-lg bg-violet-700 p-2">Potwierdź</button></div></section>}
+ <h2 className="text-xl font-bold">Historia poleceń</h2>
+ <p className="text-sm text-zinc-400">Oczekujące: {data.counts.pending}</p>
+ {data.history.length===0?<p>Nie masz jeszcze poleceń.</p>:data.history.map((h,i)=><div key={i} className="flex justify-between rounded-xl bg-[#16182a] p-3"><time>{new Date(h.created_at).toLocaleDateString("pl-PL")}</time><span>{{pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"}[h.status]||h.status}</span></div>)}
+ </>}
+ </section></main>;
+}
