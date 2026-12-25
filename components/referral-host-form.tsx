@@ -2,14 +2,17 @@
 import type { ReactNode } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { createRoom } from "@/app/room-actions";
+import { startOnePhoneGame, startTvGame } from "@/app/tv/actions";
 
-export default function ReferralHostForm({children,className}:{children:ReactNode;className?:string}) {
+export default function ReferralHostForm({children,className,mode="room"}:{children:ReactNode;className?:string;mode?:"room"|"phone"|"tv"}) {
   async function submit(data:FormData) {
     try {
       const {data:sessionData}=await createPartyPlayAuthClient().auth.getSession();
       if(sessionData.session?.access_token) data.set("accessToken",sessionData.session.access_token);
     } catch { /* Existing ungated hosting remains available. */ }
-    await createRoom(data);
+    if(mode==="phone") await startOnePhoneGame(data);
+    else if(mode==="tv") await startTvGame(data);
+    else await createRoom(data);
   }
   return <form action={submit} className={className}>{children}</form>;
 }
