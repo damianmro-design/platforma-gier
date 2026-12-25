@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configureAktaNocyRoom, configureClpRoom, lookupPlatformRoom } from "@/lib/platform-db";
+import { ReferralHostAccessError } from "@/lib/referral-host-access";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
@@ -51,8 +52,8 @@ export async function startOnePhoneGame(formData?: FormData) {
   let room;
   try {
     room = await createPlatformRoomServer("zakrecone-haslo", String(formData?.get("accessToken") ?? ""));
-  } catch {
-    redirect("/gry/zakrecone-haslo?roomError=create-failed");
+  } catch (error) {
+    redirect(`/gry/zakrecone-haslo?roomError=${error instanceof ReferralHostAccessError ? error.reason : "create-failed"}`);
   }
   (await cookies()).set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
   redirect(`/pilot/${room.code}?kod=1`);
