@@ -4,11 +4,13 @@ import qrcode from "qrcode-generator";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 const STATUS_LABELS: Record<string,string> = {pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"};
-type Dashboard={enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
-async function request(slug?:string){
+type RewardNotice={id:string;reward_type:"key"|"tokens";amount:number;rewarded_at:string};
+type Dashboard={notifications?:RewardNotice[]|null;enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
+async function request(slug?:string,notificationId?:string){
+ const body=notificationId?{action:"read-notification",id:notificationId}:slug?{slug}:null;
  const {data}=await createPartyPlayAuthClient().auth.getSession();
  if(!data.session) throw new Error("Zaloguj się, aby zobaczyć polecenia.");
- const response=await fetch("/api/account/referrals",{method:slug?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+data.session.access_token,...(slug?{"Content-Type":"application/json"}:{})},...(slug?{body:JSON.stringify({slug})}:{})});
+ const response=await fetch("/api/account/referrals",{method:body?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+data.session.access_token,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const payload=await response.json();
  if(!response.ok) throw new Error(payload.error || (response.status===404?"Program poleceń nie jest jeszcze dostępny.":"Nie udało się wykonać operacji."));
  return payload;
@@ -24,6 +26,7 @@ export default function ReferralsPage(){
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
+ async function readNotification(id:string){try{await request(undefined,id);setData(previous=>previous?{...previous,notifications:previous.notifications?.filter(n=>n.id!==id)}:previous);}catch{setError("Nie udało się oznaczyć powiadomienia jako przeczytane.");}}
  async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");try{setData(await request());}catch{setNotice("Gra odblokowana. Odśwież stronę, aby zobaczyć aktualne saldo.");}}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
  <Link href="/profil" className="text-sm text-violet-300">← Wróć do profilu</Link>
@@ -33,6 +36,7 @@ export default function ReferralsPage(){
  {!data&&!error&&<p role="status">Wczytywanie poleceń…</p>}
  {data&&!data.enabled&&<p>Program poleceń nie jest jeszcze dostępny.</p>}
  {data?.enabled&&<>
+ {data.notifications?.map(n=><div key={n.id} className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4"><p className="font-bold text-emerald-200">Nowa nagroda za polecenie!</p><p>{n.reward_type==="key"?"+1 Klucz do gry":`+${n.amount} Żetonów`}</p><button type="button" onClick={()=>void readNotification(n.id)} className="mt-2 text-sm underline">Oznacz jako przeczytane</button></div>)}
  <p className="text-zinc-300">Zaproś znajomych i rozbuduj swoją kolekcję gier.</p>
  <div className="grid grid-cols-3 gap-2">{[["Polecenia",data.counts.total],["Skuteczne",data.counts.rewarded],["Klucze",data.keys]].map(([label,value])=><div key={label} className="rounded-2xl bg-[#24203c] p-3"><strong className="block text-2xl">{value}</strong><span className="text-xs">{label}</span></div>)}</div>
  <label className="block text-sm" htmlFor="ref-link">Twój link polecający</label><input id="ref-link" readOnly value={link} onFocus={e=>e.target.select()} className="w-full rounded-xl bg-[#16182a] p-3"/>
