@@ -20,7 +20,7 @@ export default function ReferralsPage(){
  const [busy,setBusy]=useState(false);
  const [showQr,setShowQr]=useState(false);
  const [selected,setSelected]=useState<string|null>(null);
- useEffect(()=>{let active=true;request().then(d=>{if(active)setData(d)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;request().then(d=>{if(active){setData(d);const slug=new URLSearchParams(window.location.search).get("gra");if(d.enabled && d.keys>0 && d.games.some((g:{slug:string;owned:boolean})=>g.slug===slug&&!g.owned))setSelected(slug);}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
