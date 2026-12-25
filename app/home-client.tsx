@@ -1,6 +1,7 @@
 "use client";
 
 import GameArt from "@/components/game-art";
+import { GrasGreeter, GrasSection } from "@/components/gras-greeter";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CatalogGame } from "@/lib/zagraj-catalog-defaults";
@@ -455,7 +456,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             <dl className="mt-4 grid gap-2 text-xs leading-5 text-zinc-400 sm:grid-cols-2">
               <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
                 <dt className="font-black text-zinc-200">🎤 Prowadzący</dt>
-                <dd>Osoba, która nie gra, tylko steruje teleturniejem ze swojego telefonu lub laptopa.</dd>
+                <dd>Osoba, która nie gra, tylko steruje teleturniejem ze swojego telefonu lub laptopa. W części gier zamiast niej prowadzi Graś.</dd>
               </div>
               <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
                 <dt className="font-black text-zinc-200">📺 Ekran główny</dt>
@@ -466,6 +467,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
 
           <div id="dolacz" className="relative">
             <div className="absolute -inset-10 rounded-full bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-cyan-400/20 blur-3xl" />
+            <GrasGreeter />
             <div className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#0a0d1c]/92 p-5 shadow-[0_30px_100px_rgba(0,0,0,.55)] backdrop-blur-xl sm:p-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -633,6 +635,8 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             )}
           </div>
         </section>
+
+        <GrasSection />
 
         <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
           <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(110deg,rgba(124,58,237,.18),rgba(236,72,153,.12),rgba(14,165,233,.14))] p-7 sm:p-10">

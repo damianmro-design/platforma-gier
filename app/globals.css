@@ -5464,4 +5464,6 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--line); }
 /* Graś, wirtualny asystent: delikatne podskakiwanie */
 @keyframes gras-bob { from { transform: translateY(4px); } to { transform: translateY(0); } }
 .gras-bob { animation: gras-bob 1.6s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .gras-bob { animation: none; } }
+@keyframes gras-line { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gras-line { animation: gras-line .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gras-bob, .gras-line { animation: none; } }
