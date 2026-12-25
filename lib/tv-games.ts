@@ -54,8 +54,8 @@ export const TV_GAMES: TvGame[] = [
   { key: "zakrecone-haslo", slug: "zakrecone-haslo", title: "Zakręcone Hasło", sentence: "Kręcicie kołem i odgadujecie hasła.", badge: "3–12 osób, jeden telefon", art: "/tv/zakrecone-haslo.webp", minPlayers: 3, rules: ZH_TV_RULES },
   { key: "co-wy-na-to", slug: "co-ludzie-powiedza", title: "Co Wy na to?", sentence: "Drużyny zgadują typowe odpowiedzi.", badge: "4–14 osób i prowadzący, każdy z telefonem", art: "/tv/co-wy-na-to.webp", minPlayers: 4, rules: CLP_RULES },
   { key: "pod-przykrywka", slug: "pod-przykrywka", title: "Pod Przykrywką", sentence: "Szukacie osoby, która tylko udaje, że zna tajne hasło.", badge: "6–14 osób i prowadzący, każdy z telefonem", art: "/tv/pod-przykrywka.webp", minPlayers: 6, rules: PP_RULES },
-  { key: "apartament-214", slug: "akta-nocy", title: "Apartament 214", sentence: "Każdy ma sekret, a jedna osoba jest sprawcą.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
-  { key: "ostatni-kurs", slug: "akta-nocy", title: "Ostatni Kurs", sentence: "Śledztwo w nocnym pociągu.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
+  { key: "apartament-214", slug: "akta-nocy", title: "Apartament 214", sentence: "Każdy ma sekret, ale tylko jedna osoba jest sprawcą.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-001.webp", minPlayers: 5, rules: APARTAMENT_214_RULES, aktaCase: "apartament-214" },
+  { key: "ostatni-kurs", slug: "akta-nocy", title: "Ostatni Kurs", sentence: "Pasażer znika z nocnego pociągu między stacjami.", badge: "5–12 osób i prowadzący, każdy z telefonem", art: "/tv/akta-nocy-002.webp", minPlayers: 5, rules: OSTATNI_KURS_RULES, aktaCase: "ostatni-kurs" },
 ];
 
 // Gry z własnych adresów. Kafelek jest linkiem, bo tam powstaje pokój.

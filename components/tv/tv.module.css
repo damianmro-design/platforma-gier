@@ -91,7 +91,7 @@
 .home { display: flex; align-items: center; height: 104px; }
 .home img { height: 104px; width: auto; }
 .stage .home p { margin-left: 40px; max-width: 940px; font-size: 32px; font-weight: 600; color: #d9ccff; }
-.stage .full { margin-left: auto; color: #a08fd0; font-size: 24px; }
+.stage .full { position: absolute; top: 88px; right: 72px; color: #a08fd0; font-size: 24px; }
 .choose { margin-top: 14px !important; font-size: 58px; font-weight: 900; letter-spacing: -0.03em; }
 .tiles { display: flex; flex-wrap: wrap; margin: 6px -12px 0; }
 .tileBox { width: 25%; padding: 12px; margin: 0; }
@@ -134,3 +134,12 @@
 .rules li b { flex-shrink: 0; width: 58px; height: 58px; margin-right: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #6a3be0; font-size: 34px; font-weight: 900; }
 .stage .rulesWin { margin-top: 32px; font-size: 42px; font-weight: 800; line-height: 1.28; }
 .stage .rulesFooter { margin-top: 30px; font-size: 32px; font-weight: 600; color: #d9ccff; }
+
+.cases { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.caseTiles { display: flex; margin: 40px -18px 0; }
+.caseTiles .tileBox { width: 50%; padding: 18px; }
+.caseTiles .tile { height: 560px; }
+.caseTiles .tileArt { height: 300px; }
+.caseTiles .tile strong { margin-top: 26px; font-size: 56px; }
+.caseTiles .tile .sentence { margin-top: 10px; font-size: 38px; }
+.caseTiles .badge { margin-top: 16px; font-size: 32px; }
