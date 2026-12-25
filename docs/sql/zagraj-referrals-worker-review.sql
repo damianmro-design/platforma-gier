@@ -15,7 +15,7 @@ begin
  loop
  begin
  v_result:=public.zagraj_process_referral(r.referred_id);
- if v_result='rewarded' or v_result='already_rewarded' then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
+ if v_result in ('key','tokens','already_rewarded') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
  exception when others then v_failed:=v_failed+1;
  end;
  end loop;
