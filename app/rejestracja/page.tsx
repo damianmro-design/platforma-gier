@@ -38,9 +38,19 @@ export default function RegistrationPage() {
     setBusy(true);
 
     const supabase = createPartyPlayAuthClient();
+    // Optional referral candidate; failure must not block ordinary registration.
+    let referralCandidate: string | undefined;
+    try {
+      const response = await fetch("/api/account/referral-candidate", { cache: "no-store" });
+      if (response.ok) {
+        const payload = await response.json();
+        if (typeof payload.code === "string" && /^[A-Z0-9]{12,32}$/.test(payload.code)) referralCandidate = payload.code;
+      }
+    } catch { /* Registration remains available. */ }
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      ...(referralCandidate ? { options: { data: { zagraj_referral_candidate: referralCandidate } } } : {}),
     });
 
     if (signUpError) {
