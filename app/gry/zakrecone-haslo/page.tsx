@@ -7,7 +7,7 @@ import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { startOnePhoneGame } from "../../tv/actions";
+
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,7 +55,7 @@ export default async function ZakreconeHasloPage() {
             ))}
           </div>
 
-          <form action={startOnePhoneGame} className="mt-8 max-w-xl">
+          <ReferralHostForm mode="phone" className="mt-8 max-w-xl">
             <button
               type="submit"
               className="w-full rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-7 py-5 text-lg! font-black! shadow-[0_18px_55px_rgba(139,92,246,.3)] transition hover:brightness-110"
@@ -65,7 +65,7 @@ export default async function ZakreconeHasloPage() {
             <p className="mt-3 text-sm leading-6 text-zinc-300">
               Ty prowadzisz i wpisujesz litery, a reszta mówi je na głos i patrzy na telewizor. Na telewizorze otwórz <Link href="/tv" className="font-black text-white underline">zagraj.fun/tv</Link>.
             </p>
-          </form>
+          </ReferralHostForm>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <ReferralHostForm>
               <input type="hidden" name="gameSlug" value="zakrecone-haslo" />
