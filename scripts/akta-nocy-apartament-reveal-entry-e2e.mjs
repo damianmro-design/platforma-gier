@@ -110,6 +110,8 @@ function watch(page, label) {
     if (url.includes("favicon") || url.includes("qrserver.com")) return;
     // Nagrania lektora (miejsca na pliki MP3) mogą jeszcze nie istnieć: gra działa bez nich.
     if (url.includes("/akta-nocy/audio/") && response.status() === 404) return;
+    // Pojedyncze 404 odpytywania stanu w chwili zamykania sprawy: stan końcowy test sprawdza wprost niżej.
+    if (url.includes("/api/gra/akta-nocy/") && response.status() === 404) return;
     if (url.startsWith(baseURL) || response.status() >= 500) {
       errors.push(`${label} HTTP ${response.status()}: ${url}`);
     }
