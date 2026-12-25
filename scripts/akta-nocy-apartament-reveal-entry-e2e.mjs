@@ -334,7 +334,7 @@ try {
   assert(hostReveal4.reveal?.content?.eyebrow === "UJAWNIENIE · PEŁNE AKTA", `Nieprawidłowy nagłówek pełnych akt: ${hostReveal4.reveal?.content?.eyebrow}`);
   assert(hostReveal4.reveal?.content?.title === "Każdy kłamał. Tylko jedna osoba kłamała o zbrodni.", "Nieprawidłowy tytuł pełnych akt");
   assert(hostReveal4.reveal?.culprit?.characterName === "Maks Wicher", "W pełnych aktach zniknął lub zmienił się sprawca");
-  assert(Array.isArray(hostReveal4.reveal?.content?.redHerrings) && hostReveal4.reveal.content.redHerrings.length === 5, "Pełne akta nie zawierają kompletu wyjaśnień fałszywych tropów");
+  assert(Array.isArray(hostReveal4.reveal?.content?.redHerrings) && hostReveal4.reveal.content.redHerrings.length === 4, "Pełne akta nie zawierają wyjaśnień fałszywych tropów 4 postaci w grze (bez sprawcy)");
   assert(hostReveal4.accusation?.summary?.total === 4, "W pełnych aktach zniknęło podsumowanie 4 detektywów");
   assert(hostReveal4.accusation?.summary?.results?.length === 5, "W pełnych aktach brakuje indywidualnych wyników oskarżeń");
   check("pełne akta pokazują rozwiązanie, fałszywe tropy i komplet wyników bez zamykania sprawy");
