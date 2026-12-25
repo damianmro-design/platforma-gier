@@ -3,8 +3,10 @@
 import type { FormEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
+import { GrasSays, type GrasMood } from "@/components/gras";
 import type {
   PpGameState,
+  PpPhase,
   PpPlayer,
   PpRole,
   PpVoteCount,
@@ -24,6 +26,9 @@ type HostResponse = {
 
 type PlayerResponse = {
   role: "player";
+  playMode?: "host" | "auto";
+  /** Tryb bez prowadzącego: twórca pokoju może sterować przebiegiem (bez wglądu w hasło). */
+  controls?: boolean;
   room: RoomInfo;
   player: {
     id: string;
@@ -965,18 +970,172 @@ function VotePicker({
   );
 }
 
+
+// Tryb bez prowadzącego: kiedy Graś sam przechodzi dalej.
+// seconds = czas fazy (jak licznik u prowadzącego), delay = krótka pauza na przeczytanie,
+// waitAll = czekamy, aż wszyscy odpowiedzą lub zagłosują.
+const AUTO_FLOW: Partial<Record<PpPhase, { seconds?: number; delay?: number; waitAll?: "answers" | "votes" }>> = {
+  briefing: { delay: 25 },
+  mission: { waitAll: "answers" },
+  evidence: { seconds: 120 },
+  spotlight: { seconds: 30 },
+  suspicion: { waitAll: "votes" },
+  suspicion_result: { delay: 15 },
+  checkpoint: { delay: 12 },
+  interrogation: { seconds: 45 },
+  last_word: { seconds: 30 },
+  final_defense_intro: { delay: 12 },
+  final_defense_one: { seconds: 30 },
+  final_defense_two: { seconds: 30 },
+  final_vote: { waitAll: "votes" },
+  final_locked: { delay: 8 },
+  final_accused: { delay: 12 },
+};
+
+function autoAdvanceAt(game: PpGameState): number | null {
+  const flow = AUTO_FLOW[game.phase];
+  if (!flow) return null;
+  const started = new Date(game.phaseStartedAt).getTime();
+  if (flow.seconds) return started + (flow.seconds + (game.phaseTimeBonusSeconds ?? 0)) * 1000;
+  if (flow.delay) return started + flow.delay * 1000;
+  const done = flow.waitAll === "answers" ? game.submittedCount : game.votedCount;
+  return done + game.skippedCount >= game.playerCount && game.playerCount > 0 ? Date.now() + 2500 : null;
+}
+
+function playerName(game: PpGameState, id: string | null) {
+  return game.players.find((p) => p.id === id)?.displayName ?? "";
+}
+
+function grasLine(game: PpGameState): { title: string; text?: string; mood: GrasMood } {
+  const t = game.twist;
+  const mission = `Misja ${game.missionIndex}/${game.missionCount}`;
+  switch (game.phase) {
+    case "briefing":
+      return { title: "Sprawdźcie swoje role!", text: "Nikomu nie pokazujcie telefonu. Jedna osoba jest Oszustem.", mood: "happy" };
+    case "mission":
+      return { title: `${mission}: odpowiedzcie na telefonach.`, text: `Gotowe ${game.submittedCount}/${game.playerCount}. Oszust zna tylko kategorię, Agenci znają hasło.`, mood: "idle" };
+    case "evidence":
+      return { title: "Odpowiedzi na stole! 2 minuty rozmowy.", text: "Kto odpowiedział zbyt ogólnie? Nie zdradzajcie hasła wprost.", mood: "tense" };
+    case "spotlight":
+      return { title: `${t.spotlightPlayerName ?? "Wybrana osoba"} w centrum uwagi.`, text: "30 sekund na odpowiedź na dodatkowe pytanie.", mood: "tense" };
+    case "suspicion":
+      return { title: "Tajne głosowanie!", text: `Wskaż najbardziej podejrzaną osobę. Głosy ${game.votedCount}/${game.playerCount}.`, mood: "idle" };
+    case "suspicion_result":
+      return { title: "Oto wyniki podejrzeń…", text: "Zobaczcie, na kogo padło najwięcej głosów.", mood: "tense" };
+    case "checkpoint":
+      return { title: "Punkt kontrolny!", text: "Najbardziej podejrzana osoba idzie na przesłuchanie.", mood: "tense" };
+    case "interrogation":
+      return { title: `${t.interrogationPlayerName ?? "Podejrzany"} na przesłuchaniu.`, text: "45 sekund na odpowiedź na pytanie śledczych.", mood: "tense" };
+    case "last_word":
+      return { title: `${t.interrogationPlayerName ?? "Podejrzany"}, Twoje ostatnie słowo.`, text: "30 sekund. Reszta słucha.", mood: "tense" };
+    case "final_defense_intro":
+      return { title: "Wielki finał!", text: "Dwie najbardziej podejrzane osoby bronią się po 30 sekund.", mood: "happy" };
+    case "final_defense_one":
+    case "final_defense_two":
+      return { title: `Broni się ${playerName(game, t.activeFinalDefenderId) || "podejrzany"}.`, text: "30 sekund obrony. Potem ostatnie głosowanie.", mood: "tense" };
+    case "final_vote":
+      return { title: "Ostatnie głosowanie: kto jest Oszustem?", text: `Głosy ${game.votedCount}/${game.playerCount}.`, mood: "tense" };
+    case "final_locked":
+      return { title: "Głosy zamknięte…", text: "Za chwilę poznacie werdykt.", mood: "tense" };
+    case "final_accused":
+      return { title: `Grupa wskazała: ${t.finalAccusedPlayerName ?? "?"}.`, text: "Czy to naprawdę Oszust?", mood: "tense" };
+    default:
+      return { title: "Graś czuwa nad grą.", mood: "idle" };
+  }
+}
+
+function GrasPanel({
+  game,
+  controls,
+  busy,
+  onAdvance,
+  onExtend,
+  onSkip,
+}: {
+  game: PpGameState;
+  controls: boolean;
+  busy: boolean;
+  onAdvance: () => void;
+  onExtend: () => void;
+  onSkip: (playerId: string) => void;
+}) {
+  const line = grasLine(game);
+  const flow = AUTO_FLOW[game.phase];
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, []);
+  const at = autoAdvanceAt(game);
+  const left = at ? Math.max(0, Math.ceil((at - now) / 1000)) : null;
+  const waitingFor =
+    flow?.waitAll
+      ? game.players.filter((p) => !p.skipped && !(flow.waitAll === "answers" ? p.submitted : p.voted))
+      : [];
+  const offline = waitingFor.filter((p) => !p.online);
+
+  return (
+    <div className="mb-6 rounded-[1.75rem] border border-cyan-300/15 bg-[#06151e] p-4 sm:p-5">
+      <GrasSays
+        game="pod-przykrywka"
+        mood={line.mood}
+        label="GRAŚ PROWADZI"
+        title={line.title}
+        size={84}
+        aside={
+          left !== null && flow && !flow.waitAll ? (
+            <span className="text-xs font-black text-slate-500">Dalej za {left} s</span>
+          ) : null
+        }
+      >
+        {line.text}
+      </GrasSays>
+
+      {controls && (
+        <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-3">
+          <p className="text-[11px] font-black uppercase tracking-[.16em] text-cyan-300/80">STEROWANIE · TWÓRCA POKOJU</p>
+          <p className="mt-1 text-xs leading-5 text-zinc-400">
+            Graś przechodzi dalej sam. Możesz przyspieszyć, dodać czas albo pominąć osobę, która wypadła z gry.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={onAdvance} className="min-h-11 rounded-xl bg-cyan-300 px-4 text-xs font-black text-slate-950 disabled:opacity-50">
+              Dalej →
+            </button>
+            {flow?.seconds && (
+              <button type="button" disabled={busy} onClick={onExtend} className="min-h-11 rounded-xl border border-white/15 px-4 text-xs font-black text-white disabled:opacity-50">
+                +60 s
+              </button>
+            )}
+            {offline.map((p) => (
+              <button key={p.id} type="button" disabled={busy} onClick={() => onSkip(p.id)} className="min-h-11 rounded-xl border border-amber-300/25 bg-amber-300/[.06] px-4 text-xs font-black text-amber-100 disabled:opacity-50">
+                Pomiń: {p.displayName} (offline)
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PlayerGame({
   data,
   busy,
   error,
   onAnswer,
   onVote,
+  onAdvance,
+  onExtend,
+  onSkip,
 }: {
   data: PlayerResponse;
   busy: boolean;
   error: string;
   onAnswer: (answer: string) => void;
   onVote: (playerId: string, voteType: "suspicion" | "final") => void;
+  onAdvance: () => void;
+  onExtend: () => void;
+  onSkip: (playerId: string) => void;
 }) {
   const { room, game } = data;
   const me = game.currentPlayer;
@@ -1022,6 +1181,16 @@ function PlayerGame({
   return (
     <Shell room={room} game={game}>
       <section className="mx-auto max-w-3xl px-5 py-8">
+        {data.playMode === "auto" && (
+          <GrasPanel
+            game={game}
+            controls={Boolean(data.controls)}
+            busy={busy}
+            onAdvance={onAdvance}
+            onExtend={onExtend}
+            onSkip={onSkip}
+          />
+        )}
         {game.phase === "briefing" && <RoleCard role={me.role} />}
 
         {game.phase === "checkpoint" && (
@@ -1425,6 +1594,20 @@ export default function GameClient({ code }: { code: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [code]);
 
+  // Tryb bez prowadzącego: telefon twórcy pokoju przełącza fazy za Grasia
+  // (po czasie fazy albo gdy wszyscy odpowiedzą/zagłosują). Raz na fazę.
+  const autoKey = data && data.role === "player" && data.controls && data.playMode === "auto"
+    ? `${data.game.missionIndex}:${data.game.phase}:${data.game.phaseStartedAt}`
+    : null;
+  const autoAt = autoKey && data?.game ? autoAdvanceAt(data.game) : null;
+  const autoBucket = autoAt ? Math.round(autoAt / 5000) : null;
+  useEffect(() => {
+    if (!autoKey || !autoAt) return;
+    const timer = window.setTimeout(() => void send({ action: "advance" }), Math.max(0, autoAt - Date.now()));
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoKey, autoBucket]);
+
   if (!data) {
     return (
       <main className="min-h-screen bg-[#041019] px-5 py-16 text-center text-white">
@@ -1447,6 +1630,15 @@ export default function GameClient({ code }: { code: string }) {
       onSkip={handlers.skip}
     />
   ) : (
-    <PlayerGame data={data} busy={busy} error={error} onAnswer={handlers.answer} onVote={handlers.vote} />
+    <PlayerGame
+      data={data}
+      busy={busy}
+      error={error}
+      onAnswer={handlers.answer}
+      onVote={handlers.vote}
+      onAdvance={handlers.advance}
+      onExtend={handlers.extend}
+      onSkip={handlers.skip}
+    />
   );
 }

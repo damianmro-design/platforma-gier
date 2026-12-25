@@ -179,7 +179,7 @@ function playWheelLanding(context: BrowserAudioContext, event: ZhLastEvent) {
   playTone(context, 880, 0.24, 0.065, 6.08, "triangle");
 }
 
-function useZhSoundEffects(game: ZhGameState) {
+export function useZhSoundEffects(game: ZhGameState) {
   const [enabled, setEnabled] = useState(false);
   const contextRef = useRef<BrowserAudioContext | null>(null);
   const lastEventRef = useRef<string | null>(null);

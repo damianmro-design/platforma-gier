@@ -43,6 +43,11 @@ export default async function AktaNocyRoomPage({ params }: RoomPageProps) {
     redirect(`/pokoj/${code}`);
   }
 
+  // Apartament 214 bez prowadzącego: twórca pokoju musi dołączyć jako gracz.
+  if (config?.case_key !== "ostatni-kurs" && config?.play_mode === "auto" && !playerToken) {
+    redirect(`/pokoj/${code}`);
+  }
+
   if (config?.case_key === "ostatni-kurs") {
     return <OstatniKursClient code={code} />;
   }

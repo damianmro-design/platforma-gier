@@ -11,6 +11,7 @@ import {
   getAktaNocyHostProgress,
   getAktaNocyPlayerAssignment,
   getAktaNocyPublicCast,
+  getAktaNocyRoomConfig,
   getAktaNocyReconstructionHost,
   getAktaNocyReconstructionPlayer,
   lookupPlatformRoom,
@@ -310,7 +311,11 @@ export async function GET(_request: Request, context: RouteContext) {
     );
   }
 
-  const hostToken = testView === "player" ? null : rawHostToken;
+  // Apartament 214 bez prowadzącego: twórca pokoju jest graczem i nigdy nie dostaje
+  // widoku prowadzącego (z rozwiązaniem), tylko przyciski sterowania tempem.
+  const config = await getAktaNocyRoomConfig(code).catch(() => null);
+  const autoMode = config?.play_mode === "auto" && config?.case_key !== "ostatni-kurs";
+  const hostToken = testView === "player" || autoMode ? null : rawHostToken;
 
   if (hostToken) {
     try {
@@ -509,8 +514,30 @@ export async function GET(_request: Request, context: RouteContext) {
           })()
         : null;
 
+    const autoInterrogations =
+      autoMode && room.game_phase === "przesluchania_a"
+        ? castRows
+            .map((row) => {
+              const role = getAktaNocyRoleByKey(row.role_key);
+              const questions = getAktaNocyInterrogationByRole(row.role_key);
+              if (!role || !questions) return null;
+              return {
+                playerId: row.player_id,
+                displayName: row.display_name,
+                characterName: role.name,
+                headline: questions.headline,
+                prompts: questions.prompts,
+                pressurePoint: questions.pressurePoint,
+              };
+            })
+            .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        : [];
+
     return NextResponse.json({
       role: "player",
+      playMode: autoMode ? "auto" : "host",
+      controls: autoMode && Boolean(rawHostToken),
+      autoInterrogations,
       room: {
         code: room.code,
         status: room.status,

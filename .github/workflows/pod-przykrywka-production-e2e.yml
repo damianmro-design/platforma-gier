@@ -13,6 +13,8 @@ on:
       - "lib/platform-db*"
       - "components/active-game-rejoin-panel.tsx"
       - "scripts/pod-przykrywka-e2e.mjs"
+      - "scripts/pod-przykrywka-auto-e2e.mjs"
+      - "components/gras.tsx"
       - ".github/workflows/pod-przykrywka-production-e2e.yml"
 
 concurrency:
@@ -102,6 +104,9 @@ jobs:
       - name: Run Pod Przykrywką browser E2E
         run: node scripts/pod-przykrywka-e2e.mjs
 
+      - name: Run Pod Przykrywką E2E bez prowadzącego
+        run: node scripts/pod-przykrywka-auto-e2e.mjs
+
       - name: Show local app log on failure
         if: failure() && github.event_name == 'pull_request'
         run: cat /tmp/pod-przykrywka-pr.log || true
@@ -111,5 +116,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pod-przykrywka-e2e
-          path: artifacts/pod-przykrywka
+          path: |
+            artifacts/pod-przykrywka
+            artifacts/pod-przykrywka-auto
           if-no-files-found: ignore

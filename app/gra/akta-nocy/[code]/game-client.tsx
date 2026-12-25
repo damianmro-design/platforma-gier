@@ -4,9 +4,11 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { GrasSays, type GrasMood } from "@/components/gras";
 import AktaNocyCoverArtwork from "@/components/akta-nocy-cover-artwork";
 import {
   AktaNocyEvidenceArtwork,
@@ -214,8 +216,21 @@ type HostState = {
   reveal: RevealPayload;
 };
 
+type AutoInterrogation = {
+  playerId: string;
+  displayName: string;
+  characterName: string;
+  headline: string;
+  prompts: string[];
+  pressurePoint: string;
+};
+
 type PlayerState = {
   role: "player";
+  /** Apartament 214 bez prowadzącego: Graś prowadzi, twórca pokoju ma sterowanie. */
+  playMode?: "host" | "auto";
+  controls?: boolean;
+  autoInterrogations?: AutoInterrogation[];
   room: {
     code: string;
     status: string;
@@ -352,6 +367,124 @@ function isEvidencePhase(phase: string | null) {
   return isEvidenceAPhase(phase) || isEvidenceBPhase(phase);
 }
 
+
+// ---- Apartament 214 bez prowadzącego: plan Grasia -------------------------------
+// seconds: czas etapu, po którym Graś idzie dalej; gate: etap czeka na wszystkich
+// (telefon twórcy pokoju co kilka sekund próbuje przejść dalej, a baza pilnuje kompletu).
+type AutoStep = { seconds?: number; gate?: boolean; action: "advance" | "revealEvidenceA" | "revealEvidenceB" | null };
+
+function aktaAutoStep(phase: string, players: number): AutoStep {
+  if (phase === "akta_osobowe") return { gate: true, action: "advance" };
+  if (phase === "pierwsze_zeznania") return { seconds: Math.max(180, players * 45), action: "advance" };
+  if (/^dowody_a_[123]$/.test(phase)) return { seconds: 100, action: "revealEvidenceA" };
+  if (phase === "dowody_a_4") return { seconds: 100, action: "advance" };
+  if (phase === "przesluchania_a") return { seconds: Math.max(300, players * 75), action: "advance" };
+  if (/^dowody_b_[1234]$/.test(phase)) return { seconds: 100, action: "revealEvidenceB" };
+  if (phase === "dowody_b_5") return { seconds: 100, action: "advance" };
+  if (phase === "rekonstrukcja" || phase === "akt_oskarzenia") return { gate: true, action: "advance" };
+  if (phase === "rekonstrukcja_wynik") return { seconds: 60, action: "advance" };
+  if (/^ujawnienie_[123]$/.test(phase)) return { seconds: 35, action: "advance" };
+  return { action: null };
+}
+
+function aktaGrasLine(phase: string): { title: string; text: string; mood: GrasMood } {
+  if (phase === "akta_osobowe")
+    return { title: "Otwórzcie swoje akta.", text: "Czytajcie w tajemnicy. Ruszamy, gdy wszyscy je otworzą.", mood: "idle" };
+  if (phase === "pierwsze_zeznania")
+    return { title: "Pierwsze zeznania!", text: "Po kolei: przedstaw swoją postać i powiedz, gdzie była tej nocy. Ok. 30–45 s na osobę.", mood: "happy" };
+  if (phase.startsWith("dowody_a_"))
+    return { title: "Nowy dowód z paczki A.", text: "Przeczytajcie go na telefonach i porozmawiajcie: kogo obciąża, kogo oczyszcza?", mood: "tense" };
+  if (phase === "przesluchania_a")
+    return { title: "Przesłuchania!", text: "Po kolei czytajcie na głos pytania do każdej postaci. Przesłuchiwany odpowiada zgodnie z aktami, może blefować.", mood: "tense" };
+  if (phase.startsWith("dowody_b_"))
+    return { title: "Paczka dowodowa B.", text: "Nowe tropy zmieniają obraz nocy. Sprawdźcie, co nie pasuje do zeznań.", mood: "tense" };
+  if (phase === "rekonstrukcja")
+    return { title: "Rekonstrukcja nocy.", text: "Każdy na swoim telefonie układa przebieg zdarzeń. Idziemy dalej, gdy wszyscy wyślą.", mood: "idle" };
+  if (phase === "rekonstrukcja_wynik")
+    return { title: "Wasze rekonstrukcje.", text: "Porównajcie wersje. Gdzie się różnicie?", mood: "tense" };
+  if (phase === "akt_oskarzenia")
+    return { title: "Akt oskarżenia!", text: "Wskaż sprawcę, motyw i dowód. Idziemy dalej, gdy wszyscy oddadzą oskarżenie.", mood: "tense" };
+  if (phase.startsWith("ujawnienie_"))
+    return { title: "Ujawnienie prawdy…", text: "Patrzcie na telefony. Zaraz wszystko się wyjaśni.", mood: phase === "ujawnienie_4" ? "happy" : "tense" };
+  return { title: "Graś czuwa nad śledztwem.", text: "", mood: "idle" };
+}
+
+function AktaGrasBar({
+  data,
+  dueAt,
+  busy,
+  onNext,
+  onClose,
+}: {
+  data: PlayerState;
+  dueAt: number | null;
+  busy: boolean;
+  onNext: () => void;
+  onClose: () => void;
+}) {
+  const phase = data.room.phase ?? "";
+  const line = aktaGrasLine(phase);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = dueAt ? Math.max(0, Math.ceil((dueAt - now) / 1000)) : null;
+  const interrogations = phase === "przesluchania_a" ? data.autoInterrogations ?? [] : [];
+
+  return (
+    <section className="relative bg-[#070504] px-4 pt-5 text-[#f8eee2] sm:px-6">
+      <div className="mx-auto max-w-3xl rounded-[1.6rem] border border-amber-300/15 bg-[#140b08] p-4 sm:p-5">
+        <GrasSays
+          game="akta-nocy"
+          mood={line.mood}
+          label="GRAŚ PROWADZI ŚLEDZTWO"
+          title={line.title}
+          size={80}
+          aside={data.controls && left !== null ? <span className="text-xs font-black text-slate-500">Dalej za {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span> : null}
+        >
+          {line.text}
+        </GrasSays>
+
+        {interrogations.length > 0 && (
+          <div className="mt-4 grid gap-3">
+            {interrogations.map((item) => (
+              <article key={item.playerId} className="rounded-2xl border border-orange-200/12 bg-black/25 p-4">
+                <p className="text-[11px] font-black uppercase tracking-[.16em] text-amber-300/80">
+                  {item.characterName} · gra {item.displayName}
+                </p>
+                <strong className="mt-1 block text-sm">{item.headline}</strong>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-orange-50/80">
+                  {item.prompts.map((prompt) => <li key={prompt}>{prompt}</li>)}
+                </ol>
+                <p className="mt-2 text-xs text-orange-50/55">Dociśnij: {item.pressurePoint}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {data.controls && (
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-3">
+            <p className="text-[11px] font-black uppercase tracking-[.16em] text-amber-300/80">STEROWANIE · TWÓRCA POKOJU</p>
+            <p className="mt-1 text-xs leading-5 text-orange-50/60">Graś prowadzi sam. Możesz przejść dalej wcześniej, gdy wszyscy są gotowi.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {phase !== "ujawnienie_4" ? (
+                <button type="button" disabled={busy} onClick={onNext} className="min-h-11 rounded-xl bg-amber-400 px-4 text-xs font-black text-[#1a0b08] disabled:opacity-50">
+                  Dalej →
+                </button>
+              ) : (
+                <button type="button" disabled={busy} onClick={onClose} className="min-h-11 rounded-xl bg-amber-400 px-4 text-xs font-black text-[#1a0b08] disabled:opacity-50">
+                  Zamknij sprawę
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function AktaNocyGameClient({ code }: { code: string }) {
   const [data, setData] = useState<GameState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -416,6 +549,35 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
     }
   }
 
+  // Graś (tryb bez prowadzącego): telefon twórcy pokoju przełącza etapy.
+  const autoPlayer = data && data.role === "player" && data.playMode === "auto" && data.controls ? data : null;
+  const autoPhase = autoPlayer?.room.phase ?? null;
+  const autoStep = autoPhase ? aktaAutoStep(autoPhase, autoPlayer?.cast.length ?? 5) : null;
+  const phaseSeenAt = useRef<{ phase: string | null; at: number }>({ phase: null, at: 0 });
+  if (autoPhase && phaseSeenAt.current.phase !== autoPhase) {
+    phaseSeenAt.current = { phase: autoPhase, at: Date.now() };
+  }
+  const autoDueAt = autoStep?.seconds ? phaseSeenAt.current.at + autoStep.seconds * 1000 : null;
+
+  useEffect(() => {
+    if (!autoPhase || !autoStep?.action) return;
+    const action = autoStep.action;
+    if (autoStep.gate) {
+      const timer = window.setInterval(() => {
+        void fetch(`/api/gra/akta-nocy/${code}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        }).then((r) => (r.ok ? load() : undefined)).catch(() => undefined);
+      }, 5000);
+      return () => window.clearInterval(timer);
+    }
+    if (!autoDueAt) return;
+    const timer = window.setTimeout(() => void send(action), Math.max(0, autoDueAt - Date.now()));
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPhase, autoDueAt]);
+
   async function openDossier() {
     const ok = await send("openDossier");
     if (ok) setDossierVisible(true);
@@ -449,8 +611,22 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
     );
   }
 
+  const grasNext = () => {
+    const step = aktaAutoStep(data.room.phase ?? "", data.cast.length);
+    if (step.action) void send(step.action);
+  };
+
   return (
     <>
+    {data.playMode === "auto" && (
+      <AktaGrasBar
+        data={data}
+        dueAt={autoDueAt}
+        busy={busy}
+        onNext={grasNext}
+        onClose={() => void send("closeGame")}
+      />
+    )}
     <PlayerView
       data={data}
       busy={busy}

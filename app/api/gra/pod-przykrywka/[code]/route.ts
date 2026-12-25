@@ -6,6 +6,7 @@ import {
   extendPpPhaseTimer,
   getPlatformPlayer,
   isPlatformRoomHost,
+  getPpRoomMode,
   getPpState,
   lookupPlatformRoom,
   skipPpPlayer,
@@ -44,10 +45,14 @@ export async function GET(_request: Request, context: RouteContext) {
   const rawHostToken = cookieStore.get(`partyplay_host_${code}`)?.value ?? null;
   const playerToken = cookieStore.get(`partyplay_player_${code}`)?.value ?? null;
   const testView = cookieStore.get(`zagraj_test_view_${code}`)?.value ?? "host";
-  const hostToken = testView === "player" || !(await isPlatformRoomHost(code, rawHostToken)) ? null : rawHostToken;
+  const isHost = await isPlatformRoomHost(code, rawHostToken);
+  const playMode = await getPpRoomMode(code);
+  // Bez prowadzącego twórca pokoju jest graczem: nigdy nie dostaje widoku prowadzącego
+  // (z hasłem Agentów), tylko przyciski sterowania przebiegiem gry.
+  const hostToken = playMode === "auto" || testView === "player" || !isHost ? null : rawHostToken;
 
   if (hostToken) {
-    const game = await getPpState(code);
+    const game = await getPpState(code, null, hostToken);
     if (!game || (!room && game.phase !== "result")) {
       return NextResponse.json({ error: "Nie znaleziono gry." }, { status: 404 });
     }
@@ -75,6 +80,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
     return NextResponse.json({
       role: "player",
+      playMode,
+      controls: playMode === "auto" && isHost,
       room: {
         code: room?.code ?? code,
         status: room?.status ?? "finished",

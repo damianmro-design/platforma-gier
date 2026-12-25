@@ -82,7 +82,7 @@ try {
 
   await creator.goto(`${baseURL}/gry/zakrecone-haslo`, { waitUntil: "networkidle" });
   await creator.getByRole("heading", { name: /ZAKRĘCONE/ }).waitFor();
-  await creator.getByRole("button", { name: "Utwórz pokój →", exact: true }).click();
+  await creator.getByRole("button", { name: "Każdy na swoim telefonie", exact: true }).click();
   await creator.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
   const code = creator.url().split("/").pop();
   assert(code, "Brak kodu pokoju");

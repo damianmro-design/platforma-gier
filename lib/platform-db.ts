@@ -1349,15 +1349,44 @@ export async function getPartyPlayRankingAggregates(accessToken: string) {
   ) as PartyPlayRankingAggregate[];
 }
 
-export async function getPpState(code: string, playerToken?: string | null) {
+export type PpPlayMode = "host" | "auto";
+
+/**
+ * Stan Pod Przykrywką. Gracz podaje swój token; widok prowadzącego wymaga tokenu
+ * prowadzącego i działa tylko w trybie z prowadzącym (sprawdza to baza).
+ */
+export async function getPpState(
+  code: string,
+  playerToken?: string | null,
+  hostToken?: string | null,
+) {
   const supabase = getClient();
-  const { data, error } = await supabase.rpc("get_pp_state", {
+  const { data, error } = await supabase.rpc("get_pp_state_secure", {
     p_code: code,
     p_player_token: playerToken ?? null,
+    p_host_token: playerToken ? null : hostToken ?? null,
   });
 
   if (error) throw new Error(error.message);
   return (data ?? null) as import("@/lib/pod-przykrywka").PpGameState | null;
+}
+
+export async function configurePpRoom(code: string, hostToken: string, playMode: PpPlayMode) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("configure_pp_room", {
+    p_code: code,
+    p_host_token: hostToken,
+    p_play_mode: playMode,
+  });
+  if (error) throw new Error(error.message);
+  return Boolean(data);
+}
+
+export async function getPpRoomMode(code: string): Promise<PpPlayMode> {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("get_pp_room_mode", { p_code: code });
+  if (error) throw new Error(error.message);
+  return data === "auto" ? "auto" : "host";
 }
 
 export async function submitPpAnswer(

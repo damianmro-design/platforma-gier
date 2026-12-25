@@ -113,7 +113,7 @@ try {
   await landingHeading.waitFor({ state: "visible", timeout: 30000 });
   const landingTitle = (await landingHeading.textContent())?.replace(/\s+/g, "").toUpperCase() ?? "";
   assert(landingTitle.includes("PODPRZYKRYWKĄ"), `Nieprawidłowa strona startowa: ${landingTitle}`);
-  await host.getByRole("button", { name: "Utwórz pokój →", exact: true }).click();
+  await host.getByRole("button", { name: "🎤 Gra z prowadzącym", exact: true }).click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
   const code = host.url().split("/").pop();
   assert(code, "Brak kodu pokoju");
