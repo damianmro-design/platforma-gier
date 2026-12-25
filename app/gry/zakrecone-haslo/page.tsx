@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -5,7 +6,7 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom } from "../../room-actions";
+
 import { startOnePhoneGame } from "../../tv/actions";
 import TestGameButton from "@/components/test-game-button";
 
@@ -66,12 +67,12 @@ export default async function ZakreconeHasloPage() {
             </p>
           </form>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <form action={createRoom}>
+            <ReferralHostForm>
               <input type="hidden" name="gameSlug" value="zakrecone-haslo" />
               <button type="submit" className="w-full rounded-2xl border border-white/12 bg-white/[.04] px-7 py-4 text-sm font-black text-zinc-300 sm:w-auto">
                 Każdy na swoim telefonie
               </button>
-            </form>
+            </ReferralHostForm>
             <a href="#zasady" className="inline-flex items-center justify-center rounded-2xl border border-white/12 bg-white/[.04] px-7 py-4 text-sm font-black text-zinc-300">
               Jak gramy?
             </a>
