@@ -26,7 +26,7 @@ export async function createRoom(formData: FormData) {
   let room;
 
   try {
-    room = await createPlatformRoomServer(gameSlug);
+    room = await createPlatformRoomServer(gameSlug, typeof formData.get("accessToken") === "string" ? String(formData.get("accessToken")) : undefined);
 
     if (gameSlug === "co-ludzie-powiedza") {
       const configured = await configureClpRoom(
