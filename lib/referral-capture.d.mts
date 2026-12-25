@@ -1,0 +1,11 @@
+export const REFERRAL_COOKIE: "zagraj_ref";
+export const REFERRAL_MAX_AGE: number;
+export function normalizeReferralCode(value: unknown): string | null;
+export function selectReferralCode(existing: unknown, incoming: unknown): string | null;
+export function referralCookieOptions(secure?: boolean): {
+  httpOnly: true;
+  secure: boolean;
+  sameSite: "lax";
+  path: "/";
+  maxAge: number;
+};
