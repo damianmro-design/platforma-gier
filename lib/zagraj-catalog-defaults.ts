@@ -99,14 +99,14 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "eyebrow": "Grywalna beta",
     "description": "Przewiduj najpopularniejsze odpowiedzi i sprawdź, czy naprawdę znasz swoją ekipę. Najlepiej działa przy 6–10 osobach.",
     "players": "4–14 graczy",
-    "time": "45–75 min",
+    "time": "20–75 min",
     "accent": "yellow",
     "art": "people",
     "href": "/gry/co-wy-na-to",
     "status": "new",
     "minPlayers": 4,
     "maxPlayers": 14,
-    "minTime": 45,
+    "minTime": 20,
     "maxTime": 75,
     "categories": [
       "funny",
@@ -120,7 +120,7 @@ export const DEFAULT_GAME_CARDS: CatalogGame[] = [
     "tags": [
       "typowe odpowiedzi",
       "drużynowa",
-      "wymagany prowadzący"
+      "z prowadzącym lub bez"
     ],
     "external": false,
     "slug": "co-ludzie-powiedza",

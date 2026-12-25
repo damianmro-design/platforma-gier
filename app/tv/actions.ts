@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configureAktaNocyRoom, configureClpRoom, lookupPlatformRoom } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
-import { cleanClpPack } from "@/lib/co-wy-na-to-packs";
+import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { TV_GAMES } from "@/lib/tv-games";
 import { ROOM_COOKIE_OPTIONS, hostCookie, tvCookie } from "@/lib/tv-room";
@@ -16,7 +16,7 @@ export async function startTvGame(formData: FormData) {
   let room;
   try {
     room = await createPlatformRoomServer(game.slug);
-    if (game.slug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, cleanClpPack(null)))) {
+    if (game.slug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, cleanClpPack(null), cleanClpMode(null)))) {
       throw new Error("Nie udało się wylosować pytań.");
     }
     if (game.aktaCase && !(await configureAktaNocyRoom(room.code, room.host_token, game.aktaCase, "host"))) {

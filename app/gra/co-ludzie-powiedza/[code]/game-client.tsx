@@ -8,10 +8,7 @@ import {
   useState,
 } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
-import {
-  CLP_WARMUP_QUESTIONS,
-  CLP_WARMUP_TOTAL,
-} from "@/lib/co-ludzie-powiedza";
+import { clpWarmupQuestions } from "@/lib/co-ludzie-powiedza";
 import type { ClpRound1State, ClpRound2State, ClpRound3State, ClpRound4State, ClpRound5State, ClpRound6State, ClpRound7State, ClpFinalState } from "@/lib/platform-db";
 import { HostRound2, PlayerRound2 } from "./round2";
 import { HostRound3, PlayerRound3 } from "./round3";
@@ -36,6 +33,7 @@ type Player = {
 };
 
 type HostWarmupState = {
+  quick?: boolean;
   role: "host";
   room: RoomState;
   progress: Array<{
@@ -47,6 +45,7 @@ type HostWarmupState = {
 };
 
 type PlayerWarmupState = {
+  quick?: boolean;
   role: "player";
   room: RoomState;
   player: Player;
@@ -795,8 +794,9 @@ function HostWarmup({
   error: string;
   onAdvance: () => void;
 }) {
+  const warmupTotal = clpWarmupQuestions(Boolean(data.quick)).length;
   const completeCount = data.progress.filter(
-    (player) => player.answer_count >= CLP_WARMUP_TOTAL,
+    (player) => player.answer_count >= warmupTotal,
   ).length;
   const allComplete =
     data.progress.length >= 4 && completeCount === data.progress.length;
@@ -815,10 +815,10 @@ function HostWarmup({
       </header>
 
       <section className="clp-host-hero">
-        <span className="clp-round-chip">RUNDA 0</span>
+        <span className="clp-round-chip">{data.quick ? "ROZGRZEWKA · TRYB SZYBKI" : "ROZGRZEWKA · WIELKI WIECZÓR"}</span>
         <h1>Najpierw poznajmy Waszą ekipę.</h1>
         <p>
-          Każdy odpowiada prywatnie na 6 krótkich pytań. Nie pokazujemy
+          Każdy odpowiada prywatnie na {warmupTotal === 3 ? "3 krótkie pytania" : "6 krótkich pytań"}. Nie pokazujemy
           odpowiedzi na ekranie, wrócą do gry później.
         </p>
       </section>
@@ -831,16 +831,16 @@ function HostWarmup({
           </div>
           <div className="clp-progress-total">
             {data.progress.reduce((sum, player) => sum + player.answer_count, 0)}
-            /{data.progress.length * CLP_WARMUP_TOTAL} odpowiedzi
+            /{data.progress.length * warmupTotal} odpowiedzi
           </div>
         </div>
 
         <div className="clp-player-progress-grid">
           {data.progress.map((player) => {
-            const complete = player.answer_count >= CLP_WARMUP_TOTAL;
+            const complete = player.answer_count >= warmupTotal;
             const percent = Math.min(
               100,
-              (player.answer_count / CLP_WARMUP_TOTAL) * 100,
+              (player.answer_count / warmupTotal) * 100,
             );
 
             return (
@@ -860,7 +860,7 @@ function HostWarmup({
                   <small>
                     {complete
                       ? "GOTOWE"
-                      : `${player.answer_count}/${CLP_WARMUP_TOTAL}`}
+                      : `${player.answer_count}/${warmupTotal}`}
                   </small>
                 </div>
                 <div className="clp-mini-track">
@@ -904,11 +904,13 @@ function PlayerWarmup({
     [data.answers],
   );
 
-  const question = CLP_WARMUP_QUESTIONS.find(
+  const questions = clpWarmupQuestions(Boolean(data.quick));
+  const warmupTotal = questions.length;
+  const question = questions.find(
     (item) => !answeredKeys.has(item.key),
   );
   const completed = data.answers.length;
-  const percent = Math.min(100, (completed / CLP_WARMUP_TOTAL) * 100);
+  const percent = Math.min(100, (completed / warmupTotal) * 100);
 
   if (!question) {
     return (
@@ -933,7 +935,7 @@ function PlayerWarmup({
         <header className="clp-phone-head">
           <div>
             <span>POZNAJMY TŁUM</span>
-            <strong>{completed + 1}/{CLP_WARMUP_TOTAL}</strong>
+            <strong>{completed + 1}/{warmupTotal}</strong>
           </div>
           <div className="clp-phone-track">
             <i style={{ width: `${percent}%` }} />

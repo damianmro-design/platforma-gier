@@ -5,13 +5,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   configureAktaNocyRoom,
+  configureClpPlayMode,
   configureClpRoom,
   configurePpRoom,
   lookupPlatformRoom,
   type PlatformRoom,
 } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
-import { cleanClpPack } from "@/lib/co-wy-na-to-packs";
+import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { gamePagePath } from "@/lib/game-paths";
 
 const ALLOWED_GAMES = new Set(["co-ludzie-powiedza", "zakrecone-haslo", "pod-przykrywka", "akta-nocy", "tylko-my", "va-banque", "szyfr"]);
@@ -33,8 +34,13 @@ export async function createRoom(formData: FormData) {
         room.code,
         room.host_token,
         cleanClpPack(formData.get("clpPack")),
+        cleanClpMode(formData.get("clpMode")),
       );
       if (!configured) throw new Error("Nie udało się wylosować pytań.");
+      if (String(formData.get("clpPlay") ?? "host").trim() === "auto") {
+        const auto = await configureClpPlayMode(room.code, room.host_token, "auto");
+        if (!auto) throw new Error("Nie udało się ustawić gry bez prowadzącego.");
+      }
     }
 
     if (gameSlug === "pod-przykrywka") {
