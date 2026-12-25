@@ -1,0 +1,23 @@
+-- REVIEW ONLY. Requires referral schema in central auth database.
+begin;
+create or replace function public.zagraj_check_host_access(p_user uuid,p_slug text)
+returns text language plpgsql security invoker set search_path='' as $$
+declare p public.zagraj_game_access_policy%rowtype;
+begin
+ select * into p from public.zagraj_game_access_policy where singleton;
+ if not found then return 'configuration_error'; end if;
+ if not p.hosting_gate_enabled then return 'allowed'; end if;
+ if p_user is null or not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'login_required'; end if;
+ if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and published is not null and published<>'null'::jsonb) then return 'unavailable'; end if;
+ if p_slug=any(p.starter_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'allowed'; end if;
+ return 'locked';
+end;
+$$;
+revoke all on function public.zagraj_check_host_access(uuid,text) from public,anon,authenticated;
+grant execute on function public.zagraj_check_host_access(uuid,text) to service_role;
+-- Integrate with lib/platform-room-create.ts only after verified server identity
+-- and server-only room creation rollout. External engines require their own gates.
+-- Never use for join/recovery. Fail closed on RPC failure when gate is enabled.
+-- Legacy entitlements must be backfilled before activation. Catalog eligibility
+-- must be aligned with actual public availability. Verify service_role grants.
+commit;
