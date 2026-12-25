@@ -1,4 +1,5 @@
 "use client";
+import { GrasCommentator } from "@/components/gras-commentator";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -262,6 +263,7 @@ export default function GameClient({ code }: { code: string }) {
     const success = game.phase === "finished";
     return (
       <main className="min-h-screen overflow-hidden bg-[#041113] text-white">
+        <GrasCommentator game="szyfr" phase={game.phase} />
         <Backdrop />
         <Header
           code={code}
@@ -333,6 +335,7 @@ export default function GameClient({ code }: { code: string }) {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#041113] text-white">
+      <GrasCommentator game="szyfr" phase={game.phase} />
       <Backdrop />
       <Header code={code} label={missionStage} soundOn={soundOn} toggleSound={toggleSound} />
 

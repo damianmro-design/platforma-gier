@@ -1,4 +1,5 @@
 "use client";
+import { GrasCommentator } from "@/components/gras-commentator";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
@@ -1119,16 +1120,24 @@ export default function GameClient({ code, displayMode = false }: { code: string
 
   if (data.role === "host" || data.role === "display") {
     return (
-      <HostGame
-        data={data}
-        busy={busy}
-        error={error}
-        onNext={() => void send({ action: "next" })}
-        onApproveRejoin={(requestId) => void send({ action: "approveRejoin", requestId })}
-        displayOnly={data.role === "display"}
-      />
+      <>
+        <HostGame
+          data={data}
+          busy={busy}
+          error={error}
+          onNext={() => void send({ action: "next" })}
+          onApproveRejoin={(requestId) => void send({ action: "approveRejoin", requestId })}
+          displayOnly={data.role === "display"}
+        />
+        <GrasCommentator game="zakrecone-haslo" phase={data.game.mode} large />
+      </>
     );
   }
 
-  return <PlayerGame data={data} busy={busy} error={error} send={send} />;
+  return (
+    <>
+      <PlayerGame data={data} busy={busy} error={error} send={send} />
+      <GrasCommentator game="zakrecone-haslo" phase={data.game.mode} />
+    </>
+  );
 }

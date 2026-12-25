@@ -1,4 +1,5 @@
 "use client";
+import { GrasCommentator } from "@/components/gras-commentator";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
@@ -512,6 +513,7 @@ export default function GameClient({ code }: { code: string }) {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#090611] text-white">
+      <GrasCommentator game="tylko-my" phase={game.finished ? "finished" : game.revealed ? "revealed" : question ? "question" : null} />
       {introRound != null && !game.finished && (
         <RoundIntro round={introRound} onClose={() => setIntroRound(null)} />
       )}
