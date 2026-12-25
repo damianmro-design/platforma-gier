@@ -33,12 +33,12 @@ export default async function PodPrzykrywkaPage() {
       </header>
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_.9fr] lg:items-center lg:pt-20">
-        <div>
+        <div className="min-w-0">
           <span className="inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-cyan-200">
             DEDUKCJA I BLEF
           </span>
 
-          <h1 className="mt-6 text-6xl font-black leading-[.84] tracking-[-.075em] sm:text-7xl">
+          <h1 className="mt-6 text-[clamp(2.5rem,13.5vw,3.75rem)] font-black leading-[.84] tracking-[-.075em] sm:text-7xl">
             POD
             <span className="block bg-gradient-to-r from-cyan-200 via-sky-300 to-blue-400 bg-clip-text text-transparent">PRZYKRYWKĄ</span>
           </h1>
