@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -5,7 +6,7 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom } from "../../room-actions";
+
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,7 +55,7 @@ export default async function PodPrzykrywkaPage() {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <form action={createRoom}>
+            <ReferralHostForm>
               <input type="hidden" name="gameSlug" value="pod-przykrywka" />
               <input type="hidden" name="ppMode" value="host" />
               <button
@@ -63,8 +64,8 @@ export default async function PodPrzykrywkaPage() {
               >
                 🎤 Gra z prowadzącym
               </button>
-            </form>
-            <form action={createRoom}>
+            </ReferralHostForm>
+            <ReferralHostForm>
               <input type="hidden" name="gameSlug" value="pod-przykrywka" />
               <input type="hidden" name="ppMode" value="auto" />
               <button
@@ -73,7 +74,7 @@ export default async function PodPrzykrywkaPage() {
               >
                 🤖 Gra bez prowadzącego
               </button>
-            </form>
+            </ReferralHostForm>
           </div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
             <strong className="text-zinc-200">Z prowadzącym:</strong> +1 osoba nie gra i prowadzi misje.{" "}
