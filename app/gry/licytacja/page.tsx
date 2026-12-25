@@ -1,3 +1,4 @@
+import ReferralHostForm from "@/components/referral-host-form";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -5,7 +6,7 @@ import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
 import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createRoom, joinRoom } from "../../room-actions";
+import { joinRoom } from "../../room-actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getPublishedGamePageMetadata("va-banque");
@@ -74,7 +75,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
           </div>
 
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
-            <form action={createRoom} className="rounded-2xl border border-amber-300/16 bg-amber-300/[.055] p-4">
+            <ReferralHostForm className="rounded-2xl border border-amber-300/16 bg-amber-300/[.055] p-4">
               <input type="hidden" name="gameSlug" value="va-banque" />
               <span className="text-[11px] font-black uppercase tracking-[.18em] text-amber-200">NOWY STÓŁ</span>
               <h2 className="mt-1 text-base font-black">Utwórz pokój</h2>
@@ -87,7 +88,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               >
                 Utwórz pokój →
               </button>
-            </form>
+            </ReferralHostForm>
 
             <form
               id="dolacz"
