@@ -7,6 +7,12 @@ export function roomErrorMessage(error: string | null | undefined, code?: string
       return `Nie znaleźliśmy pokoju ${code ? `„${code}”` : "o takim kodzie"}. Sprawdź kod albo poproś o nowy link. Pokoje wygasają po 12 godzinach.`;
     case "lookup-failed":
       return "Nie udało się sprawdzić kodu. Spróbuj ponownie za chwilę.";
+    case "game-locked":
+      return "Odblokuj tę grę w panelu poleceń, aby rozpocząć własną rozgrywkę. Nadal możesz dołączyć do gry znajomego.";
+    case "login-required":
+      return "Zaloguj się na swoje konto, aby rozpocząć grę.";
+    case "access-unavailable":
+      return "Nie udało się sprawdzić dostępu do gry. Spróbuj ponownie za chwilę.";
     case "create-failed":
       return "Nie udało się utworzyć pokoju. Spróbuj ponownie za chwilę.";
     case "unsupported-game":
