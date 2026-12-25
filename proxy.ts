@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { normalizeReferralCode, referralCookieOptions, REFERRAL_COOKIE } from "./lib/referral-capture.mjs";
 import { isTvBrowser } from "./lib/tv-device.mjs";
 
 export function proxy(request: NextRequest) {
@@ -7,7 +8,19 @@ export function proxy(request: NextRequest) {
     if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.get("wersja") !== "pelna" && isTvBrowser(request.headers.get("user-agent"))) {
       return NextResponse.redirect(new URL("/tv", request.url));
     }
-    return NextResponse.next();
+    const response = NextResponse.next();
+    // Capture only on explicit landing pages, never API or static requests.
+    if (process.env.ZAGRAJ_REFERRAL_CAPTURE_ENABLED === "1" &&
+        request.method === "GET" &&
+        ["/", "/rejestracja"].includes(request.nextUrl.pathname)) {
+      const incoming = normalizeReferralCode(request.nextUrl.searchParams.get("ref"));
+      const existing = normalizeReferralCode(request.cookies.get(REFERRAL_COOKIE)?.value);
+      if (incoming && !existing) {
+        response.cookies.set(REFERRAL_COOKIE, incoming, referralCookieOptions());
+        response.headers.set("Cache-Control", "private, no-store");
+      }
+    }
+    return response;
   }
   const path = request.nextUrl.pathname;
   if (path === "/") return NextResponse.redirect(new URL("/wiadomosci", request.url));
