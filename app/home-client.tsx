@@ -182,7 +182,7 @@ const SCREEN_NEEDS: Record<string, { text: string; strong: boolean }> = {
   "akta-nocy": { text: "📱 wystarczą telefony", strong: false },
 };
 
-function GameCard(props: GameCardProps) {
+function GameCard(props: GameCardProps & { owned?: boolean }) {
   const accent = accentMap[props.accent];
   const statusLabel =
     props.status === "hit" ? "Dostępna" : props.status === "new" ? "Nowość" : "Wkrótce";
@@ -201,6 +201,7 @@ function GameCard(props: GameCardProps) {
         <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-black uppercase tracking-[.16em] text-white backdrop-blur-md">
           {statusLabel}
         </span>
+        {props.owned !== undefined && props.href && <span className="absolute right-4 top-4 rounded-full bg-black/80 px-3 py-1 text-xs font-bold text-white">{props.owned ? "✓ Odblokowana" : "🔒 Do odblokowania"}</span>}
       </div>
 
       <div className="p-5">
@@ -299,7 +300,7 @@ function matchesGame(game: GameCardProps, filters: GameFilterState) {
 function FilteredGameCard({
   filters,
   ...props
-}: GameCardProps & { filters: GameFilterState }) {
+}: GameCardProps & { filters: GameFilterState; owned?: boolean }) {
   if (!matchesGame(props, filters)) return null;
   return <GameCard {...props} />;
 }
@@ -314,6 +315,23 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
   const [catalog, setCatalog] = useState<CatalogGame[]>(initialCatalog);
   const [catalogLoading, setCatalogLoading] = useState(initialCatalog.length === 0);
   const [catalogError, setCatalogError] = useState("");
+  const [ownedGames,setOwnedGames] = useState<Record<string,boolean>>({});
+  useEffect(() => {
+    const controller = new AbortController();
+    const auth = createPartyPlayAuthClient();
+    async function refresh(token?:string) {
+      setOwnedGames({});
+      if(!token) return;
+      try {
+        const response=await fetch("/api/account/referrals",{headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal});
+        if(!response.ok) return;
+        const data=await response.json();
+        if(data.enabled && Array.isArray(data.games) && !controller.signal.aborted) setOwnedGames(Object.fromEntries(data.games.filter((g:{slug?:unknown;owned?:unknown})=>typeof g.slug==="string" && typeof g.owned==="boolean").map((g:{slug:string;owned:boolean})=>[g.slug,g.owned])));
+      } catch { /* Catalog remains usable. */ }
+    }
+    const {data:{subscription}}=auth.auth.onAuthStateChange((_event,session)=>{void refresh(session?.access_token);});
+    return ()=>{controller.abort();subscription.unsubscribe();};
+  },[]);
 
   useEffect(() => {
     let mounted = true;
@@ -629,7 +647,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 <button type="button" onClick={() => window.location.reload()} className="mt-3 text-sm font-black text-white underline">Spróbuj ponownie</button>
               </div>
             ) : (
-              catalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} />)
+              catalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} owned={ownedGames[game.slug]} />)
             )}
           </div>
         </section>
