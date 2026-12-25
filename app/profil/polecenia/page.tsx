@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import qrcode from "qrcode-generator";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 type Dashboard={enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
@@ -16,9 +17,11 @@ export default function ReferralsPage(){
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
  const [busy,setBusy]=useState(false);
+ const [showQr,setShowQr]=useState(false);
  const [selected,setSelected]=useState<string|null>(null);
  useEffect(()=>{let active=true;request().then(d=>{if(active)setData(d)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
+ const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
  async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");setData(await request());}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
@@ -33,6 +36,8 @@ export default function ReferralsPage(){
  <div className="grid grid-cols-3 gap-2">{[["Polecenia",data.counts.total],["Skuteczne",data.counts.rewarded],["Klucze",data.keys]].map(([label,value])=><div key={label} className="rounded-2xl bg-[#24203c] p-3"><strong className="block text-2xl">{value}</strong><span className="text-xs">{label}</span></div>)}</div>
  <label className="block text-sm" htmlFor="ref-link">Twój link polecający</label><input id="ref-link" readOnly value={link} onFocus={e=>e.target.select()} className="w-full rounded-xl bg-[#16182a] p-3"/>
  <button onClick={share} className="w-full rounded-xl bg-violet-700 p-3 font-bold">Udostępnij link</button>
+ <button type="button" aria-expanded={showQr} onClick={()=>setShowQr(v=>!v)} className="w-full rounded-xl border border-violet-400 p-3">{showQr?"Ukryj kod QR":"Pokaż kod QR"}</button>
+ {qrImage&&<section className="rounded-2xl bg-white p-4 text-center text-black"><h2 className="font-bold">Zeskanuj i dołącz do zaGRAj!</h2><img src={qrImage} alt="Kod QR indywidualnego linku polecającego" className="mx-auto h-auto w-full max-w-[280px]" /><p className="break-all text-xs">{link}</p></section>}
  <h2 className="text-xl font-bold">Twoja kolekcja ({data.games.filter(g=>g.owned).length}/{data.games.length})</h2>
  <div className="space-y-2">{data.games.map(g=><div key={g.slug} className="flex items-center justify-between gap-3 rounded-xl bg-[#16182a] p-3"><span>{g.title}</span>{g.owned?<span className="text-sm text-emerald-300">Odblokowana</span>:<button disabled={busy||data.keys<1} onClick={()=>setSelected(g.slug)} className="rounded-lg bg-violet-700 px-3 py-2 text-sm disabled:opacity-40">1 Klucz</button>}</div>)}</div>
  {selected&&<section className="rounded-xl border border-violet-400 p-4"><p>Odblokować {data.games.find(g=>g.slug===selected)?.title} za 1 Klucz?</p><div className="mt-3 flex gap-3"><button disabled={busy} onClick={()=>setSelected(null)}>Anuluj</button><button disabled={busy} onClick={redeem} className="rounded-lg bg-violet-700 p-2">Potwierdź</button></div></section>}
