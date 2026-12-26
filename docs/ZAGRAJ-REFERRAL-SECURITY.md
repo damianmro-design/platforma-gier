@@ -8,14 +8,14 @@ Central database player_profiles has own-row SELECT, INSERT and UPDATE policies 
 ## Invariants
 - Referral code unique, opaque, generated server-side; never an email or user identifier.
 - One attribution per referred account; referrer differs from referred user. New non-anonymous account only; trusted signup attribution, no retroactive claims by existing accounts.
-- Pending -> qualified -> rewarded or rejected; trusted verified completion after signup and confirmed email. Never trust client-supplied completion or user ID.
+- Pending -> qualified -> rewarded or rejected; confirmed email of a new account; no game completion required. Never trust a client-supplied user ID.
 - Reward transaction locks referrer and referral, uses unique source key, commits status and ledger together. Repeated and concurrent requests must be harmless.
 - Key redemption locks owner, checks positive balance and eligible catalog slug, inserts unique entitlement and debit atomically. No direct client writes.
 - Token bonuses use existing zagraj_token_ledger kind bonus, unique source key, same per-user locking convention. No parallel token balance.
 - Hosting permission checked at every server-side room creation endpoint, including external engines. Joining remains unaffected. Feature disabled by default; existing access preserved until approved migration.
 - Avoid public access to referral identities; expose only own aggregate and minimal history. No IP-based automatic rejection; shared household is legitimate.
 
-## Acceptance tests (not yet executed)
+## Acceptance tests (SQL parts: docs/sql/zagraj-referrals-isolated-tests.sql)
 1. Self-referral rejected.
 2. Existing account cannot claim attribution.
 3. Anonymous account cannot qualify.

@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { referralConfigWarnings, type ReferralAppFlags, type ReferralPolicy } from "@/lib/referral-admin.mjs";
+
+type Issue = { id: string; status: string; created_at: string; attempts: number; retry_at: string | null; last_error: string | null };
+type Summary = {
+  codes: number;
+  referrals: { total: number; pending: number; qualified: number; rewarded: number; rejected: number };
+  keys_issued: number;
+  keys_spent: number;
+  tokens_issued: number;
+  games_unlocked: number;
+  awaiting_email: number;
+  retrying: number;
+  manual_review: number;
+  policy: ReferralPolicy | null;
+  issues: Issue[];
+};
+type Payload = { enabled: true; summary: Summary; app: ReferralAppFlags };
+
+const box = "rounded-3xl border border-white/10 bg-white/[.035] p-5 sm:p-6";
+const ERRORS: Record<string, string> = {
+  overflow_not_configured: "Brak ustawionej liczby Żetonów za polecenie",
+  referrer_ineligible: "Konto polecającego nie spełnia warunków",
+  not_confirmed: "Adres e-mail nie jest potwierdzony",
+  disabled: "Nagrody były wyłączone",
+};
+const number = (value: number) => value.toLocaleString("pl-PL");
+const date = (value: string) => new Date(value).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
+
+export default function AdminReferralsPage() {
+  const [data, setData] = useState<Payload | null>(null);
+  const [error, setError] = useState("");
+  const [disabled, setDisabled] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const { data: { session } } = await createPartyPlayAuthClient().auth.getSession();
+      if (!session?.access_token) throw new Error("Zaloguj się kontem właściciela.");
+      const response = await fetch("/api/admin/referrals", { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
+      const payload = await response.json();
+      if (response.status === 404 && payload.enabled === false) { setDisabled(true); return; }
+      if (!response.ok) throw new Error(payload.error ?? "Nie udało się pobrać statystyk.");
+      setData(payload);
+    } catch (err) {
+      // Bez danych z poprzedniego odczytu, żeby stare liczby nie wyglądały na aktualne.
+      setData(null);
+      setError(err instanceof Error ? err.message : "Nie udało się pobrać statystyk.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const s = data?.summary;
+  const warnings = data ? referralConfigWarnings(data.app, data.summary.policy) : [];
+  const policy = s?.policy;
+
+  return <main className="min-h-screen bg-[#050713] px-4 pb-20 text-white sm:px-8">
+    <div className="mx-auto max-w-5xl">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-6">
+        <div>
+          <Link href="/admin" className="text-xs font-bold text-violet-300 hover:text-white">← Pulpit administratora</Link>
+          <h1 className="mt-6 text-3xl font-black tracking-tight sm:text-4xl">Program poleceń</h1>
+          <p className="mt-3 text-sm leading-6 text-zinc-400">Podgląd bez możliwości zmian. Bez adresów e-mail i nazw graczy.</p>
+        </div>
+        {!disabled && <button type="button" disabled={loading} onClick={() => void load()} className="rounded-xl border border-violet-400/30 px-4 py-3 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{loading ? "Wczytuję…" : "Odśwież"}</button>}
+      </header>
+
+      {error && <div role="alert" className="mt-6 rounded-xl border border-red-400/25 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
+      {disabled && <p className="mt-8 text-zinc-300">Panel programu poleceń jest wyłączony w ustawieniach serwera.</p>}
+      {loading && !data && !error && <p role="status" className="mt-8 text-zinc-300">Wczytuję statystyki…</p>}
+
+      {s && <div className="mt-7 space-y-5">
+        {warnings.length > 0 && <section role="alert" className="rounded-3xl border border-amber-400/30 bg-amber-400/10 p-5 sm:p-6">
+          <h2 className="font-black text-amber-100">Niespójna konfiguracja</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-amber-100/90">{warnings.map((text) => <li key={text}>{text}</li>)}</ul>
+        </section>}
+
+        <section className={box}>
+          <h2 className="text-xl font-black">Polecenia</h2>
+          <Stats items={[
+            ["Wszystkie", s.referrals.total],
+            ["Nagrodzone", s.referrals.rewarded],
+            ["Bez potwierdzonego e-maila", s.awaiting_email],
+            ["W kolejce do nagrody", s.referrals.pending + s.referrals.qualified - s.awaiting_email],
+            ["Odrzucone", s.referrals.rejected],
+            ["Gracze z linkiem", s.codes],
+          ]} />
+        </section>
+
+        <section className={box}>
+          <h2 className="text-xl font-black">Nagrody</h2>
+          <Stats items={[
+            ["Wydane Klucze", s.keys_issued],
+            ["Wykorzystane Klucze", s.keys_spent],
+            ["Klucze na kontach", s.keys_issued - s.keys_spent],
+            ["Gry odblokowane Kluczem", s.games_unlocked],
+            ["Żetony za polecenia", s.tokens_issued],
+          ]} />
+        </section>
+
+        <section className={box}>
+          <h2 className="text-xl font-black">Nieudane rozliczenia</h2>
+          <p className="mt-2 text-sm text-zinc-400">Czekają na kolejną próbę: {number(s.retrying)}. Do ręcznej weryfikacji po 8 próbach: <strong className={s.manual_review ? "text-red-300" : "text-white"}>{number(s.manual_review)}</strong>.</p>
+          {s.issues.length === 0 ? <p className="mt-4 text-sm text-emerald-300">Brak problemów z rozliczeniami.</p> : <ul className="mt-4 space-y-3">
+            {s.issues.map((issue) => <li key={issue.id} className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>{ERRORS[issue.last_error ?? ""] ?? `Błąd techniczny (${issue.last_error ?? "nieznany"})`}</strong>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${issue.attempts >= 8 ? "bg-red-400/15 text-red-200" : "bg-amber-400/15 text-amber-200"}`}>{issue.attempts >= 8 ? "Do weryfikacji" : `Próba ${issue.attempts} z 8`}</span>
+              </div>
+              <p className="mt-2 text-xs text-zinc-400">Polecenie z {date(issue.created_at)}{issue.attempts < 8 && issue.retry_at ? `, kolejna próba po ${date(issue.retry_at)}` : ""}</p>
+              <p className="mt-1 break-all font-mono text-xs text-zinc-500">{issue.id}</p>
+            </li>)}
+          </ul>}
+        </section>
+
+        <section className={box}>
+          <h2 className="text-xl font-black">Konfiguracja w bazie</h2>
+          {policy ? <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <Row label="Przyjmowanie poleceń" value={policy.capture_enabled ? "Włączone" : "Wyłączone"} />
+            <Row label="Naliczanie nagród" value={policy.rewards_enabled ? "Włączone" : "Wyłączone"} />
+            <Row label="Blokada tworzenia gier" value={policy.hosting_gate_enabled ? "Włączona" : "Wyłączona"} />
+            <Row label="Żetony po odblokowaniu wszystkich gier" value={policy.overflow_tokens === null ? "Nie ustawiono" : number(policy.overflow_tokens)} />
+            <Row label="Gry startowe" value={policy.starter_slugs.length ? policy.starter_slugs.join(", ") : "Nie wybrano"} />
+          </dl> : <p className="mt-4 text-sm text-red-200">Brak konfiguracji.</p>}
+        </section>
+      </div>}
+    </div>
+  </main>;
+}
+
+function Stats({ items }: { items: [string, number][] }) {
+  return <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {items.map(([label, value]) => <div key={label} className="flex flex-col-reverse justify-end rounded-2xl border border-white/10 bg-black/20 p-4">
+      <dt className="mt-1 text-xs leading-5 text-zinc-400">{label}</dt>
+      <dd className="text-3xl font-black tabular-nums">{number(value)}</dd>
+    </div>)}
+  </dl>;
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return <div><dt className="text-xs text-zinc-400">{label}</dt><dd className="mt-1 break-words font-bold">{value}</dd></div>;
+}

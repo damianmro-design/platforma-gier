@@ -2,7 +2,7 @@
 -- Proposed qualification: confirmed registration, no game completion requirement.
 begin;
 create or replace function public.zagraj_process_referral(p_referred uuid)
-returns text language plpgsql security invoker set search_path='' as $$
+returns text language plpgsql security definer set search_path='' as $$
 declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
@@ -27,3 +27,4 @@ grant execute on function public.zagraj_process_referral(uuid) to service_role;
 -- Update prior reward file's completion comment to match approved policy.
 -- Verify privileges, lock ordering, concurrent retries and fraud review before rollout.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

@@ -4,6 +4,7 @@ import qrcode from "qrcode-generator";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 const STATUS_LABELS: Record<string,string> = {pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"};
+const REDEEM_ERRORS: Record<string,string> = {insufficient_keys:"Nie masz już wolnego Klucza. Zaproś kolejną osobę.",unavailable:"Tej gry nie można teraz odblokować. Klucz został na Twoim koncie.",ineligible:"Potwierdź adres e-mail, aby korzystać z Kluczy.",disabled:"Odblokowywanie gier jest chwilowo wyłączone. Klucz został na Twoim koncie."};
 type RewardNotice={id:string;reward_type:"key"|"tokens";amount:number;rewarded_at:string};
 type Dashboard={notifications?:RewardNotice[]|null;enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
 async function request(slug?:string,notificationId?:string){
@@ -12,6 +13,7 @@ async function request(slug?:string,notificationId?:string){
  if(!data.session) throw new Error("Zaloguj się, aby zobaczyć polecenia.");
  const response=await fetch("/api/account/referrals",{method:body?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+data.session.access_token,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const payload=await response.json();
+ if(response.status===409) throw new Error(REDEEM_ERRORS[payload.result as string] || "Nie udało się odblokować gry.");
  if(!response.ok) throw new Error(payload.error || (response.status===404?"Program poleceń nie jest jeszcze dostępny.":"Nie udało się wykonać operacji."));
  return payload;
 }
@@ -23,6 +25,8 @@ export default function ReferralsPage(){
  const [showQr,setShowQr]=useState(false);
  const [selected,setSelected]=useState<string|null>(null);
  useEffect(()=>{let active=true;request().then(d=>{if(active){setData(d);const slug=new URLSearchParams(window.location.search).get("gra");if(d.enabled && d.keys>0 && d.games.some((g:{slug:string;owned:boolean})=>g.slug===slug&&!g.owned))setSelected(slug);}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+ // Zmiana konta w innej karcie: nie zostawiaj na ekranie danych poprzedniej osoby.
+ useEffect(()=>{let userId:string|null|undefined;const {data:{subscription}}=createPartyPlayAuthClient().auth.onAuthStateChange((_event,session)=>{const next=session?.user.id??null;if(userId!==undefined&&userId!==next)window.location.reload();userId=next;});return()=>subscription.unsubscribe();},[]);
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}

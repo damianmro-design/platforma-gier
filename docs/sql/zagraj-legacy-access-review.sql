@@ -3,13 +3,13 @@
 -- retain access to explicitly approved existing game slugs.
 begin;
 create or replace function public.zagraj_backfill_legacy_access(p_cutoff timestamptz,p_slugs text[],p_apply boolean default false)
-returns bigint language plpgsql security invoker set search_path='' as $$
+returns bigint language plpgsql security definer set search_path='' as $$
 declare v_count bigint; v_user uuid; p public.zagraj_game_access_policy%rowtype;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for update;
  if not found or p.hosting_gate_enabled or p.rewards_enabled then raise exception 'Backfill requires disabled gate and rewards'; end if;
  if p_cutoff is null or p_cutoff>now() or coalesce(cardinality(p_slugs),0)=0 then raise exception 'Explicit historical cutoff and catalog required'; end if;
- if exists(select 1 from unnest(p_slugs) s(slug) where s.slug is null or not exists(select 1 from public.zagraj_catalog_games g where g.slug=s.slug and g.published is not null and g.published<>'null'::jsonb)) then raise exception 'Invalid catalog selection'; end if;
+ if exists(select 1 from unnest(p_slugs) s(slug) where s.slug is null or not exists(select 1 from public.zagraj_catalog_games g where g.slug=s.slug and public.zagraj_referral_game_eligible(g.published))) then raise exception 'Invalid catalog selection'; end if;
  if not p_apply then
  select count(*) into v_count from auth.users u cross join (select distinct unnest(p_slugs) as slug) s
  where u.created_at<p_cutoff and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
@@ -33,3 +33,4 @@ grant execute on function public.zagraj_backfill_legacy_access(timestamptz,text[
 -- Review shared auth account scope, unconfirmed accounts, historical availability,
 -- audit/rollback, scale and service_role grants before isolated tests.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

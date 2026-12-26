@@ -6,7 +6,7 @@ import {
   listPlatformRejoinRequests,
   requestPlatformRejoin,
 } from "@/lib/platform-db";
-import { createPlatformRoomServer } from "@/lib/platform-room-create";
+import { createRematchRoomServer } from "@/lib/platform-room-create";
 
 // Telewizor zakłada pokój i pokazuje QR, którym telefon przejmuje rolę prowadzącego.
 // W Zakręconym Haśle ten telefon trzyma też miejsca wszystkich graczy i wykonuje ich ruchy.
@@ -64,8 +64,9 @@ export function originFrom(headers: Headers) {
   return `${protocol}://${host}`;
 }
 
+// Tylko rewanż: pilot sprawdza wcześniej gospodarza i koniec poprzedniej gry.
 export function createTvRoom() {
-  return createPlatformRoomServer("zakrecone-haslo");
+  return createRematchRoomServer("zakrecone-haslo");
 }
 
 export type Seats = Record<string, string>;

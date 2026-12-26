@@ -1,7 +1,7 @@
 -- REVIEW ONLY. Requires zagraj-referrals-schema-review.sql.
 begin;
 create or replace function public.zagraj_get_or_create_referral_code(p_user uuid)
-returns text language plpgsql security invoker set search_path='' as $$
+returns text language plpgsql security definer set search_path='' as $$
 declare v_code text; v_attempt integer;
 begin
  if not exists(select 1 from auth.users where id=p_user and not coalesce(is_anonymous,false) and email_confirmed_at is not null) then
@@ -30,3 +30,4 @@ grant execute on function public.zagraj_get_or_create_referral_code(uuid) to ser
 -- Attribution intentionally deferred: requires trusted signup evidence, not a
 -- client-supplied user id, timestamp, or editable user metadata.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

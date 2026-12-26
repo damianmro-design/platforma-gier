@@ -18,6 +18,11 @@ export async function assertReferralHostAccess(gameSlug: string, accessToken?: s
   const {data,error} = await client.rpc("zagraj_check_host_access",{p_user:user.id,p_slug:gameSlug});
   if (error) throw new Error("Kontrola dostępu chwilowo niedostępna.");
   if (data === "allowed") return;
+  if (data === "gate_disabled") {
+    // Flaga aplikacji jest włączona, a flaga w bazie nie. Nie blokujemy graczy; panel administratora pokazuje rozjazd.
+    console.warn("[referral] host gate enabled in app but disabled in database");
+    return;
+  }
   if (data === "locked") throw new ReferralHostAccessError("game-locked");
   if (data === "login_required") throw new ReferralHostAccessError("login-required");
   throw new ReferralHostAccessError("access-unavailable");

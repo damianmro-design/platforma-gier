@@ -1,7 +1,7 @@
 -- REVIEW ONLY. Requires referral schema. Never apply to production without approval.
 begin;
 create or replace function public.zagraj_redeem_game_key(p_user uuid,p_slug text)
-returns text language plpgsql security invoker set search_path='' as $$
+returns text language plpgsql security definer set search_path='' as $$
 declare p public.zagraj_game_access_policy%rowtype; v_balance bigint;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
@@ -9,7 +9,7 @@ begin
  if not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'ineligible'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||p_user::text,0));
  if p_slug=any(p.starter_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'already_owned'; end if;
- if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and published is not null and published<>'null'::jsonb) then return 'unavailable'; end if;
+ if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and public.zagraj_referral_game_eligible(published)) then return 'unavailable'; end if;
  select coalesce(sum(amount),0) into v_balance from public.zagraj_referral_key_ledger where user_id=p_user;
  if v_balance<1 then return 'insufficient_keys'; end if;
  insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(p_user,p_slug,'referral') on conflict do nothing;
@@ -24,3 +24,4 @@ grant execute on function public.zagraj_redeem_game_key(uuid,text) to service_ro
 -- share the same per-user lock. Catalog eligibility and legacy access must be
 -- finalized before enabling rewards. No entitlement revocation/re-redemption yet.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

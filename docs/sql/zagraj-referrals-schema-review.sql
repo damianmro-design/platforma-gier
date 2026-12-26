@@ -45,6 +45,29 @@ create table public.zagraj_game_access_policy (
  check(not rewards_enabled or (capture_enabled and cardinality(starter_slugs)=3 and overflow_tokens is not null))
 );
 insert into public.zagraj_game_access_policy(singleton) values(true);
+-- Jedna definicja gry, która liczy się w programie: opublikowana i widoczna,
+-- tak samo jak w public.zagraj_catalog_public().
+create function public.zagraj_referral_game_eligible(p_published jsonb)
+returns boolean language sql immutable security invoker set search_path='' as $$
+ select coalesce(jsonb_typeof(p_published)='object' and coalesce((p_published->>'isVisible')::boolean,true),false);
+$$;
+revoke all on function public.zagraj_referral_game_eligible(jsonb) from public,anon,authenticated;
+grant execute on function public.zagraj_referral_game_eligible(jsonb) to service_role;
+-- Literówka lub duplikat w grach startowych nie może wejść w życie razem z flagą.
+create function public.zagraj_validate_access_policy()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if (new.rewards_enabled or new.hosting_gate_enabled) and (
+  select count(distinct g.slug) from public.zagraj_catalog_games g
+  where g.slug=any(new.starter_slugs) and public.zagraj_referral_game_eligible(g.published))<>3 then
+  raise exception 'Starter games must be 3 distinct visible catalog games';
+ end if;
+ return new;
+end;
+$$;
+revoke all on function public.zagraj_validate_access_policy() from public,anon,authenticated;
+create trigger zagraj_validate_access_policy before insert or update on public.zagraj_game_access_policy
+ for each row execute function public.zagraj_validate_access_policy();
 alter table public.zagraj_referral_codes enable row level security;
 alter table public.zagraj_referrals enable row level security;
 alter table public.zagraj_referral_key_ledger enable row level security;

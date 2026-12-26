@@ -4,6 +4,9 @@ on:
     branches: [feature/referral-program-v1]
     paths:
       - 'docs/sql/zagraj-referrals-*.sql'
+      - 'docs/sql/zagraj-host-access-review.sql'
+      - 'docs/sql/zagraj-legacy-access-review.sql'
+      - 'scripts/referral-sql-*.sh'
       - '.github/workflows/referral-isolated-sql.yml'
 permissions:
   contents: read
@@ -31,9 +34,5 @@ jobs:
       PGDATABASE: referral_test
     steps:
       - uses: actions/checkout@v4
-      - name: Synthetic schema
-        run: psql -X -v ON_ERROR_STOP=1 -f docs/sql/zagraj-referrals-isolated-fixture.sql
-      - name: Referral migration
-        run: psql -X -v ON_ERROR_STOP=1 -f docs/sql/zagraj-referrals-consolidated-review.sql
-      - name: Referral assertions
-        run: psql -X -v ON_ERROR_STOP=1 -f docs/sql/zagraj-referrals-isolated-tests.sql
+      - name: Migration, assertions and concurrency on synthetic data
+        run: bash scripts/referral-sql-check.sh

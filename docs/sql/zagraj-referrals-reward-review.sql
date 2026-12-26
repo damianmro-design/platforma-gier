@@ -2,7 +2,7 @@
 -- Trusted server must independently verify confirmed registration and mark referral qualified; policy pending approval.
 begin;
 create or replace function public.zagraj_reward_referral(p_referral uuid)
-returns text language plpgsql security invoker set search_path='' as $$
+returns text language plpgsql security definer set search_path='' as $$
 declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype; v_remaining bigint; v_keys bigint;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
@@ -13,10 +13,10 @@ begin
  if r.status<>'qualified' then return 'not_qualified'; end if;
  if not exists(select 1 from auth.users where id=r.referred_id and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'not_confirmed'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||r.referrer_id::text,0));
- -- Conservative initial policy: only catalog rows with published payload.
+ -- Conservative initial policy: only published and visible catalog rows.
  -- Review actual availability semantics before enabling.
  select count(*) into v_remaining from public.zagraj_catalog_games g
- where g.published is not null and g.published <> 'null'::jsonb
+ where public.zagraj_referral_game_eligible(g.published)
  and not(g.slug=any(p.starter_slugs))
  and not exists(select 1 from public.zagraj_game_entitlements e where e.user_id=r.referrer_id and e.game_slug=g.slug);
  select coalesce(sum(amount),0) into v_keys from public.zagraj_referral_key_ledger where user_id=r.referrer_id;
@@ -39,3 +39,4 @@ grant execute on function public.zagraj_reward_referral(uuid) to service_role;
 -- All future entitlement writers must share the key lock.
 -- Qualification, catalog eligibility, legacy access and overflow policy not yet finalized.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

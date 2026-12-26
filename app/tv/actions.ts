@@ -23,8 +23,8 @@ export async function startTvGame(formData: FormData) {
     if (game.aktaCase && !(await configureAktaNocyRoom(room.code, room.host_token, game.aktaCase, "host"))) {
       throw new Error("Nie udało się skonfigurować sprawy Akta Nocy.");
     }
-  } catch {
-    redirect("/tv?blad=1");
+  } catch (error) {
+    redirect(`/tv?blad=${error instanceof ReferralHostAccessError ? error.reason : "1"}`);
   }
 
   const cookieStore = await cookies();

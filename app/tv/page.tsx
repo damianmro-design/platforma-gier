@@ -9,15 +9,23 @@ export const metadata: Metadata = {
   description: "Wybierz grę na telewizorze i połącz telefon kodem QR.",
 };
 
+// Na telewizorze nie logujemy się pilotem: grę zakłada telefon, a telewizor dołącza kodem.
+function tvHeading(error?: string) {
+  if (!error) return "Wybierz grę";
+  if (error === "login-required") return "Załóż tę grę na telefonie po zalogowaniu, a tutaj wybierz „Mam kod gry”";
+  if (error === "game-locked") return "Ta gra czeka na odblokowanie w Twoim profilu. Wybierz inną albo „Mam kod gry”";
+  return "Nie udało się włączyć gry. Wybierz ją jeszcze raz";
+}
+
 export default async function TvHomePage({ searchParams }: { searchParams: Promise<{ blad?: string }> }) {
-  const failed = Boolean((await searchParams).blad);
+  const error = (await searchParams).blad;
   return (
     <Stage>
       <header className={styles.home}>
         <img src="/zagraj-logo.webp" alt="zaGRAj" />
         <p>Gry imprezowe dla rodziny i znajomych. Telewizor pokazuje grę, a sterujecie telefonem.</p>
       </header>
-      <h1 className={styles.choose}>{failed ? "Nie udało się włączyć gry. Wybierz ją jeszcze raz" : "Wybierz grę"}</h1>
+      <h1 className={styles.choose}>{tvHeading(error)}</h1>
       <div className={styles.tiles}>
         {TV_GAMES.filter((game) => !game.aktaCase).map((game, index) => (
           <GameTile key={game.key} game={game} first={index === 0} order={index ? 2 : 0} />

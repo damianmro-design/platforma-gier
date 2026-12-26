@@ -44,7 +44,7 @@ export default function RegistrationPage() {
       const response = await fetch("/api/account/referral-candidate", { cache: "no-store" });
       if (response.ok) {
         const payload = await response.json();
-        if (typeof payload.code === "string" && /^[A-Z0-9]{12,32}$/.test(payload.code)) referralCandidate = payload.code;
+        if (typeof payload.code === "string" && /^[A-Z0-9]{12,32}(\.[A-Z0-9]{12,32}){0,2}$/.test(payload.code)) referralCandidate = payload.code;
       }
     } catch { /* Registration remains available. */ }
     const { data, error: signUpError } = await supabase.auth.signUp({

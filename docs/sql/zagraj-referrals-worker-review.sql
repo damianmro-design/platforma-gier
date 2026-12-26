@@ -1,8 +1,8 @@
 -- REVIEW ONLY. Requires qualification and reward RPCs.
 begin;
-alter table public.zagraj_referrals add column reward_attempts integer not null default 0 check(reward_attempts>=0), add column reward_retry_at timestamptz;
+alter table public.zagraj_referrals add column reward_attempts integer not null default 0 check(reward_attempts>=0), add column reward_retry_at timestamptz, add column reward_last_error text check(char_length(reward_last_error)<=80);
 create or replace function public.zagraj_process_referral_batch(p_limit integer default 25)
-returns jsonb language plpgsql security invoker set search_path='' as $$
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare r record; v_result text; v_done integer:=0; v_failed integer:=0; p public.zagraj_game_access_policy%rowtype;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
@@ -17,10 +17,10 @@ begin
  begin
  v_result:=public.zagraj_process_referral(r.referred_id);
  if v_result in ('key','tokens','already_rewarded') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
- exception when others then v_result:=null; v_failed:=v_failed+1;
+ exception when others then v_result:='error_'||sqlstate; v_failed:=v_failed+1;
  end;
- if v_result is null or v_result not in ('key','tokens','already_rewarded') then
- update public.zagraj_referrals set reward_attempts=reward_attempts+1,reward_retry_at=now()+make_interval(mins=>least(1440,5*(1<<least(reward_attempts,8)))) where id=r.id;
+ if v_result not in ('key','tokens','already_rewarded') then
+ update public.zagraj_referrals set reward_attempts=reward_attempts+1,reward_last_error=left(v_result,80),reward_retry_at=now()+make_interval(mins=>least(1440,5*(1<<least(reward_attempts,8)))) where id=r.id;
  end if;
  end loop;
  return jsonb_build_object('enabled',true,'processed',v_done,'failed',v_failed,'manual_review',(select count(*) from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts>=8));
@@ -31,3 +31,4 @@ grant execute on function public.zagraj_process_referral_batch(integer) to servi
 -- After eight failures, retain referral for manual review; never silently reject.
 -- Before scheduling: test contention, retry timing and alert on failures.
 commit;
+-- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.

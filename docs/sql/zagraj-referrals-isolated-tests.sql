@@ -70,3 +70,132 @@ begin
 end $$;
 reset role;
 rollback;
+
+-- Druga paczka: prawdziwe role Supabase, awarie, retry, bramka zewnętrznego silnika.
+begin;
+create function pg_temp.ok(p_ok boolean,p_name text) returns void language plpgsql as $$
+begin if p_ok is distinct from true then raise exception 'FAILED: %',p_name; end if; end $$;
+create function pg_temp.uid(n integer) returns uuid language sql as $$ select ('00000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid $$;
+grant execute on all functions in schema pg_temp to public;
+
+-- Uprawnienia: wszystko, co dodaje migracja, jest zamknięte dla klientów mimo domyślnych grantów.
+select pg_temp.ok(not has_table_privilege('service_role','auth.users','SELECT'),'fixture mirrors Supabase auth grants');
+select pg_temp.ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace and p.proname like 'zagraj%'
+ and (has_function_privilege('anon',p.oid,'EXECUTE') or has_function_privilege('authenticated',p.oid,'EXECUTE'))),'client can execute program function');
+select pg_temp.ok(not exists(select 1 from pg_class c cross join unnest(array['anon','authenticated']) r cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) p
+ where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relname ~ '^zagraj_(referral|game_)' and has_table_privilege(r,c.oid,p)),'client table privilege');
+select pg_temp.ok(not exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relname ~ '^zagraj_(referral|game_)' and not c.relrowsecurity),'RLS enabled');
+
+-- Wyłączony program nic nie zapisuje i nie blokuje.
+set local role service_role;
+select pg_temp.ok(public.zagraj_check_host_access(null,'game-4')='gate_disabled','disabled gate is distinguishable');
+select pg_temp.ok(public.zagraj_process_referral_batch(25)->>'enabled'='false','disabled worker');
+reset role;
+
+-- Uprawnienia dotychczasowych graczy: dry run, zapis, powtórka.
+insert into auth.users(id,created_at,email_confirmed_at) values(pg_temp.uid(50),now()-interval '90 days',now()-interval '90 days'),(pg_temp.uid(51),now()-interval '90 days',null);
+insert into auth.users(id,created_at,email_confirmed_at,is_anonymous) values(pg_temp.uid(52),now()-interval '90 days',now(),true);
+set local role service_role;
+select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5','game-5'])=2,'legacy dry run counts confirmed accounts only');
+select pg_temp.ok((select count(*) from public.zagraj_game_entitlements)=0,'legacy dry run writes nothing');
+select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=2,'legacy apply');
+select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=0,'legacy repeat');
+do $$ begin perform public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-hidden'],true); raise exception 'FAILED: hidden legacy'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
+-- Błędna konfiguracja gier startowych.
+do $$ begin update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,overflow_tokens=100,starter_slugs=array['game-1','game-1','game-2']; raise exception 'FAILED: duplicate starters'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
+do $$ begin update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,overflow_tokens=100,starter_slugs=array['game-1','game-2','game-hidden']; raise exception 'FAILED: hidden starter'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
+update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,starter_slugs=array['game-1','game-2','game-3'],overflow_tokens=100;
+reset role;
+
+-- Rejestracja wykonywana przez rolę usługi auth.
+insert into auth.users(id,email_confirmed_at) values(pg_temp.uid(1),now());
+set local role service_role;
+create temp table codes as select public.zagraj_get_or_create_referral_code(pg_temp.uid(1)) as code;
+select pg_temp.ok(public.zagraj_get_or_create_referral_code(pg_temp.uid(1))=(select code from codes),'code is stable');
+grant select on codes to supabase_auth_admin;
+reset role;
+set local role supabase_auth_admin;
+insert into auth.users(id,raw_user_meta_data) select pg_temp.uid(2),jsonb_build_object('zagraj_referral_candidate','NIEISTNIEJE123.'||lower(code)) from codes;
+insert into auth.users(id,raw_user_meta_data) values(pg_temp.uid(3),'{"zagraj_referral_candidate":"NIEISTNIEJE123"}'),(pg_temp.uid(4),'{"zagraj_referral_candidate":{"a":[1]}}'),(pg_temp.uid(5),null);
+insert into auth.users(id,is_anonymous,raw_user_meta_data) select pg_temp.uid(6),true,jsonb_build_object('zagraj_referral_candidate',code) from codes;
+update auth.users set is_anonymous=false,email_confirmed_at=now() where id=pg_temp.uid(6);
+reset role;
+select pg_temp.ok((select array_agg(referred_id) from public.zagraj_referrals)=array[pg_temp.uid(2)],'only real code on a new account creates a referral');
+-- Awaria zapisu polecenia nie blokuje założenia konta.
+alter table public.zagraj_referrals add constraint broken check(false) not valid;
+set local role supabase_auth_admin;
+insert into auth.users(id,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(7),now(),jsonb_build_object('zagraj_referral_candidate',code) from codes;
+reset role;
+alter table public.zagraj_referrals drop constraint broken;
+select pg_temp.ok(exists(select 1 from auth.users where id=pg_temp.uid(7)) and not exists(select 1 from public.zagraj_referrals where referred_id=pg_temp.uid(7)),'signup survives referral failure');
+
+-- Niepotwierdzone konto czeka, nie zużywa prób i jest widoczne w podsumowaniu.
+set local role service_role;
+select pg_temp.ok((public.zagraj_process_referral_batch(25)->>'processed')::int=0,'unconfirmed not processed');
+select pg_temp.ok((public.zagraj_referral_admin_summary()->>'awaiting_email')::int=1,'awaiting email visible');
+select pg_temp.ok((select reward_attempts from public.zagraj_referrals)=0,'waiting costs no attempts');
+reset role;
+update auth.users set email_confirmed_at=now() where id=pg_temp.uid(2);
+set local role service_role;
+select pg_temp.ok((public.zagraj_process_referral_batch(25)->>'processed')::int=1,'confirmed processed');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(1),'game-hidden')='unavailable','hidden game not redeemable');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(1),'game-1')='already_owned','starter costs nothing');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(1),'game-4')='unlocked','redeem as service_role');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(1),'game-5')='insufficient_keys','no negative balance');
+select pg_temp.ok(jsonb_array_length(public.zagraj_referral_dashboard(pg_temp.uid(1))->'games')=5,'dashboard shows visible games only');
+reset role;
+
+-- Retry: nagroda nieskonfigurowana, rosnące odstępy, 8 prób, potem ręczna weryfikacja.
+insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(pg_temp.uid(1),'game-5','admin');
+update public.zagraj_game_access_policy set overflow_tokens=0;
+insert into auth.users(id,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(8),now(),jsonb_build_object('zagraj_referral_candidate',code) from codes;
+set local role service_role;
+do $$
+declare i integer; r jsonb; w interval; prev interval:='0';
+begin
+ for i in 1..8 loop
+  r:=public.zagraj_process_referral_batch(25);
+  if (r->>'failed')::int<>1 then raise exception 'FAILED: attempt % %',i,r; end if;
+  select reward_retry_at-now() into w from public.zagraj_referrals where reward_attempts=i and reward_last_error='overflow_not_configured';
+  if w is null or w<=prev or w>interval '1 day' then raise exception 'FAILED: backoff % %',i,w; end if;
+  prev:=w;
+  if (public.zagraj_process_referral_batch(25)->>'failed')::int<>0 then raise exception 'FAILED: retried too early'; end if;
+  update public.zagraj_referrals set reward_retry_at=now()-interval '1 second' where reward_attempts=i;
+ end loop;
+ r:=public.zagraj_process_referral_batch(25);
+ if (r->>'failed')::int<>0 or (r->>'manual_review')::int<>1 then raise exception 'FAILED: manual review %',r; end if;
+ r:=public.zagraj_referral_admin_summary();
+ if (r->>'manual_review')::int<>1 or jsonb_array_length(r->'issues')<>1 or r->'issues'->0->>'last_error'<>'overflow_not_configured' then raise exception 'FAILED: admin issues %',r; end if;
+ if r::text like '%00000000-0000-0000-0000-00000000000_%' then raise exception 'FAILED: admin summary leaks account ids'; end if;
+end $$;
+update public.zagraj_game_access_policy set overflow_tokens=100;
+update public.zagraj_referrals set reward_attempts=0,reward_retry_at=null where reward_attempts=8;
+select pg_temp.ok((public.zagraj_process_referral_batch(25)->>'processed')::int=1,'recovers after configuration fix');
+select pg_temp.ok((select sum(amount) from public.zagraj_token_ledger where user_id=pg_temp.uid(1))=100,'overflow paid once');
+reset role;
+
+-- Jedno uszkodzone polecenie nie zatrzymuje reszty partii.
+insert into auth.users(id,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(n),now(),jsonb_build_object('zagraj_referral_candidate',code) from codes,generate_series(20,21) n;
+insert into public.zagraj_token_ledger(user_id,kind,source_key,amount) select pg_temp.uid(1),'bonus','referral:'||id,1 from public.zagraj_referrals where referred_id=pg_temp.uid(20);
+set local role service_role;
+select pg_temp.ok(public.zagraj_process_referral_batch(25) @> '{"processed":1,"failed":1}','batch isolates failures');
+select pg_temp.ok((select reward_last_error from public.zagraj_referrals where referred_id=pg_temp.uid(20))='error_23505','error code recorded');
+reset role;
+
+-- Bramka Polowania: bezpośredni insert do games, bez wpływu na trwające gry i tryb testowy.
+insert into public.games(code,host_user_id) values('OLD1',pg_temp.uid(2));
+update public.zagraj_catalog_games set published='{"title":"Polowanie","isVisible":true}' where slug='polowanie-na-milionera';
+update public.zagraj_game_access_policy set hosting_gate_enabled=true;
+do $$ begin insert into public.games(code,host_user_id) values('NEW1',pg_temp.uid(2)); raise exception 'FAILED: locked host created game'; exception when others then if sqlerrm<>'ZAGRAJ_HOST_LOCKED' then raise; end if; end $$;
+do $$ begin insert into public.games(code,host_user_id) values('NEW2',pg_temp.uid(99)); raise exception 'FAILED: unknown host created game'; exception when others then if sqlerrm<>'ZAGRAJ_HOST_LOGIN_REQUIRED' then raise; end if; end $$;
+insert into public.games(code,host_user_id,is_test_mode) values('TEST',pg_temp.uid(2),true);
+update public.games set current_phase='round_1' where code='OLD1';
+insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(pg_temp.uid(2),'polowanie-na-milionera','admin');
+insert into public.games(code,host_user_id) values('NEW3',pg_temp.uid(2));
+
+-- Usunięcie poleconego konta kasuje polecenie, ale nie zabiera wydanej nagrody.
+delete from auth.users where id=pg_temp.uid(2);
+select pg_temp.ok((select count(*) from public.zagraj_referral_key_ledger where user_id=pg_temp.uid(1) and amount=1)=1,'reward survives referred account deletion');
+delete from auth.users where id=pg_temp.uid(1);
+select pg_temp.ok((select count(*) from public.zagraj_referrals)=0,'referrer deletion cascades');
+rollback;

@@ -12,7 +12,7 @@ akta-nocy, co-ludzie-powiedza (Co Wy na to?), floor-party (Zasięg), pod-przykry
 - 3 gry startowe, wybór administratora; konkretne tytuły do zatwierdzenia.
 - Goście mogą dołączać do gier bez odblokowania. Uprawnienie dotyczy organizowania.
 - Jedno kwalifikowane polecenie daje jeden klucz do samodzielnego odblokowania gry; po pełnym katalogu bonus w istniejącym portfelu. Wartości bonusów do zatwierdzenia.
-- Przypisanie tylko nowego konta, jeden polecający, bez samopoleceń. Proponowane okno 30 dni. Potwierdzony email i zweryfikowany wynik po rejestracji, bez testów i botów.
+- Przypisanie tylko nowego konta, jeden polecający, bez samopoleceń. Proponowane okno 30 dni. Potwierdzony e-mail, bez wymogu rozegrania gry (rejestracja jest podstawą nagrody).
 - Proponowane encje: referral_codes, referrals, referral_key_ledger, game_entitlements, game_access_policy. Nazwy robocze. RLS, brak bezpośredniego zapisu przez klienta; operacje serwerowe, unikalne klucze źródłowe, transakcje i blokady współbieżności.
 - Istniejące saldo Żetonów pozostaje źródłem prawdy. Bonus przez istniejący ledger, bez drugiego portfela.
 - Ochrona dostępu istniejących użytkowników: snapshot uprawnień przed aktywacją, zasady do zatwierdzenia.

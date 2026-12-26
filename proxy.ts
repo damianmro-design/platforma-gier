@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { normalizeReferralCode, referralCookieOptions, REFERRAL_COOKIE } from "./lib/referral-capture.mjs";
+import { addReferralCandidate, referralCookieOptions, REFERRAL_COOKIE } from "./lib/referral-capture.mjs";
 import { isTvBrowser } from "./lib/tv-device.mjs";
 
 export function proxy(request: NextRequest) {
@@ -13,10 +13,9 @@ export function proxy(request: NextRequest) {
     if (process.env.ZAGRAJ_REFERRAL_CAPTURE_ENABLED === "1" &&
         request.method === "GET" &&
         ["/", "/rejestracja"].includes(request.nextUrl.pathname)) {
-      const incoming = normalizeReferralCode(request.nextUrl.searchParams.get("ref"));
-      const existing = normalizeReferralCode(request.cookies.get(REFERRAL_COOKIE)?.value);
-      if (incoming && !existing) {
-        response.cookies.set(REFERRAL_COOKIE, incoming, referralCookieOptions());
+      const candidates = addReferralCandidate(request.cookies.get(REFERRAL_COOKIE)?.value, request.nextUrl.searchParams.get("ref"));
+      if (candidates) {
+        response.cookies.set(REFERRAL_COOKIE, candidates, referralCookieOptions());
         response.headers.set("Cache-Control", "private, no-store");
       }
     }

@@ -15,6 +15,18 @@ import {
  */
 export async function createPlatformRoomServer(gameSlug: string, accessToken?: string): Promise<CreatedPlatformRoom> {
   await assertReferralHostAccess(gameSlug, accessToken);
+  return createRoomWithoutAccessCheck(gameSlug);
+}
+
+/**
+ * Kolejna partia tej samej gry. Wywołujący MUSI wcześniej potwierdzić token gospodarza
+ * zakończonego pokoju tej gry; prawo do hostowania sprawdzono przy jego tworzeniu.
+ */
+export async function createRematchRoomServer(gameSlug: string): Promise<CreatedPlatformRoom> {
+  return createRoomWithoutAccessCheck(gameSlug);
+}
+
+async function createRoomWithoutAccessCheck(gameSlug: string): Promise<CreatedPlatformRoom> {
   const mode = process.env.ZAGRAJ_ROOM_CREATION_MODE ?? "public";
 
   if (mode === "public") {

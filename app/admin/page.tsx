@@ -217,9 +217,10 @@ export default function AdminPage() {
               ["XP i odznaki", "Tylko osoby z uprawnieniem", "Etap V"],
               ["Statystyki", "Rzeczywiste dane platformy", "Etap V"],
               ["Integracje", "Floor Party i Polowanie", "Etap VI"],
+              ...(access?.role === "owner" ? [["Program poleceń", "Polecenia, Klucze, Żetony i błędy rozliczeń", "OTWÓRZ"]] : []),
               ...(access?.role === "owner" || access?.permissions?.includes("articles.read") ? [["Treści i SEO", "Artykuły, inspiracje, metadane i publikacje", "OTWÓRZ"]] : []),
             ].map(([title, description, phase]) =>
-              (title === "Gry i katalog" || title === "Biblioteka mediów" || title === "Treści i SEO") ? <Link key={title} href={title === "Treści i SEO" ? "/admin/seo" : title === "Biblioteka mediów" ? "/admin/media" : "/admin/gry"} className="rounded-2xl border border-violet-400/30 bg-violet-500/10 p-4 transition hover:border-violet-300/70">
+              (title === "Gry i katalog" || title === "Biblioteka mediów" || title === "Treści i SEO" || title === "Program poleceń") ? <Link key={title} href={title === "Program poleceń" ? "/admin/polecenia" : title === "Treści i SEO" ? "/admin/seo" : title === "Biblioteka mediów" ? "/admin/media" : "/admin/gry"} className="rounded-2xl border border-violet-400/30 bg-violet-500/10 p-4 transition hover:border-violet-300/70">
                 <div className="flex items-start justify-between gap-2"><strong className="text-sm">{title}</strong><span className="whitespace-nowrap text-[10px] text-violet-200">{phase} ↗</span></div>
                 <p className="mt-2 text-xs leading-5 text-zinc-400">{description}</p>
               </Link> : <div key={title} className="rounded-2xl border border-white/10 bg-black/20 p-4">
