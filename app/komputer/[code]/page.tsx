@@ -8,7 +8,7 @@ import { hostCookie, isUuid } from "@/lib/tv-room";
 import TvScreen from "../../ekran/zakrecone-haslo/[code]/tv-screen";
 import PilotClient from "../../pilot/[code]/pilot-client";
 
-export const metadata: Metadata = { title: "Zakręcone Hasło na komputerze | zaGRAj" };
+export const metadata: Metadata = { title: "Zakręcone Hasło na komputerze | zaGRAj", robots: { index: false, follow: false } };
 
 const PANEL = 400;
 

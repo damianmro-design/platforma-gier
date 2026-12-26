@@ -14,7 +14,7 @@ try {
   const code = page.url().split("/").pop();
   console.log("Pokój", code);
 
-  await page.getByText("Wpiszcie imiona graczy w panelu po prawej").waitFor({ timeout: 20000 });
+  await page.getByText("Wpiszcie imiona graczy w panelu po prawej").first().waitFor({ timeout: 20000 });
   const panel = page.getByRole("complementary", { name: "Sterowanie prowadzącego" });
   const inputs = panel.locator("input");
   await inputs.first().waitFor({ timeout: 20000 });
@@ -22,7 +22,7 @@ try {
   await panel.getByRole("button", { name: "Zaczynamy" }).click();
 
   // Plansza po lewej pokazuje zasady do przeczytania, panel po prawej przycisk kręcenia.
-  await page.getByText("Po przeczytaniu zakręćcie kołem w panelu po prawej.").waitFor({ timeout: 30000 });
+  await page.getByText("Po przeczytaniu zakręćcie kołem w panelu po prawej.").first().waitFor({ timeout: 30000 });
   const spin = panel.getByRole("button", { name: /Zakręć/ });
   await spin.waitFor({ timeout: 20000 });
 
