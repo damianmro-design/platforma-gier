@@ -1,4 +1,5 @@
 "use client";
+import { GrasCommentator } from "@/components/gras-commentator";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -229,6 +230,7 @@ export default function GameClient({ code }: { code: string }) {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#100906] text-white">
+      <GrasCommentator game="va-banque" phase={game.phase} />
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_-15%,rgba(251,191,36,.22),transparent_35%),radial-gradient(circle_at_100%_70%,rgba(234,88,12,.12),transparent_28%),linear-gradient(180deg,#100906,#090504_60%,#070303)]" />
       <div className="pointer-events-none fixed inset-0 opacity-[.07] [background-image:linear-gradient(rgba(255,220,150,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,220,150,.12)_1px,transparent_1px)] [background-size:38px_38px]" />
 

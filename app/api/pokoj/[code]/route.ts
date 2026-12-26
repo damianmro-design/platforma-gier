@@ -1,3 +1,4 @@
+import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -7,6 +8,7 @@ import {
   assignPlatformTeams,
   getAktaNocyRoomConfig,
   getPpRoomMode,
+  getClpPlayMode,
   getPlatformPlayer,
   getPlatformRecoveryCode,
   joinPlatformRoom,
@@ -61,7 +63,7 @@ export async function GET(_request: Request, context: RouteContext) {
     }
   }
 
-  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests, ppMode] = await Promise.all([
+  const [players, currentPlayer, recoveryCode, isHost, isTest, aktaConfig, rejoinRequests, ppMode, clpPlayMode] = await Promise.all([
     listPlatformLobby(code),
     playerToken ? getPlatformPlayer(code, playerToken) : Promise.resolve(null),
     playerToken ? getPlatformRecoveryCode(code, playerToken) : Promise.resolve(null),
@@ -72,6 +74,7 @@ export async function GET(_request: Request, context: RouteContext) {
       ? listPlatformRejoinRequests(code, hostToken)
       : Promise.resolve([]),
     room.game_slug === "pod-przykrywka" ? getPpRoomMode(code).catch(() => "host" as const) : Promise.resolve(null),
+    room.game_slug === "co-ludzie-powiedza" ? getClpPlayMode(code).catch(() => "host" as const) : Promise.resolve(null),
   ]);
 
   const response = NextResponse.json({
@@ -83,6 +86,7 @@ export async function GET(_request: Request, context: RouteContext) {
       aktaCase: aktaConfig?.case_key ?? null,
       aktaMode: aktaConfig?.play_mode ?? null,
       ppMode,
+      clpPlayMode,
     },
     players,
     currentPlayerId: currentPlayer?.id ?? null,
@@ -128,6 +132,9 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       const name = String(body.name ?? "").trim().slice(0, 20);
+      if (!isTextClean(name)) {
+        return NextResponse.json({ error: NAME_NOT_ALLOWED }, { status: 400 });
+      }
       const avatar = String(body.avatar ?? "");
       const partyPlayAccessToken = String(body.partyPlayAccessToken ?? "").trim();
       const partyPlayUser = partyPlayAccessToken
@@ -311,6 +318,8 @@ export async function POST(request: Request, context: RouteContext) {
         ? "Ta nazwa jest już zajęta w tym pokoju."
       : rawMessage.includes("Room is full")
         ? "Pokój osiągnął maksymalną liczbę graczy dla tej gry."
+        : rawMessage.includes("Name not allowed")
+          ? NAME_NOT_ALLOWED
         : rawMessage.includes("Invalid name")
           ? "Wpisz imię od 1 do 20 znaków."
           : "Nie udało się wykonać tej akcji.";

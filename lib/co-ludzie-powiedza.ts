@@ -37,4 +37,11 @@ export const CLP_WARMUP_QUESTIONS = [
   },
 ] as const;
 
-export const CLP_WARMUP_TOTAL = CLP_WARMUP_QUESTIONS.length;
+/** Tryb szybki zadaje tylko pytania, które wracają w rundzie „Wasza ekipa powiedziała”. */
+const QUICK_KEYS = ["dziesiec_tysiecy", "poranek", "wieczor"];
+
+export function clpWarmupQuestions(quick: boolean) {
+  return quick
+    ? CLP_WARMUP_QUESTIONS.filter((item) => QUICK_KEYS.includes(item.key))
+    : [...CLP_WARMUP_QUESTIONS];
+}

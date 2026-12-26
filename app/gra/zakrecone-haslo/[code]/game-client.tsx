@@ -1,4 +1,5 @@
 "use client";
+import { GrasCommentator } from "@/components/gras-commentator";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
@@ -10,6 +11,7 @@ import {
   type ZhLastEvent,
   type ZhPlayerScore,
 } from "@/lib/zakrecone-haslo";
+import { createZhSounds, type ZhSounds } from "@/lib/zakrecone-haslo-sounds";
 
 type RoomInfo = {
   code: string;
@@ -77,7 +79,7 @@ const WHEEL_REVEAL_MS = 7000;
 function wheelRotation(segmentIndex?: number | null) {
   if (segmentIndex == null || segmentIndex < 0) return 0;
   const segmentAngle = 360 / ZH_WHEEL_SEGMENTS.length;
-  return -segmentIndex * segmentAngle - segmentAngle / 2;
+  return -segmentIndex * segmentAngle;
 }
 
 function isWheelEvent(event: ZhLastEvent) {
@@ -118,149 +120,59 @@ function hasUnusedVowels(game: ZhGameState) {
   return [...ZH_VOWELS].some((letter) => !game.usedLetters.includes(letter));
 }
 
-type BrowserAudioContext = AudioContext;
-
-function getAudioContext() {
-  if (typeof window === "undefined") return null;
-  const AudioContextClass =
-    window.AudioContext ??
-    (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return AudioContextClass ? new AudioContextClass() : null;
-}
-
-function playTone(
-  context: BrowserAudioContext,
-  frequency: number,
-  duration: number,
-  volume = 0.055,
-  startDelay = 0,
-  type: OscillatorType = "sine",
-) {
-  const start = context.currentTime + Math.max(0, startDelay);
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  oscillator.start(start);
-  oscillator.stop(start + duration + 0.03);
-}
-
-function playWheelTicks(context: BrowserAudioContext) {
-  const ticks = 30;
-  for (let index = 0; index < ticks; index += 1) {
-    const progress = index / (ticks - 1);
-    const delay = 5.65 * progress * progress;
-    const frequency = 980 - progress * 260;
-    playTone(context, frequency, 0.035, 0.028, delay, "square");
-  }
-}
-
-function playWheelLanding(context: BrowserAudioContext, event: ZhLastEvent) {
-  if (event?.type === "bankrupt") {
-    playTone(context, 190, 0.42, 0.09, 5.95, "sawtooth");
-    playTone(context, 125, 0.52, 0.07, 6.12, "sawtooth");
-    return;
-  }
-
-  if (event?.type === "pass") {
-    playTone(context, 520, 0.12, 0.045, 5.95, "triangle");
-    playTone(context, 360, 0.22, 0.045, 6.08, "triangle");
-    return;
-  }
-
-  playTone(context, 660, 0.12, 0.05, 5.95, "triangle");
-  playTone(context, 880, 0.24, 0.065, 6.08, "triangle");
-}
-
-export function useZhSoundEffects(game: ZhGameState) {
+export function useZhSoundEffects(game: ZhGameState | null) {
   const [enabled, setEnabled] = useState(false);
-  const contextRef = useRef<BrowserAudioContext | null>(null);
+  const soundsRef = useRef<ZhSounds | null>(null);
+  const wantedRef = useRef(false);
   const lastEventRef = useRef<string | null>(null);
+  const event = game?.lastEvent ?? null;
+  const eventRef = useRef(event);
+  useEffect(() => { eventRef.current = event; }, [event]);
 
-  const enable = useCallback(async () => {
-    let context = contextRef.current;
-    if (!context) {
-      context = getAudioContext();
-      contextRef.current = context;
-    }
-    if (!context) return;
-
-    if (context.state === "suspended") {
-      await context.resume();
-    }
-
-    lastEventRef.current = game.lastEvent?.at ?? null;
+  const enable = useCallback(async (greet = true) => {
+    wantedRef.current = true;
+    const sounds = soundsRef.current ?? createZhSounds();
+    soundsRef.current = sounds;
+    if (!sounds) return;
+    // Bez kliknięcia przeglądarka może wstrzymać dźwięk. Wtedy włączy go pierwszy przycisk.
+    if (sounds.context.state !== "running") await sounds.context.resume();
+    await sounds.loading;
+    if (!wantedRef.current || soundsRef.current !== sounds) return;
+    lastEventRef.current = eventRef.current?.at ?? null;
+    sounds.remember(eventRef.current);
     setEnabled(true);
-    playTone(context, 660, 0.08, 0.035, 0, "triangle");
-    playTone(context, 880, 0.12, 0.04, 0.09, "triangle");
-  }, [game.lastEvent?.at]);
+    if (greet) sounds.play("litera");
+  }, []);
 
   const disable = useCallback(() => {
+    wantedRef.current = false;
+    soundsRef.current?.stop();
     setEnabled(false);
   }, []);
 
   useEffect(() => {
-    if (!enabled || !game.lastEvent?.at) return;
-    if (lastEventRef.current === game.lastEvent.at) return;
+    const unlock = () => {
+      const context = soundsRef.current?.context;
+      if (wantedRef.current && context && context.state !== "running") void context.resume();
+    };
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
-    lastEventRef.current = game.lastEvent.at;
-    const context = contextRef.current;
-    if (!context || context.state !== "running") return;
-
-    const event = game.lastEvent;
-
-    if (isWheelEvent(event)) {
-      playWheelTicks(context);
-      playWheelLanding(context, event);
-      return;
-    }
-
-    if (event.type === "letter" || event.type === "vowel") {
-      if (event.correct) {
-        playTone(context, 740, 0.1, 0.05, 0, "triangle");
-        playTone(context, 980, 0.18, 0.06, 0.11, "triangle");
-      } else {
-        playTone(context, 220, 0.25, 0.065, 0, "sawtooth");
-      }
-      return;
-    }
-
-    if (event.type === "solve") {
-      if (event.correct) {
-        playTone(context, 523, 0.16, 0.06, 0, "triangle");
-        playTone(context, 659, 0.16, 0.06, 0.16, "triangle");
-        playTone(context, 784, 0.28, 0.075, 0.32, "triangle");
-      } else {
-        playTone(context, 245, 0.18, 0.06, 0, "square");
-        playTone(context, 185, 0.28, 0.06, 0.18, "square");
-      }
-      return;
-    }
-
-    if (event.type === "round_start") {
-      playTone(context, 520, 0.1, 0.035, 0, "triangle");
-      playTone(context, 680, 0.14, 0.04, 0.1, "triangle");
-      return;
-    }
-
-    if (event.type === "game_over") {
-      playTone(context, 523, 0.18, 0.055, 0, "triangle");
-      playTone(context, 659, 0.18, 0.055, 0.18, "triangle");
-      playTone(context, 784, 0.18, 0.065, 0.36, "triangle");
-      playTone(context, 1047, 0.45, 0.075, 0.54, "triangle");
-    }
-  }, [enabled, game.lastEvent?.at, game.lastEvent?.type, game.lastEvent?.correct]);
+  useEffect(() => {
+    if (!enabled || !event?.at || lastEventRef.current === event.at) return;
+    lastEventRef.current = event.at;
+    soundsRef.current?.react(event);
+  }, [enabled, event]);
 
   useEffect(() => {
     return () => {
-      void contextRef.current?.close();
+      void soundsRef.current?.context.close();
+      soundsRef.current = null;
     };
   }, []);
 
@@ -419,7 +331,7 @@ function Wheel({ game, spinning = false }: { game: ZhGameState; spinning?: boole
       setRotation((previous) => {
         const current = ((previous % 360) + 360) % 360;
         const delta = (target - current + 360) % 360;
-        return previous + 360 * 4 + delta;
+        return previous + 360 * 5 + delta;
       });
     });
 
@@ -1208,16 +1120,24 @@ export default function GameClient({ code, displayMode = false }: { code: string
 
   if (data.role === "host" || data.role === "display") {
     return (
-      <HostGame
-        data={data}
-        busy={busy}
-        error={error}
-        onNext={() => void send({ action: "next" })}
-        onApproveRejoin={(requestId) => void send({ action: "approveRejoin", requestId })}
-        displayOnly={data.role === "display"}
-      />
+      <>
+        <HostGame
+          data={data}
+          busy={busy}
+          error={error}
+          onNext={() => void send({ action: "next" })}
+          onApproveRejoin={(requestId) => void send({ action: "approveRejoin", requestId })}
+          displayOnly={data.role === "display"}
+        />
+        <GrasCommentator game="zakrecone-haslo" phase={data.game.mode} large />
+      </>
     );
   }
 
-  return <PlayerGame data={data} busy={busy} error={error} send={send} />;
+  return (
+    <>
+      <PlayerGame data={data} busy={busy} error={error} send={send} />
+      <GrasCommentator game="zakrecone-haslo" phase={data.game.mode} />
+    </>
+  );
 }

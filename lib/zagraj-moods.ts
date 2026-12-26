@@ -32,6 +32,7 @@ export function hasContactInfo(text: string) {
 
 export function profileSaveErrorMessage(message: string) {
   if (message.includes("MOOD_LEVEL")) return `Własny nastrój odblokujesz na poziomie ${CUSTOM_MOOD_LEVEL}.`;
+  if (message.includes("PROFILE_RUDE")) return "Usuń wulgarne lub obraźliwe słowa.";
   if (message.includes("PROFILE_CONTACT")) return "Usuń linki, adresy e-mail, nazwy komunikatorów i numery telefonów.";
   if (message.includes("RATE_LIMIT")) return "Zapisujesz zbyt często. Spróbuj za chwilę.";
   if (message.includes("TOO_LONG")) return "Tekst jest za długi.";

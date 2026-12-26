@@ -556,10 +556,14 @@ function coLudzieGuidance(root: JsonObject): Guidance | null {
     };
   }
 
-  const roundLabel = phase === "final" ? "finał" : phase.replace("round_", "rundę ");
+  const roundNames: Record<string, string> = {
+    round_1: "Co by powiedzieli ludzie?", round_2: "Wasza ekipa powiedziała", round_3: "Top 5",
+    round_4: "Mniejszość", round_5: "Jeden z Was", round_6: "Ile osób?", round_7: "Pojedynek", final: "Finał",
+  };
+  const roundLabel = `„${roundNames[phase] ?? "Teleturniej"}”`;
   return {
     key: `${phase}:${role}`,
-    now: role === "host" ? `Prowadź ${roundLabel} zgodnie z bieżącym panelem i komunikatem rundy.` : `Wykonaj akcję dla ${roundLabel}, którą pokazuje Twój telefon.`,
+    now: role === "host" ? `Runda ${roundLabel}. Prowadź ją zgodnie z tym, co widzisz na ekranie.` : `Runda ${roundLabel}. Zrób to, o co prosi Twój telefon.`,
     who: role === "host" ? "Prowadzący steruje przejściami, gracze wykonują swoje akcje." : "Ty lub wskazany reprezentant, zależnie od rundy.",
     where: role === "host" ? "Ten ekran prowadzącego. Prywatne wybory pozostają na telefonach graczy." : "Na swoim telefonie. Jeśli wybór jest tajny, nie pokazuj go innym.",
     next: role === "host" ? "Gdy warunek bieżącego etapu będzie spełniony, użyj konkretnego przycisku przejścia dalej." : "Po zatwierdzeniu poczekaj na prowadzącego albo pozostałych graczy.",

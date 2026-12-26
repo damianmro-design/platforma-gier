@@ -119,6 +119,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [menu, setMenu] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [gift, setGift] = useState(false);
   const self = profile.friendStatus === "self";
   const mood = moodText(profile.moodPreset, profile.moodCustom);
@@ -168,6 +169,15 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
       setFeedback("Nie udało się zablokować gracza.");
       setBusy(false);
     }
+  }
+
+  async function report(reason: "rude_name" | "rude_bio" | "harassment" | "other") {
+    setReporting(false);
+    setMenu(false);
+    const { error } = await createPartyPlayAuthClient().rpc("zagraj_report_profile", { p_user: profile.userId, p_reason: reason });
+    setFeedback(error
+      ? (error.message.includes("Rate limit") ? "Wysłano zbyt wiele zgłoszeń. Spróbuj później." : "Nie udało się wysłać zgłoszenia.")
+      : "Dziękujemy. Zgłoszenie trafiło do zespołu zaGRAj. Możesz też zablokować tego gracza.");
   }
 
   async function hideGift(giftId: number) {
@@ -258,7 +268,18 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
                   ⋯
                 </button>
                 {menu && (
-                  <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-white/10 bg-zinc-900 p-1 shadow-xl">
+                  <div className="absolute right-0 z-10 mt-2 w-56 rounded-2xl border border-white/10 bg-zinc-900 p-1 shadow-xl">
+                    <button type="button" onClick={() => setReporting((v) => !v)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-amber-200 hover:bg-white/5">
+                      🚩 Zgłoś profil
+                    </button>
+                    {reporting && (
+                      <div className="space-y-1 border-t border-white/10 px-1 pb-1 pt-2">
+                        <p className="px-2 text-[11px] font-bold uppercase tracking-[.12em] text-zinc-500">Co jest nie tak?</p>
+                        {([["rude_name", "Obraźliwa nazwa"], ["rude_bio", "Obraźliwy opis"], ["harassment", "Nękanie lub groźby"], ["other", "Coś innego"]] as const).map(([value, label]) => (
+                          <button key={value} type="button" onClick={() => void report(value)} className="w-full rounded-lg px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/5">{label}</button>
+                        ))}
+                      </div>
+                    )}
                     <button type="button" onClick={() => void block()} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-red-300 hover:bg-white/5">
                       🚫 Zablokuj gracza
                     </button>

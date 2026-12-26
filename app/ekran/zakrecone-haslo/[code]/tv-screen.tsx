@@ -148,22 +148,9 @@ function describe(event: ZhLastEvent) {
   }
 }
 
-function SoundButton({ game }: { game: ZhGameState }) {
-  const sound = useZhSoundEffects(game);
-  const tried = useRef(false);
-  useEffect(() => {
-    if (tried.current) return;
-    tried.current = true;
-    void sound.enable();
-  }, [sound]);
-  return (
-    <button type="button" className={styles.small} onClick={() => void (sound.enabled ? sound.disable() : sound.enable())}>
-      {sound.enabled ? "Wycisz dźwięk" : "Włącz dźwięk"}
-    </button>
-  );
-}
+type Sound = ReturnType<typeof useZhSoundEffects>;
 
-function Board({ game, latest, spinning, onPair }: { game: ZhGameState; latest: ZhGameState; spinning: boolean; onPair?: () => void }) {
+function Board({ game, latest, spinning, sound, onPair }: { game: ZhGameState; latest: ZhGameState; spinning: boolean; sound: Sound; onPair?: () => void }) {
   const active = game.players.find((player) => player.id === (spinning ? latest.lastEvent?.playerId : game.activePlayerId));
   const winner = game.mode === "round_over" ? game.players.find((player) => player.id === game.roundWinnerId) : null;
   const crowded = game.players.length > 8;
@@ -174,7 +161,9 @@ function Board({ game, latest, spinning, onPair }: { game: ZhGameState; latest: 
         <strong className={styles.brand}>Zakręcone Hasło</strong>
         <span className={styles.round}>Runda {game.roundNumber} z {game.puzzleCount}</span>
         <span className={styles.headerButtons}>
-          <SoundButton game={latest} />
+          <button type="button" className={styles.small} onClick={() => void (sound.enabled ? sound.disable() : sound.enable())}>
+            {sound.enabled ? "Wycisz dźwięk" : "Włącz dźwięk"}
+          </button>
           {onPair && <button type="button" className={styles.small} onClick={onPair}>Zmień telefon</button>}
         </span>
       </header>
@@ -279,6 +268,10 @@ export default function TvScreen({ code, pairing }: { code: string; pairing: Qr 
   const room = useZhRoom(pairing ? `/api/pilot/${code}` : `/api/gra/zakrecone-haslo/${code}?display=1`, 1000, SPIN_HOLD_MS);
   const [changingPhone, setChangingPhone] = useState(false);
   useScreenAwake();
+  // Dźwięk mieszka tutaj, a nie na planszy, żeby fanfary zagrały też na ekranie wyników.
+  const sound = useZhSoundEffects(room.latest);
+  const { enable } = sound;
+  useEffect(() => { void enable(false); }, [enable]);
 
   if (room.status === "gone" || room.status === "unpaired") {
     return (
@@ -298,7 +291,7 @@ export default function TvScreen({ code, pairing }: { code: string; pairing: Qr 
       {room.game && room.latest ? (
         room.game.mode === "game_over"
           ? <Results code={code} game={room.game} rematch={Boolean(pairing)} />
-          : <Board game={room.game} latest={room.latest} spinning={room.spinning} onPair={pairing ? () => setChangingPhone(true) : undefined} />
+          : <Board game={room.game} latest={room.latest} spinning={room.spinning} sound={sound} onPair={pairing ? () => setChangingPhone(true) : undefined} />
       ) : pairing && (
         <section className={styles.pairing}>
           <div>

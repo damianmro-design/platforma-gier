@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (gameSlug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, "miks"))) {
+    if (gameSlug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, "miks", "szybki"))) {
       return NextResponse.json({ error: "Nie udało się wylosować pytań." }, { status: 500 });
     }
 

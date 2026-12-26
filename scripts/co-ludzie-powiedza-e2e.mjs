@@ -2,7 +2,8 @@ import { chromium } from "playwright";
 import fs from "node:fs/promises";
 
 const baseURL = process.env.CLP_BASE_URL || process.env.PP_BASE_URL || "http://127.0.0.1:3000";
-const artifacts = "artifacts/co-ludzie-powiedza";
+const quick = process.env.CLP_MODE === "szybki";
+const artifacts = `artifacts/co-ludzie-powiedza/${quick ? "szybki" : "wieczor"}`;
 await fs.mkdir(artifacts, { recursive: true });
 
 const warmup = [
@@ -12,7 +13,7 @@ const warmup = [
   ["poranek", "Telefon"],
   ["najgorszy_dzien", "Poniedziałek"],
   ["wieczor", "Domówka"],
-];
+].filter(([key]) => !quick || ["dziesiec_tysiecy", "poranek", "wieczor"].includes(key));
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -127,6 +128,9 @@ try {
   await host.goto(`${baseURL}/gry/co-wy-na-to`, { waitUntil: "networkidle" });
   const title = ((await host.locator("h1").first().textContent()) || "").replace(/\s+/g, "").toUpperCase();
   assert(title.includes("COWYNATO?"), `Nieprawidłowa strona startowa: ${title}`);
+  await host.locator(`input[name="clpMode"][value="${quick ? "szybki" : "wieczor"}"]`).check({ force: true });
+  await host.locator('input[name="clpPlay"][value="host"]').check({ force: true });
+  await host.getByText(quick ? "⏱ 20–30 min" : "⏱ 45–75 min", { exact: true }).waitFor({ timeout: 5000 });
   await host.locator('input[name="clpPack"][value="sylwester"]').check({ force: true });
   await host.getByRole("button", { name: "Utwórz pokój", exact: true }).click();
   await host.waitForURL(/\/pokoj\/[A-Z0-9]{4,6}$/);
@@ -191,9 +195,9 @@ try {
     }
   }
   const warmupDone = await waitFor(host, code, body =>
-    Array.isArray(body.progress) && body.progress.length === 6 && body.progress.every(p => p.answer_count === 6),
+    Array.isArray(body.progress) && body.progress.length === 6 && body.progress.every(p => p.answer_count === warmup.length),
   "wszyscy kończą rozgrzewkę");
-  assert(warmupDone.progress.every(p => p.answer_count === 6), "Niepełna rozgrzewka");
+  assert(warmupDone.progress.every(p => p.answer_count === warmup.length), "Niepełna rozgrzewka");
   check("wszyscy gracze zapisali 6 prywatnych odpowiedzi rozgrzewki");
 
   const advance = await post(host, code, { action: "advance" });
@@ -266,9 +270,10 @@ try {
     expectedStartMode: "predict", expectedEndMode: "reveal",
     payload: round => ({ answer: round.options[0] }),
   });
-  assert(r2.nextPhase === "round_3", `Po rundzie 2: ${r2.nextPhase}`);
+  assert(r2.nextPhase === (quick ? "round_4" : "round_3"), `Po rundzie 2: ${r2.nextPhase}`);
   check("runda 2 ukończona z prywatnymi typami obu drużyn", r2);
 
+  if (!quick) {
   const r3 = await runPairedRound({
     phase: "round_3", key: "round3", action: "round3Ranking", nextAction: "round3Next",
     expectedStartMode: "rank", expectedEndMode: "reveal",
@@ -276,6 +281,7 @@ try {
   });
   assert(r3.nextPhase === "round_4", `Po rundzie 3: ${r3.nextPhase}`);
   check("runda 3 ukończona, pełne rankingi po 5 odpowiedzi", r3);
+  }
 
   const returningId = initialPlayerStates[0].body.player.id;
   const returningTeam = initialPlayerStates[0].body.player.team;
@@ -306,9 +312,10 @@ try {
     expectedStartMode: "pick", expectedEndMode: "reveal",
     payload: round => ({ answer: round.options[0] }),
   });
-  assert(r4.nextPhase === "round_5", `Po rundzie 4: ${r4.nextPhase}`);
+  assert(r4.nextPhase === (quick ? "final" : "round_5"), `Po rundzie 4: ${r4.nextPhase}`);
   check("runda 4 ukończona po rejoinie", r4);
 
+  if (!quick) {
   let r5questions = 0;
   while (true) {
     const body = await waitPhase(host, code, "round_5");
@@ -353,6 +360,7 @@ try {
   });
   assert(r7.nextPhase === "final", `Po rundzie 7: ${r7.nextPhase}`);
   check("runda 7 ukończona, finał uruchomiony", r7);
+  }
 
   let finalQuestions = 0;
   while (true) {

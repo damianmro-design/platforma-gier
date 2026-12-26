@@ -1,4 +1,16 @@
+import { GrasSays } from "@/components/gras";
 import { getGamePlaySetup } from "@/lib/game-play-setup";
+
+// Co Graś mówi na stronie danej gry: prowadzi (tryb bez prowadzącego) albo komentuje.
+const GRAS_LINES: Record<string, { title: string; body: string }> = {
+  "pod-przykrywka": { title: "Nie macie prowadzącego? Ja poprowadzę misje.", body: "Wybierzcie „Gra bez prowadzącego”: grają wszyscy, a ja podaję polecenia na waszych telefonach." },
+  "akta-nocy": { title: "Sprawę „Apartament 214” mogę poprowadzić sam.", body: "Wybierzcie „Bez prowadzącego”: wy przesłuchujecie, ja pilnuję śledztwa na telefonach." },
+  "co-ludzie-powiedza": { title: "Mogę być waszym prowadzącym teleturnieju.", body: "W trybie bez prowadzącego sam przechodzę do kolejnych rund i odkrywam odpowiedzi. Gra cała ekipa." },
+  "zakrecone-haslo": { title: "Wpadam z komentarzem przy każdej rundzie.", body: "Hasła zgadujecie wy, ja tylko dorzucam swoje trzy grosze." },
+  "tylko-my": { title: "Kibicuję wam przy każdym pytaniu.", body: "Szczerość obowiązkowa. Wynik? Zobaczymy, jak dobrze się znacie." },
+  szyfr: { title: "Podpowiem, co dzieje się w każdej fazie.", body: "Szyfru nie zdradzę, obiecuję. Łamanie kodów zostawiam wam." },
+  "va-banque": { title: "Licytujcie odważnie, ja skomentuję każdą stawkę.", body: "Kto zaryzykuje, ten wygrywa. Albo przegrywa wszystko." },
+};
 
 const items = [
   ["👥", "GRACZE", "players"],
@@ -30,6 +42,14 @@ export default function GamePlaySetup({ slug }: { slug: string }) {
             Najważniejsze informacje o urządzeniach, rolach i tym, kto steruje rozgrywką.
           </p>
         </div>
+
+        {GRAS_LINES[slug] && (
+          <div className="border-b border-white/8 px-5 py-5 sm:px-7">
+            <GrasSays game={slug} mood="happy" size={80} title={GRAS_LINES[slug].title}>
+              {GRAS_LINES[slug].body}
+            </GrasSays>
+          </div>
+        )}
 
         <div className="grid gap-px bg-white/8 sm:grid-cols-2 xl:grid-cols-3">
           {items.map(([icon, label, key]) => (

@@ -8,11 +8,14 @@ on:
       - "app/api/gra/co-ludzie-powiedza/**"
       - "app/gra/co-ludzie-powiedza/**"
       - "app/gry/co-wy-na-to/**"
+      - "components/clp-create-form.tsx"
+      - "lib/co-wy-na-to-packs.ts"
       - "app/pokoj/**"
       - "app/api/pokoj/**"
       - "lib/platform-db*"
       - "components/active-game-rejoin-panel.tsx"
       - "scripts/co-ludzie-powiedza-e2e.mjs"
+      - "scripts/co-wy-na-to-auto-e2e.mjs"
       - ".github/workflows/co-ludzie-powiedza-production-e2e.yml"
 
 concurrency:
@@ -99,8 +102,16 @@ jobs:
           done
           exit 1
 
-      - name: Run CO WY NA TO browser E2E
+      - name: Run CO WY NA TO browser E2E (Wielki wieczór)
         run: node scripts/co-ludzie-powiedza-e2e.mjs
+
+      - name: Run CO WY NA TO browser E2E (tryb szybki)
+        env:
+          CLP_MODE: szybki
+        run: node scripts/co-ludzie-powiedza-e2e.mjs
+
+      - name: Run CO WY NA TO bez prowadzącego
+        run: node scripts/co-wy-na-to-auto-e2e.mjs
 
       - name: Show local app log on failure
         if: failure() && github.event_name == 'pull_request'
@@ -111,5 +122,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: co-ludzie-powiedza-e2e
-          path: artifacts/co-ludzie-powiedza
+          path: |
+            artifacts/co-ludzie-powiedza
+            artifacts/co-wy-na-to-auto
           if-no-files-found: ignore
