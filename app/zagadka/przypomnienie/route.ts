@@ -10,7 +10,7 @@ export function GET(request: Request) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//zaGRAj//Zagadka dnia//PL",
+    "PRODID:-//zaGRAj//Haselko//PL",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:zagadka-dnia-${day}-${hh}@zagraj.fun`,
@@ -33,7 +33,7 @@ export function GET(request: Request) {
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="zagadka-dnia.ics"',
+      "Content-Disposition": 'attachment; filename="haselko-zagraj.ics"',
       "Cache-Control": "no-store",
     },
   });
