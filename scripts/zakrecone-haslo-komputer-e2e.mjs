@@ -33,14 +33,10 @@ try {
     throw new Error(`Plansza nachodzi na panel: ${JSON.stringify({ stageBox, panelBox })}`);
   }
 
-  const shot1 = await page.screenshot({ type: "jpeg", quality: 55, scale: "css" });
-  console.log("SHOT1:" + shot1.toString("base64"));
   await spin.click();
   await page.waitForTimeout(8000);
   // Po zakręceniu panel pokazuje litery do wyboru.
   await panel.getByText("Teraz gra", { exact: true }).waitFor({ timeout: 20000 });
-  const shot2 = await page.screenshot({ type: "jpeg", quality: 55, scale: "css" });
-  console.log("SHOT2:" + shot2.toString("base64"));
   const state = await page.evaluate(async (roomCode) => (await fetch(`/api/pilot/${roomCode}`, { cache: "no-store" })).json(), code);
   const event = state?.game?.lastEvent?.type ?? state?.latest?.lastEvent?.type;
   console.log("Ostatnie zdarzenie:", event ?? JSON.stringify(state).slice(0, 300));

@@ -217,11 +217,12 @@ function Turn({ game, busy, send }: { game: ZhGameState; busy: boolean; send: Se
   );
 }
 
-function RulesList() {
+function RulesList({ embedded = false }: { embedded?: boolean }) {
+  const first = embedded ? ZH_ONE_PHONE_RULE.replace("na telefonie", "na komputerze") : ZH_ONE_PHONE_RULE;
   return (
     <>
       <ol className="mt-4 list-decimal space-y-3 pl-6 text-lg leading-7 marker:font-black marker:text-[#ffd23f]">
-        {[ZH_ONE_PHONE_RULE, ...ZH_TV_RULES.steps].map((step) => <li key={step}>{step}</li>)}
+        {[first, ...ZH_TV_RULES.steps].map((step) => <li key={step}>{step}</li>)}
       </ol>
       <p className="mt-4 text-lg font-bold leading-7 text-[#ffd23f]">{ZH_TV_RULES.win}</p>
     </>
@@ -264,7 +265,7 @@ function Game({ game, spinning, spinner, busy, error, send, embedded = false }: 
       <Shell>
         <h1 className="mt-2 text-4xl font-black leading-none tracking-tighter">Przeczytaj zasady na głos</h1>
         <p className="mt-4 text-lg leading-7 text-[#d9ccff]">{embedded ? "Są teraz na planszy obok. Możesz też czytać stąd:" : "Są teraz na telewizorze. Możesz też czytać stąd:"}</p>
-        <RulesList />
+        <RulesList embedded={embedded} />
         <div className="mt-auto pt-6">
           {error && <p role="alert" className="mb-3 font-bold text-[#ff9d9d]">{error}</p>}
           <p className="mb-3 text-lg font-bold">Zaczyna {active.displayName}.</p>
@@ -307,7 +308,7 @@ function Game({ game, spinning, spinner, busy, error, send, embedded = false }: 
             )}
           </section>
           {spinning ? (
-            <p className="rounded-2xl bg-[#2f1a66] px-5 py-12 text-center text-2xl font-black">Koło się kręci. Patrzcie na telewizor!</p>
+            <p className="rounded-2xl bg-[#2f1a66] px-5 py-12 text-center text-2xl font-black">Koło się kręci. {embedded ? "Patrzcie na planszę!" : "Patrzcie na telewizor!"}</p>
           ) : (
             <Turn key={`${game.roundNumber}-${game.activePlayerId}-${game.mode}`} game={game} busy={busy} send={send} />
           )}
@@ -322,7 +323,7 @@ function Game({ game, spinning, spinner, busy, error, send, embedded = false }: 
       </details>
       <details>
         <summary className="cursor-pointer py-2 font-bold text-[#d9ccff]">Zasady gry</summary>
-        <RulesList />
+        <RulesList embedded={embedded} />
       </details>
     </Shell>
   );
