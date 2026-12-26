@@ -6,6 +6,7 @@ export default function SiteFooter() {
       <p><span className="font-black text-zinc-200">zaGRAj</span>, gry imprezowe, 2026</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6">
         <Link href="/inspiracje" className="py-2.5 transition hover:text-violet-300">Inspiracje</Link>
+        <Link href="/gracz/gras" className="py-2.5 transition hover:text-violet-300">Pomoc</Link>
         <Link href="/privacy" className="py-2.5 transition hover:text-violet-300">Polityka prywatności</Link>
         <Link href="/terms" className="py-2.5 transition hover:text-violet-300">Regulamin</Link>
         <Link href="/contact" className="py-2.5 transition hover:text-violet-300">Kontakt</Link>
