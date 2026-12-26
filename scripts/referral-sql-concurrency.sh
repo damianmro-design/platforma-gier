@@ -29,4 +29,21 @@ q "update public.zagraj_game_access_policy set starter_slots=1,open_slugs='{}'"
 B=00000000-0000-0000-0001-000000000001
 for i in $(seq 8); do sr "select public.zagraj_claim_starter_game('$B','game-$((1 + i % 4))')" & done > /tmp/referral-race.txt; wait
 want "$(grep -c '^unlocked$' /tmp/referral-race.txt)" 1 "jedno wolne miejsce"
+# Dwa różne konta polecające, dwa aliasy tej samej skrzynki i równoległe rozliczenia.
+code_b=$(sr "select public.zagraj_get_or_create_referral_code('$B')")
+C=00000000-0000-0000-0001-000000000021
+D=00000000-0000-0000-0001-000000000022
+q "insert into auth.users(id,email,email_confirmed_at,created_at,raw_user_meta_data) values
+('$C','parallel.alias@gmail.com',now()-interval '2 minutes',now()-interval '5 minutes',jsonb_build_object('zagraj_referral_candidate','$code')),
+('$D','parallelalias+2@googlemail.com',now()-interval '1 minute',now()-interval '5 minutes',jsonb_build_object('zagraj_referral_candidate','$code_b'))"
+race=$(mktemp -d)
+trap 'rm -rf "$race"' EXIT
+sr "select public.zagraj_process_referral('$C')" > "$race/first" & first=$!
+sr "select public.zagraj_process_referral('$D')" > "$race/second" & second=$!
+wait "$first"
+wait "$second"
+grep -Eq '^(key|tokens)
+ "$race/first"
+want "$(cat "$race/second")" rejected_same_mailbox "równoległy alias nie daje nagrody"
+want "$(q "select count(*) from public.zagraj_referrals where referred_id in ('$C','$D') and status='rewarded'")" 1 "jedna nagroda na skrzynkę między polecającymi"
 echo "Współbieżność: OK"
