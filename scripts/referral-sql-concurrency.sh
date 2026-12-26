@@ -42,8 +42,7 @@ sr "select public.zagraj_process_referral('$C')" > "$race/first" & first=$!
 sr "select public.zagraj_process_referral('$D')" > "$race/second" & second=$!
 wait "$first"
 wait "$second"
-grep -Eq '^(key|tokens)
- "$race/first"
+grep -Eq '^(key|tokens)$' "$race/first"
 want "$(cat "$race/second")" rejected_same_mailbox "równoległy alias nie daje nagrody"
 want "$(q "select count(*) from public.zagraj_referrals where referred_id in ('$C','$D') and status='rewarded'")" 1 "jedna nagroda na skrzynkę między polecającymi"
 echo "Współbieżność: OK"
