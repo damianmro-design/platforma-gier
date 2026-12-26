@@ -287,6 +287,14 @@ insert into public.zagraj_admin_members values(pg_temp.uid(60),'owner',true),(pg
 update public.zagraj_game_access_policy set overflow_tokens=0;
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(92),'n92@example.com',now(),jsonb_build_object('zagraj_referral_candidate',code) from old;
 update public.zagraj_referrals set reward_attempts=8,reward_last_error='overflow_not_configured' where referred_id=pg_temp.uid(92);
+update public.zagraj_referrals set created_at=now()-interval '2 hours' where referred_id=pg_temp.uid(92);
+update auth.users set email_confirmed_at=now()-interval '2 hours' where id=pg_temp.uid(92);
+set local role service_role;
+select pg_temp.ok(public.zagraj_referral_admin_summary()->'monitoring' @> '{"same_mailbox_rejected":3,"confirmed_waiting_over_1h":1}','monitor counts duplicate aliases and stale confirmed referral');
+select pg_temp.ok((public.zagraj_referral_admin_summary()->'monitoring'->>'referrals_24h')::bigint=(select count(*) from public.zagraj_referrals where created_at>=now()-interval '24 hours'),'recent referrals counted');
+select pg_temp.ok((public.zagraj_referral_admin_summary()->'monitoring'->>'max_per_referrer_24h')::bigint=(select max(n) from (select count(*) n from public.zagraj_referrals where created_at>=now()-interval '24 hours' group by referrer_id) t),'peak per referrer counted');
+select pg_temp.ok((select array_agg(k order by k) from jsonb_object_keys(public.zagraj_referral_admin_summary()->'monitoring') k)=array['active_referrers_24h','confirmed_waiting_over_1h','max_per_referrer_24h','referrals_24h','rewarded_24h','same_mailbox_rejected'],'monitor returns aggregate fields only');
+reset role;
 create temp table stuck as select id from public.zagraj_referrals where referred_id=pg_temp.uid(92);
 grant select on stuck to authenticated;
 create function pg_temp.retry(p_user uuid,p_aal text,p_reason text) returns text language plpgsql as $$
@@ -307,5 +315,6 @@ set local role authenticated;
 select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','Uzupełniona konfiguracja')='tokens','retry pays');
 select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','Uzupełniona konfiguracja')='already_closed','retry never pays twice');
 reset role;
+select pg_temp.ok((public.zagraj_referral_admin_summary()->'monitoring'->>'confirmed_waiting_over_1h')::int=0,'successful retry clears stale count');
 select pg_temp.ok((select count(*) from public.zagraj_admin_audit where action='referral.retry' and actor_id=pg_temp.uid(60) and after_state->>'reason' is not null)=2,'every executed retry is audited');
 rollback;

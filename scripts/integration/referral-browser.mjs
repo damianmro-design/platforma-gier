@@ -19,9 +19,10 @@ const other = session("22222222-2222-4222-8222-222222222222");
 const app = { capture: true, panel: true, hostGate: false, serverOnlyRooms: false };
 const policy = { capture_enabled: true, rewards_enabled: true, hosting_gate_enabled: false,
   guest_plays: 3, starter_slots: 3, overflow_tokens: 100, open_slugs: ["floor-party"] };
-const summary = { codes: 1, referrals: {total: 1,pending: 0,qualified: 0,rewarded: 1,rejected: 0},
+const summary = { codes: 1, referrals: {total: 2,pending: 1,qualified: 0,rewarded: 1,rejected: 0},
   keys_issued: 1, keys_spent: 0, tokens_issued: 0, games_unlocked: 0, starters_chosen: 0,
-  awaiting_email: 0, retrying: 0, manual_review: 0, policy, issues: [] };
+  awaiting_email: 0, retrying: 0, manual_review: 0, policy, issues: [],
+  monitoring: {referrals_24h:2,active_referrers_24h:1,max_per_referrer_24h:2,rewarded_24h:1,same_mailbox_rejected:0,confirmed_waiting_over_1h:1} };
 const games = [{slug:"szyfr",title:"Szyfr",owned:false,href:"/gry/szyfr"},
   {slug:"tylko-my",title:"Tylko my",owned:true,href:"/gry/tylko-my"}];
 let adminEnabled = true, playerEnabled = true, holdOwnerResponse = null, claimed = false;
@@ -82,6 +83,9 @@ try {
   await page.goto(origin+"/admin/polecenia");
   const stats = page.getByText("Wszystkie",{exact:true});
   await visible(stats);
+  await visible(page.getByRole("heading",{name:"Monitoring programu"}));
+  await visible(page.getByText("Potwierdzone, bez nagrody ponad 1 h",{exact:true}));
+  await visible(page.getByText("Sprawdź kolejkę rozliczeń i harmonogram.",{exact:false}));
   for (const width of [375,390,430,1280]) await noOverflow(width);
   adminEnabled=false;
   await page.getByRole("button",{name:"Odśwież"}).click();

@@ -55,7 +55,11 @@ test("admin endpoint is owner only and the retry goes through the audited RPC", 
   assert.doesNotMatch(route, /export async function (PUT|PATCH|DELETE)/);
   // Ponowienie idzie tokenem właściciela, żeby baza sama sprawdziła rolę i weryfikację dwuetapową.
   assert.match(route, /context\.client\.rpc\("zagraj_referral_admin_retry"/);
-  assert.doesNotMatch(read("docs/sql/zagraj-referrals-admin-summary-review.sql"), /email[^_]*\bas\b|referrer_id|raw_user_meta_data/);
+  const summary = read("docs/sql/zagraj-referrals-admin-summary-review.sql");
+  // referrer_id is used only for grouping; it must never leave the aggregate CTE.
+  assert.match(summary, /group by referrer_id/);
+  const output = summary.slice(summary.indexOf("select jsonb_build_object("));
+  assert.doesNotMatch(output, /email[^_]*\bas\b|referrer_id|raw_user_meta_data/);
 });
 
 test("configuration warnings describe every mismatch and stay silent when coherent", () => {

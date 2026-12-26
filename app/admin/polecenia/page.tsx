@@ -17,6 +17,10 @@ type Summary = {
   awaiting_email: number;
   retrying: number;
   manual_review: number;
+  monitoring?: {
+    referrals_24h: number; active_referrers_24h: number; max_per_referrer_24h: number;
+    rewarded_24h: number; same_mailbox_rejected: number; confirmed_waiting_over_1h: number;
+  };
   policy: ReferralPolicy | null;
   issues: Issue[];
 };
@@ -133,6 +137,22 @@ export default function AdminReferralsPage() {
             ["Odrzucone", s.referrals.rejected],
             ["Gracze z linkiem", s.codes],
           ]} />
+        </section>
+
+        <section className={box}>
+          <h2 className="text-xl font-black">Monitoring programu</h2>
+          {s.monitoring ? <>
+            <Stats items={[
+              ["Nowe polecenia w ciągu 24 h", s.monitoring.referrals_24h],
+              ["Polecający aktywni w ciągu 24 h", s.monitoring.active_referrers_24h],
+              ["Najwięcej poleceń jednego gracza w 24 h", s.monitoring.max_per_referrer_24h],
+              ["Nagrody przyznane w ciągu 24 h", s.monitoring.rewarded_24h],
+              ["Odrzucone: ta sama skrzynka", s.monitoring.same_mailbox_rejected],
+              ["Potwierdzone, bez nagrody ponad 1 h", s.monitoring.confirmed_waiting_over_1h],
+            ]} />
+            {s.monitoring.confirmed_waiting_over_1h > 0 && policy?.rewards_enabled && <p role="status" className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-100">Sprawdź kolejkę rozliczeń i harmonogram. Część potwierdzonych poleceń czeka ponad godzinę.</p>}
+            <p className="mt-3 text-xs leading-5 text-zinc-400">Dane zbiorcze z aktualnie istniejących poleceń. Duża liczba zaproszeń sama w sobie nie oznacza nadużycia i nie blokuje kont.</p>
+          </> : <p className="mt-3 text-sm text-zinc-400">Monitoring nie jest dostępny w tej wersji bazy. Pozostałe statystyki nadal działają.</p>}
         </section>
 
         <section className={box}>
