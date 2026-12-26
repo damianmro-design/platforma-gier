@@ -23,7 +23,8 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Ręczne ponowienie rozliczenia w `/admin/polecenia`: właściciel, weryfikacja dwuetapowa, powód, wpis w `zagraj_admin_audit`.
 - „Graj na tym komputerze” w Zakręconym Haśle (nowe w `main`) podlega tym samym zasadom.
 - Panel gracza: przycisk logowania z powrotem do wybranej gry i link „Zagraj” przy odblokowanych grach.
-- Drugie konto tej samej skrzynki (wielkość liter, `+dopisek`, kropki w Gmailu) nie daje nagrody.
+- Drugie konto tej samej skrzynki (wielkość liter, `+dopisek`, kropki w Gmailu) nie daje nagrody. Gdy oba konta potwierdzono przed rozliczeniem, pierwszeństwo ma wcześniejsze potwierdzenie (remis: utworzenie i id), a już nagrodzona skrzynka oraz skrzynka polecającego zawsze wykluczają nową nagrodę. Bez zapisu dodatkowych adresów lub skrótów.
+- Rozliczanie automatyczne, pojedyncze i ręczne korzystają z tej samej blokady transakcyjnej *przed* zablokowaniem wiersza polecenia. Poprawka eliminuje wykryty w izolowanym teście konflikt między workerem a pojedynczym rozliczeniem. [CI SQL #51984379816](https://github.com/damianmro-design/platforma-gier/actions/runs/51984379816) zaliczył regresję, w tym 2 równoległe aliasy u różnych polecających. Przepustowość sprawdzić w monitoringu po ewentualnej aktywacji; rozliczenia są świadomie szeregowe.
 - Komunikat o błędzie pokoju pokazuje się też wtedy, gdy akcja wraca na tę samą stronę (wcześniej znikał), i ma przycisk z następnym krokiem.
 - Scalony `main` do gałęzi (22 commity). Nowe formularze Akt Nocy i Co Wy na to? też przekazują sesję gospodarza.
 - Naprawiony bloker SQL: w Supabase `service_role` nie ma SELECT na `auth.users`. Funkcje, które go czytają, są teraz SECURITY DEFINER z EXECUTE tylko dla `service_role`.
