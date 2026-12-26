@@ -22,6 +22,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Rejestracja przez Google: `/auth/finish` wywołuje `/api/account/referral-claim`, a baza przypisuje polecenie tylko świeżemu kontu Google (do 10 minut).
 - Ręczne ponowienie rozliczenia w `/admin/polecenia`: właściciel, weryfikacja dwuetapowa, powód, wpis w `zagraj_admin_audit`.
 - „Graj na tym komputerze” w Zakręconym Haśle (nowe w `main`) podlega tym samym zasadom.
+- Panel gracza: przycisk logowania z powrotem do wybranej gry i link „Zagraj” przy odblokowanych grach.
 - Drugie konto tej samej skrzynki (wielkość liter, `+dopisek`, kropki w Gmailu) nie daje nagrody.
 - Komunikat o błędzie pokoju pokazuje się też wtedy, gdy akcja wraca na tę samą stronę (wcześniej znikał), i ma przycisk z następnym krokiem.
 - Scalony `main` do gałęzi (22 commity). Nowe formularze Akt Nocy i Co Wy na to? też przekazują sesję gospodarza.
@@ -44,7 +45,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Niesprawdzone: prawdziwa rejestracja z e-mailem i przez Google, prawdziwy Supabase Auth i baza pokojów, fizyczny telewizor.
 
 ## Zewnętrzne silniki
-- Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik musi jeszcze obsłużyć błędy `ZAGRAJ_HOST_*`. Zmiany w tamtym repozytorium niezaczęte.
+- Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik obsługuje błędy `ZAGRAJ_HOST_*` na gałęzi `zapros-do-gry-komunikaty` (niescalona). Można ją scalić przed triggerem: bez niego niczego nie zmienia. 
 - Zasięg: cała gra działa w przeglądarce, serwer nie bierze udziału w starcie. Blokady nie da się egzekwować bez przebudowy. Decyzja właściciela: poza programem (`open_slugs = {floor-party}`, ustawia to migracja).
 
 ## Harmonogram
@@ -60,14 +61,13 @@ Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagra
 7. Brak cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
 
 ## Decyzje właściciela
-Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu, zgoda na zmiany w repozytorium Polowania.
+Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu.
 
 ## Następne zadania
-1. Obsługa `ZAGRAJ_HOST_*` w repozytorium Polowania.
-2. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
+1. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
 
 ## Kolejność aktywacji (po zgodzie)
-Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → trigger Polowania → blokada w bazie, potem w aplikacji.
+Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → scalenie komunikatów Polowania → trigger Polowania → blokada w bazie, potem w aplikacji.
 
 ## Wznowienie pracy
 Przeczytaj ten plik, sprawdź `git fetch && git log -5 origin/feature/referral-program-v1` i CI. SQL zmieniaj w plikach źródłowych, potem uruchom generator i testy.

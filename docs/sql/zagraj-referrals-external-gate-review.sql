@@ -24,7 +24,7 @@ revoke all on function public.zagraj_gate_polowanie_host() from public,anon,auth
 create trigger zagraj_gate_polowanie_host before insert on public.games
  for each row execute function public.zagraj_gate_polowanie_host();
 commit;
--- Przed włączeniem silnik musi obsłużyć (dziś pokazałby ogólny błąd):
+-- Przed włączeniem scal w silniku gałąź zapros-do-gry-komunikaty, która obsługuje:
 --  ZAGRAJ_HOST_LOGIN_REQUIRED     gość wykorzystał rozgrywki: zaproponuj konto,
 --  ZAGRAJ_HOST_STARTER_AVAILABLE  konto ma wolne miejsce: odeślij do /profil/polecenia?gra=polowanie-na-milionera,
 --  ZAGRAJ_HOST_LOCKED             odeślij do tego samego panelu po Klucz.

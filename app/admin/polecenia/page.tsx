@@ -195,7 +195,7 @@ function RetryForm({ id, onDone }: { id: string; onDone: () => Promise<void> }) 
   }
 
   return <form onSubmit={(event) => void retry(event)} className="mt-3 flex flex-wrap gap-2">
-    <input value={reason} onChange={(event) => setReason(event.target.value)} required minLength={5} maxLength={300} aria-label="Powód ponowienia" placeholder="Powód ponowienia" className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#090d1d] px-3 py-2 text-sm" />
+    <input value={reason} onChange={(event) => setReason(event.target.value)} required minLength={5} maxLength={300} aria-label="Powód ponowienia" placeholder="Powód ponowienia" className="w-full rounded-xl border border-white/15 bg-[#090d1d] px-3 py-2 text-sm sm:w-auto sm:flex-1" />
     <button type="submit" disabled={busy} className="rounded-xl border border-violet-400/30 px-4 py-2 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{busy ? "Ponawiam…" : "Ponów rozliczenie"}</button>
     {message && <p role="status" className="w-full text-sm text-zinc-200">{message} {needsMfa && <Link href="/admin/bezpieczenstwo" className="underline">Potwierdź teraz</Link>}</p>}
   </form>;
