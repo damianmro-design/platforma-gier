@@ -126,6 +126,11 @@ export default function PrivacyPage() {
           informacje techniczne, np. że ktoś właśnie pisze albo był niedawno aktywny.
         </p>
         <p>
+          Zaakceptowani znajomi widzą, że użytkownik jest teraz online na stronie.
+          Pokazywanie statusu jest domyślnie włączone. Można je w każdej chwili wyłączyć
+          w ustawieniach czatu. Nie pokazujemy godziny ostatniej aktywności.
+        </p>
+        <p>
           Domyślnie nikt nie może napisać do użytkownika, dopóki ten sam nie włączy
           odbierania wiadomości. Wiadomości widzą wyłącznie uczestnicy rozmowy.
           Administrator nie czyta prywatnych rozmów, z wyjątkiem treści, które

@@ -1,13 +1,16 @@
--- DO AKCEPTACJI. Nie uruchamiać na produkcji bez zgody właściciela.
--- Status online dla znajomych. Dotąd działał tylko przy ustawieniu „Wszyscy gracze mogą pisać”,
--- a domyślne jest „Tylko znajomi”, więc w praktyce nikt nie był widoczny.
--- Nadal widać tylko tych, którzy sami włączyli „Pokazuj, kiedy jestem aktywny”.
+-- Zaakceptowane przez właściciela 26.12.2026.
+-- Status online: domyślnie włączony, widoczny tylko dla znajomych, każdy może go ukryć.
+-- Wcześniejszy, świadomy wybór „ukryj” zostaje bez zmian. Cofnięcie: zagraj-znajomi-online-cofniecie.sql
 begin;
+alter table public.zagadaj_settings alter column share_activity set default true;
+
 create or replace function public.zagadaj_heartbeat() returns void language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid();
 begin
  if me is null or coalesce(auth.jwt()->>'is_anonymous','true')<>'false' then raise exception 'Not allowed'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagadaj:privacy:'||me::text,0));
+ -- Pierwszy sygnał zakłada wiersz z ustawieniami domyślnymi. Nie nadpisuje wyboru gracza.
+ insert into public.zagadaj_settings(user_id) values(me) on conflict(user_id) do nothing;
  if not exists(select 1 from public.zagadaj_settings where user_id=me and share_activity and contact_mode<>'none') then return; end if;
  insert into public.zagadaj_activity(user_id,seen_at) values(me,clock_timestamp()) on conflict(user_id) do update set seen_at=excluded.seen_at where zagadaj_activity.seen_at<clock_timestamp()-interval '30 seconds';
 end $$;
@@ -18,8 +21,8 @@ create or replace function public.zagadaj_is_active(p_conversation uuid) returns
  join public.zagadaj_settings s on s.user_id=a.user_id
  where c.id=p_conversation and auth.uid() in(c.user_a,c.user_b)
  and coalesce(auth.jwt()->>'is_anonymous','true')='false'
- and s.share_activity
- and (s.contact_mode='everyone' or (s.contact_mode='friends' and exists(select 1 from public.zagraj_friendships f where f.user_a=c.user_a and f.user_b=c.user_b and f.status='accepted')))
+ and s.share_activity and s.contact_mode<>'none'
+ and exists(select 1 from public.zagraj_friendships f where f.user_a=c.user_a and f.user_b=c.user_b and f.status='accepted')
  and a.seen_at>now()-interval '90 seconds'
  and not exists(select 1 from public.zagadaj_blocks b where (b.blocker_id,b.blocked_id) in ((c.user_a,c.user_b),(c.user_b,c.user_a))))
 $$;

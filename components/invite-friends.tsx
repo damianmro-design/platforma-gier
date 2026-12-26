@@ -103,6 +103,7 @@ export default function InviteFriends({ code, gameSlug, signedIn }: { code: stri
             })}
           </ul>
         )}
+        {signedIn && online && <p className="mt-3 text-xs text-zinc-400">Znajomi widzą, kiedy jesteś online. Możesz to ukryć w <Link href="/wiadomosci" className="font-bold text-violet-300">ustawieniach czatu</Link>.</p>}
         <p role="status" className="mt-2 min-h-5 text-xs text-zinc-300">{notice}</p>
       </div>
     </section>
