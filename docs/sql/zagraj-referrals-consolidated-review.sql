@@ -278,7 +278,7 @@ revoke all on function public.zagraj_mailbox(text) from public,anon,authenticate
 grant execute on function public.zagraj_mailbox(text) to service_role;
 create or replace function public.zagraj_process_referral(p_referred uuid)
 returns text language plpgsql security definer set search_path='' as $$
-declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype;
+declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype; v_mailbox text;
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
  if not found or not p.capture_enabled or not p.rewards_enabled then return 'disabled'; end if;
@@ -288,9 +288,21 @@ begin
  if r.status='rejected' then return 'rejected'; end if;
  if not exists(select 1 from auth.users where id=p_referred and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'not_confirmed'; end if;
  if not exists(select 1 from auth.users where id=r.referrer_id and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'referrer_ineligible'; end if;
- -- Drugie konto tej samej skrzynki nie jest nowym graczem. Bez przechowywania dodatkowych danych.
+ -- Serializacja sprawdzania tej samej skrzynki. Nie zapisujemy adresu ani jego skrótu.
+ select public.zagraj_mailbox(email) into v_mailbox from auth.users where id=p_referred;
+ if v_mailbox is not null then
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_mailbox:'||v_mailbox,0));
+ end if;
+ -- Gdy dwa aliasy potwierdzono przed uruchomieniem workera, uprawnienie do nagrody
+ -- zachowuje pierwsze potwierdzone konto (remisy: czas utworzenia i id).
+ -- Konto polecającego oraz skrzynka już nagrodzona zawsze wykluczają nową nagrodę.
  if exists(select 1 from auth.users n join auth.users o on o.id<>n.id and o.email_confirmed_at is not null
-  and public.zagraj_mailbox(o.email)=public.zagraj_mailbox(n.email) where n.id=p_referred) then
+  and not coalesce(o.is_anonymous,false) and public.zagraj_mailbox(o.email)=v_mailbox
+  where n.id=p_referred and (
+   o.id=r.referrer_id
+   or (o.email_confirmed_at,o.created_at,o.id)<(n.email_confirmed_at,n.created_at,n.id)
+   or exists(select 1 from public.zagraj_referrals f where f.referred_id=o.id and f.status='rewarded')
+  )) then
   update public.zagraj_referrals set status='rejected',reward_last_error='same_mailbox' where id=r.id;
   return 'rejected_same_mailbox';
  end if;
