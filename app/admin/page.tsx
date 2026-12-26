@@ -185,6 +185,7 @@ export default function AdminPage() {
         </div>
         <div className="flex items-center gap-3 text-xs text-zinc-300">
           <span>{access?.email}</span><span className="rounded-full bg-white/10 px-3 py-2 font-bold">{ROLE_LABELS[access?.role ?? ""] ?? access?.role}</span>
+          <Link href="/admin/zgloszenia" className="font-bold text-amber-300 hover:text-white">Zgłoszenia</Link>
           <Link href="/admin/bezpieczenstwo" className="text-violet-300 hover:text-white">Bezpieczeństwo konta</Link>
           <Link href="/profil" className="text-violet-300 hover:text-white">Profil gracza ↗</Link>
         </div>

@@ -21,9 +21,9 @@ export default function ChatSettings({ open, onClose, onModeChange }: { open: bo
         if (!user.user) throw Error();
         const { data, error } = await client.from("zagadaj_settings").select("contact_mode").eq("user_id", user.user.id).maybeSingle();
         if (error) throw error;
-        const value = data?.contact_mode ?? "none";
+        const value = data?.contact_mode ?? "friends";
         if (active) {
-          const next: ContactMode = value === "everyone" || value === "friends" ? value : "none";
+          const next: ContactMode = value === "everyone" || value === "none" ? value : "friends";
           setMode(next);
           onModeChange(next);
         }
