@@ -6,7 +6,7 @@ import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createRoom } from "../../room-actions";
-import { startOnePhoneGame } from "../../tv/actions";
+import { startComputerGame, startOnePhoneGame } from "../../tv/actions";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,6 +63,17 @@ export default async function ZakreconeHasloPage() {
             </button>
             <p className="mt-3 text-sm leading-6 text-zinc-300">
               Ty prowadzisz i wpisujesz litery, a reszta mówi je na głos i patrzy na telewizor. Na telewizorze otwórz <Link href="/tv" className="font-black text-white underline">zagraj.fun/tv</Link>.
+            </p>
+          </form>
+          <form action={startComputerGame} className="mt-5 hidden max-w-xl md:block">
+            <button
+              type="submit"
+              className="w-full rounded-2xl border border-cyan-300/30 bg-cyan-300/10 px-7 py-4 text-base font-black text-cyan-50 transition hover:bg-cyan-300/15"
+            >
+              💻 Graj na tym komputerze →
+            </button>
+            <p className="mt-2 text-sm leading-6 text-zinc-400">
+              Bez telefonu. Podłącz laptopa do telewizora: plansza będzie na ekranie, a litery i hasła wpisujesz na laptopie.
             </p>
           </form>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">

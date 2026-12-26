@@ -9,6 +9,9 @@ on:
       - "app/api/gra/zakrecone-haslo/**"
       - "app/ekran/zakrecone-haslo/**"
       - "app/gry/zakrecone-haslo/**"
+      - "app/komputer/**"
+      - "app/pilot/**"
+      - "components/tv/**"
       - "app/pokoj/**"
       - "app/api/pokoj/**"
       - "lib/zakrecone-haslo.ts"
@@ -105,6 +108,9 @@ jobs:
 
       - name: Run Zakręcone Hasło browser E2E
         run: node scripts/zakrecone-haslo-e2e.mjs
+
+      - name: Run Zakręcone Hasło one-computer E2E
+        run: node scripts/zakrecone-haslo-komputer-e2e.mjs
 
       - name: Show local app log on failure
         if: failure() && github.event_name == 'pull_request'
