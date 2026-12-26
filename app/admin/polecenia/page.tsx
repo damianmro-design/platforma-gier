@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { referralConfigWarnings, type ReferralAppFlags, type ReferralPolicy } from "@/lib/referral-admin.mjs";
 
@@ -38,27 +38,65 @@ export default function AdminReferralsPage() {
   const [disabled, setDisabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const requestId = useRef(0);
+  const loadedUser = useRef<string | null>(null);
+
   const load = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
+    setData(null);
     setError("");
+    setDisabled(false);
     try {
       const { data: { session } } = await createPartyPlayAuthClient().auth.getSession();
+      if (id !== requestId.current) return;
+      loadedUser.current = session?.user.id ?? null;
       if (!session?.access_token) throw new Error("Zaloguj się kontem właściciela.");
       const response = await fetch("/api/admin/referrals", { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
       const payload = await response.json();
-      if (response.status === 404 && payload.enabled === false) { setDisabled(true); return; }
+      if (id !== requestId.current) return;
+      if (response.status === 404 && payload.enabled === false) {
+        setData(null);
+        setDisabled(true);
+        return;
+      }
       if (!response.ok) throw new Error(payload.error ?? "Nie udało się pobrać statystyk.");
       setData(payload);
     } catch (err) {
+      if (id !== requestId.current) return;
       // Bez danych z poprzedniego odczytu, żeby stare liczby nie wyglądały na aktualne.
       setData(null);
       setError(err instanceof Error ? err.message : "Nie udało się pobrać statystyk.");
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const auth = createPartyPlayAuthClient();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const { data: { subscription } } = auth.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      const user = session?.user.id ?? null;
+      if (event !== "SIGNED_OUT" && user === loadedUser.current) return;
+      // Natychmiast ukryj poprzednie dane oraz unieważnij trwający odczyt.
+      ++requestId.current;
+      loadedUser.current = user;
+      setData(null);
+      setDisabled(false);
+      setError("");
+      setLoading(true);
+      clearTimeout(timer);
+      // Odczyt sesji poza callbackiem Supabase, żeby nie blokować jego wewnętrznej blokady auth.
+      timer = setTimeout(() => void load(), 0);
+    });
+    void load();
+    return () => {
+      ++requestId.current;
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+  }, [load]);
 
   const s = data?.summary;
   const warnings = data ? referralConfigWarnings(data.app, data.summary.policy) : [];
@@ -72,7 +110,7 @@ export default function AdminReferralsPage() {
           <h1 className="mt-6 text-3xl font-black tracking-tight sm:text-4xl">Zaproś do gry</h1>
           <p className="mt-3 text-sm leading-6 text-zinc-400">Program poleceń: statystyki i nieudane rozliczenia. Bez adresów e-mail i nazw graczy.</p>
         </div>
-        {!disabled && <button type="button" disabled={loading} onClick={() => void load()} className="rounded-xl border border-violet-400/30 px-4 py-3 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{loading ? "Wczytuję…" : "Odśwież"}</button>}
+        <button type="button" disabled={loading} onClick={() => void load()} className="rounded-xl border border-violet-400/30 px-4 py-3 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{loading ? "Wczytuję…" : "Odśwież"}</button>
       </header>
 
       {error && <div role="alert" className="mt-6 rounded-xl border border-red-400/25 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
