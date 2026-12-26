@@ -1,5 +1,0 @@
-# Environment safety gate
-
-2026-12-20 audit: the database previously designated for chat demo is also the default platform game database in lib/platform-db.ts. It contains app_private.platform_rooms (580 historical rooms, zero unexpired at audit time). Treat both existing Supabase projects as production-sensitive. Do not create demo users, apply additional demo migrations, delete historical data or run synthetic game tests there. Existing demo migrations require inventory and review, not automatic rollback.
-
-Use ephemeral PostgreSQL CI for SQL tests. A real Auth/Realtime demo requires a separately verified isolated project; do not provision paid resources without approval. Disable demo deployment until its database target is independently verified. Lobby cosmetics must use server-verified account ownership, explicit visibility, room-scoped player IDs and classic fallback; never expose account UUIDs or change game rules. Verify account switching, recovery and guest behavior before release.
