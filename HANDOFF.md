@@ -41,6 +41,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - `npm run test:beta`, `npm run build`: jak w CI.
 - SQL: `bash scripts/referral-sql-check.sh` na pustej lokalnej bazie (PGHOST=127.0.0.1). Obejmuje role, retry i backoff, 8 prób, awarie, legacy, usuwanie kont, bramkę Polowania i równoległe połączenia.
 - Przeglądarka z podstawionym API: panel administratora 375 i 1280 px, panel gracza 375/390/430 px, komunikat TV.
+- Powtarzalny test `scripts/integration/referral-browser.mjs` w `.github/workflows/referral-browser.yml`: [CI #51983671058 – sukces](https://github.com/damianmro-design/platforma-gier/actions/runs/51983671058). Fikcyjne sesje, lokalny Next, blokada zewnętrznych żądań w przeglądarce. Administrator: 375/390/430/1280 px, wyłączenie i ponowne włączenie flagi, zmiana konta, spóźniona odpowiedź, wylogowanie. Gracz: 375/390/430 px, kopiowanie i udostępnianie (podstawione API przeglądarki), obraz QR, wybór gry i wyłączony program. Nie obejmuje natywnego okna udostępniania ani skanowania QR fizycznym telefonem.
 - Przeglądarka z włączoną blokadą i funkcjami SQL na lokalnej bazie (podstawione logowanie i pokoje): 3 rozgrywki gościa, limit, wybór 3 gier, gra bez limitu, blokada czwartej, telewizor.
 - Prawdziwy Supabase Auth w jednorazowym środowisku CI (`referral-local-stack.yml`): rejestracja z e-mailem, Klucz, odblokowanie, konto Google (bez ekranu Google), Polowanie z RLS, brak dostępu klientów.
 - Niesprawdzone: prawdziwy ekran logowania Google, produkcyjna baza pokojów z włączoną blokadą, fizyczny telewizor.
@@ -66,7 +67,7 @@ Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasł
 ## Następne zadania
 - Czekamy na dzień startu od właściciela. Plan: `docs/release/zapros-do-gry-start.md`.
 - Przy backfillu zapisać jedną zatwierdzoną granicę czasu (początek dnia startu w Europe/Warsaw) i jedną listę gier; próba i naliczenie używają tych samych parametrów. Nie zastępować ich `now()`.
-- Panel administratora: po wylogowaniu lub zmianie konta dane są natychmiast ukrywane, a wcześniejszy odczyt ignorowany; wyłączenie flagi usuwa stare statystyki. Sprawdzić scenariusz w przeglądarce przy kolejnym podglądzie, razem z ręcznym odświeżaniem po ponownej aktywacji flagi.
+- Panel administratora: scenariusze zmiany konta, wylogowania, spóźnionej odpowiedzi i wyłączenia flagi zaliczone w izolowanym Chromium. Pozostaje test ręczny właściciela na podglądzie przed aktywacją produkcyjną.
 
 ## Kolejność aktywacji (po zgodzie)
 Zobacz `docs/release/zapros-do-gry-start.md`.
