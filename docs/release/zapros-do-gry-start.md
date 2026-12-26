@@ -12,11 +12,31 @@ Bazy: **konta** = `ggxfccvrswbnxfuavnht`, **pokoje** = `glcjetxskjnlbeegirln`.
 ## 2. Program bez blokady
 1. Kopia obu baz (`scripts/backup-supabase.sh --run`) i sprawdzone odtworzenie, zgodnie z `backup-restore.md`.
 2. Konta: `docs/sql/zagraj-referrals-consolidated-review.sql`.
-3. Konta: policzyć, a potem nadać dostęp dotychczasowym graczom:
-   ```sql
-   select public.zagraj_backfill_legacy_access(now(), (select array_agg(slug) from public.zagraj_catalog_games where public.zagraj_referral_game_eligible(published)));
-   -- wynik = liczba kont x liczba gier; dopiero wtedy to samo z trzecim argumentem true
-   ```
+3. Konta: policzyć, a potem nadać dostęp dotychczasowym graczom. **Nie używać `now()` jako granicy** — próba i właściwe naliczenie muszą mieć identyczną, zatwierdzoną datę oraz listę gier. Ustalić dzień startu według czasu Europe/Warsaw i zapisać jego początek jako jednoznaczny timestamp z przesunięciem UTC. Nie uruchamiać przy przyszłej dacie ani przed zatwierdzeniem.
+   - Pobrać i zapisać uporządkowaną listę kwalifikujących się gier na moment startu:
+     ```sql
+     select array_agg(slug order by slug) from public.zagraj_catalog_games
+     where public.zagraj_referral_game_eligible(published);
+     ```
+   - W poniższych poleceniach zastąpić placeholdery **rzeczywistymi zatwierdzonymi wartościami** (przykładowe nazwy zmiennych psql, nie gotowa migracja):
+     ```sql
+     -- Osobna próba bez nadawania uprawnień w psql:
+     \set cutoff 'ZATWIERDZONY_TIMESTAMP_Z_OFFSETEM'
+     \set slugs '{ZATWIERDZONE_SLUGI}'
+     select public.zagraj_backfill_legacy_access(:'cutoff'::timestamptz, :'slugs'::text[], false);
+     ```
+   - Zatwierdzić wynik (liczbę **brakujących uprawnień**, nie liczbę graczy), datę i listę osobno. Przy ponowieniu zawsze stosować identyczne parametry. Jeśli katalog zmienił się od próby, zatrzymać procedurę i ponownie zweryfikować plan.
+   - W osobnej sesji psql z `ON_ERROR_STOP=1`, ustawić te same `cutoff` i `slugs`, a następnie wykonać poniższą transakcję. Flagi nagród i blokady muszą pozostać wyłączone. Zapisać wszystkie trzy wyniki.
+     ```sql
+     begin isolation level repeatable read;
+     select public.zagraj_backfill_legacy_access(:'cutoff'::timestamptz, :'slugs'::text[], false) as missing_before;
+     -- Jeżeli wynik różni się od zatwierdzonego, ROLLBACK i powrót do weryfikacji.
+     select public.zagraj_backfill_legacy_access(:'cutoff'::timestamptz, :'slugs'::text[], true) as inserted;
+     select public.zagraj_backfill_legacy_access(:'cutoff'::timestamptz, :'slugs'::text[], false) as missing_after;
+     -- COMMIT dopiero gdy inserted = missing_before, a missing_after = 0.
+     -- W każdym innym przypadku ROLLBACK (także przy błędzie lub konflikcie transakcji).
+     ```
+   - Nie wykonywać dalszych kroków bez zatwierdzonego COMMIT. W razie przerwania nie zmieniać daty ani listy; najpierw sprawdzić, czy transakcja została zatwierdzona.
 4. Konta: `update public.zagraj_game_access_policy set capture_enabled=true, rewards_enabled=true;`
 5. Vercel: `ZAGRAJ_REFERRAL_CAPTURE_ENABLED`, `ZAGRAJ_REFERRAL_PANEL_ENABLED`, `ZAGRAJ_REFERRAL_ADMIN_ENABLED` = `1`, sprawdzić `ZAGRAJ_REWARD_SYNC_URL` i `ZAGRAJ_REWARD_SYNC_SERVICE_KEY`, wdrożyć ponownie.
 6. Konta: `docs/sql/zagraj-referrals-schedule-review.sql` (nagrody co 5 minut).
