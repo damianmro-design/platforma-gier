@@ -4,7 +4,7 @@ Aktualizacja: 26.12.2026. Gałąź: `feature/referral-program-v1`. Ostatni commi
 Nic nie jest wdrożone: migracja nieuruchomiona, wszystkie flagi wyłączone, `main` nietknięty.
 
 ## Aktualny etap
-A (audyt) i B (panel administratora) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. Dalej: decyzje właściciela i etap F.
+A (audyt) i B (panel administratora) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. E: synchronizacja z `main` do fd8d5109, kompilacja i testy izolowane zaliczone. Dalej: decyzje właściciela i etapowe przygotowanie do startu; bez zgody żadnych zmian produkcyjnych.
 
 ## Zasady zatwierdzone przez właściciela (26.12.2026)
 - Gość bez konta: 3 rozgrywki w dowolne gry. Dołączanie do cudzej gry zawsze bez limitu.
@@ -39,6 +39,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Zbiorczą migrację generuje `node scripts/build-referral-sql.mjs`; test pilnuje zgodności.
 
 ## Testy
+- Synchronizacja z `main`: 46 commitów, 87 zmienionych/nowych plików po stronie main, 10 plików wspólnych scalonych bez konfliktów, wszystkie pliki gałęzi zachowane. [Commit integracyjny 4971405](https://github.com/damianmro-design/platforma-gier/commit/4971405e675f5f230023680d0c780686d09261f2). [Build](https://github.com/damianmro-design/platforma-gier/actions/runs/51986170108) i [test UI](https://github.com/damianmro-design/platforma-gier/actions/runs/51986169914) zaliczone po synchronizacji.
 - Test poprzedniego zabezpieczenia z prawdziwym Supabase Auth [CI #51984379784](https://github.com/damianmro-design/platforma-gier/actions/runs/51984379784) zaliczony.
 - Monitoring zbiorczy w `/admin/polecenia`: nowe polecenia, aktywni polecający, maksimum na jednego polecającego i nagrody w ostatnich 24 h, odrzucone aliasy oraz potwierdzone polecenia czekające dłużej niż godzinę. Nie oznacza automatycznie nadużycia, nie zapisuje dodatkowych danych i nie blokuje kont. Test SQL [#51985457584](https://github.com/damianmro-design/platforma-gier/actions/runs/51985457584) zaliczony.
 - `npm run test:beta`, `npm run build`: jak w CI.
