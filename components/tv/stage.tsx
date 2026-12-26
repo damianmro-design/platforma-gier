@@ -93,6 +93,7 @@ export function Stage({ children }: { children: ReactNode }) {
     <main className={styles.screen}>
       <div
         className={styles.stage}
+        data-tv-stage
         style={{
           transform: `translate(-50%, -50%) scale(${scale})`,
           visibility: scale ? "visible" : "hidden",

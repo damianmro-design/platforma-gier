@@ -1,3 +1,4 @@
+import { TV_FALLBACK_SCRIPT } from "@/lib/tv-fallback";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
@@ -40,6 +41,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pl">
+      <head>
+        {/* Starsze telewizory: brak globalThis i komunikat zamiast pustego ekranu. Reszta braków: scripts/legacy-browsers.mjs. */}
+        <script dangerouslySetInnerHTML={{ __html: TV_FALLBACK_SCRIPT }} />
+      </head>
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
         {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/legacy-browsers.mjs",
     "start": "next start",
     "beta:preflight": "node scripts/check-free-beta-readiness.mjs",
     "test:beta": "node --test scripts/tests/*.test.mjs"
@@ -27,5 +27,11 @@
   },
   "engines": {
     "node": "22.x"
-  }
+  },
+  "browserslist": [
+    "chrome 47",
+    "edge 79",
+    "firefox 78",
+    "safari 13"
+  ]
 }
