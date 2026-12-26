@@ -18,6 +18,10 @@ export type GrasReply = {
   game?: string;
   /** Graś nie zna odpowiedzi: czat pokazuje wtedy kontakt do człowieka. */
   unknown?: boolean;
+  /** Graś sam o coś zapytał i czeka na odpowiedź: liczbę osób albo nazwę gry. */
+  expects?: "people" | "game";
+  /** Pytanie, do którego brakowało nazwy gry. */
+  pending?: string;
 };
 
 /** `soft`: ogólna odpowiedź ustępuje zasadom gry, np. „ile kosztuje samogłoska”. */
@@ -482,21 +486,28 @@ function ruleStep(game: GrasGame, words: string[]) {
   return best;
 }
 
-const NUMBER_WORDS: Record<string, number> = { dwoje: 2, dwojke: 2, dwie: 2, dwoch: 2, para: 2, pary: 2, trzy: 3, troje: 3, trojke: 3, cztery: 4, czworo: 4, czworke: 4, piec: 5, piecioro: 5, szesc: 6, szescioro: 6, siedem: 7, osiem: 8, dziewiec: 9, dziesiec: 10, dwanascie: 12, pietnascie: 15, dwadziescia: 20 };
+const NUMBER_WORDS: Record<string, number> = { dwoje: 2, dwojke: 2, dwie: 2, dwoch: 2, para: 2, pary: 2, sam: 1, sama: 1, jeden: 1, jedna: 1, dwa: 2, dwojka: 2, trzy: 3, troje: 3, trojka: 3, trojke: 3, cztery: 4, czworo: 4, czworke: 4, czworka: 4, piec: 5, pieciu: 5, piecioro: 5, piatka: 5, szesc: 6, szesciu: 6, szescioro: 6, szostka: 6, siedem: 7, siedmiu: 7, siedmioro: 7, osiem: 8, osmiu: 8, osmioro: 8, dziewiec: 9, dziewiecioro: 9, dziesiec: 10, dziesiecioro: 10, jedenascie: 11, dwanascie: 12, pietnascie: 15, dwadziescia: 20 };
 
 function peopleCount(words: string[]) {
   for (const word of words) {
-    const value = /^\d{1,2}$/.test(word) ? Number(word) : NUMBER_WORDS[word];
+    const value = /^\d{1,3}$/.test(word) ? Number(word) : NUMBER_WORDS[word];
     if (value) return value;
   }
   return null;
+}
+
+// Słowa, które mogą stać obok samej liczby graczy: „7”, „jest nas 7 osób”, „czy możemy grać w 7”.
+const PEOPLE_WORDS = new Set("osob osoby osobe osoba os ludzi graczy gracze nas jest jestesmy bedzie okolo moze jakies chyba tak a w i lub albo do dla na czy mozna mozemy da sie grac zagrac gramy to z ze mna plus tylko tu".split(" "));
+
+function onlyPeople(words: string[]) {
+  return peopleCount(words) !== null && words.every((word) => PEOPLE_WORDS.has(word) || /^\d{1,3}$/.test(word) || word in NUMBER_WORDS);
 }
 
 const PICK_KEYS = ["wybrac gre", "wybor gry", "w co zagrac", "w co grac", "co zagrac", "polec", "jaka gre", "jaka gra", "ktora gre", "ktora gra", "gra dla", "gry dla", "doradz", "nudzi", "nudno", "jest nas", "mamy osob", "nas."];
 
 function pickGame(words: string[]): GrasReply {
   const count = peopleCount(words);
-  if (!count) return { text: "Dobiorę coś do ekipy. Ile Was jest?", chips: ["Jest nas 2", "Jest nas 4", "Jest nas 6", "Jest nas 10"], mood: "happy" };
+  if (!count) return { text: "Dobiorę coś do ekipy. Ile Was jest?", expects: "people", chips: ["Jest nas 2", "Jest nas 4", "Jest nas 6", "Jest nas 10"], mood: "happy" };
   const fits = GRAS_GAMES.filter((game) => count >= game.minPlayers && count <= game.maxPlayers);
   if (!fits.length) {
     return count < 2
@@ -513,8 +524,8 @@ function pickGame(words: string[]): GrasReply {
 
 const SPOILER = ["kto jest oszust", "kto oszust", "kto jest sprawc", "kto zabil", "kto jest morderc", "kto jest milioner", "kto ma milion", "zdradz rozwiazan", "podaj rozwiazan", "jakie jest haslo", "powiedz haslo", "podaj odpowiedz", "podaj kod"];
 
-/** Odpowiedź Grasia. `current` to gra z ekranu albo ta, o której ostatnio rozmawialiście. */
-export function askGras(question: string, current?: string | null): GrasReply {
+/** Odpowiedź Grasia. `current` to gra z ekranu albo ta, o której ostatnio rozmawialiście, `previous` to jego ostatnia wypowiedź. */
+export function askGras(question: string, current?: string | null, previous?: GrasReply | null): GrasReply {
   const text = normalizeQuestion(question);
   const words = text.split(" ").filter(Boolean);
   if (CRISIS.test(text)) return CRISIS_REPLY;
@@ -522,6 +533,19 @@ export function askGras(question: string, current?: string | null): GrasReply {
 
   const named = mentionedGame(words);
   const game = named ?? findGrasGame(current);
+
+  // Odpowiedzi na pytania, które zadał sam Graś.
+  if (previous?.expects === "game" && previous.pending && named && words.length <= 5) return askGras(previous.pending, named.slug);
+  const count = peopleCount(words);
+  if (count && !named && (onlyPeople(words) || (previous?.expects === "people" && words.length <= 8))) {
+    if (game && previous?.expects !== "people" && count >= game.minPlayers && count <= game.maxPlayers) {
+      return { text: `Tak, ekipa ${count}-osobowa pasuje. ${sentence(`${game.name}: ${game.setup.players}`)}`, chips: gameChips(game), game: game.slug, mood: "happy" };
+    }
+    return pickGame(words);
+  }
+  if (words.length === 1 && ["tak", "nie", "no", "nom", "jasne", "nwm"].includes(words[0])) {
+    return { text: "Potrzebuję trochę więcej szczegółów. Wybierz temat albo napisz jednym zdaniem, w czym pomóc.", chips: game ? gameChips(game) : START_CHIPS, game: game?.slug };
+  }
 
   if (keyScore(words, SPOILER)) {
     return { text: "Ha! Wiem, ale nie powiem. Nawet za pizzę. Zasady wytłumaczę, a zagadkę rozwiążcie sami.", mood: "tense", game: game?.slug, chips: game ? gameChips(game) : START_CHIPS };
@@ -546,7 +570,7 @@ export function askGras(question: string, current?: string | null): GrasReply {
 
   if (general.best) return general.best.reply;
   if (keyScore(words, ["zasad", "jak grac", "jak sie gra", "instrukcj", "wytlumacz", "nie rozumiem", "na czym polega", "o co chodzi", "ile osob", "ile trwa", "kto wygr"])) {
-    return { text: "O którą grę pytasz?", chips: GRAS_GAMES.map((item) => `Zasady: ${item.name}`), mood: "idle" };
+    return { text: "O którą grę pytasz?", expects: "game", pending: question, chips: GRAS_GAMES.map((item) => `Zasady: ${item.name}`), mood: "idle" };
   }
   return {
     text: "Tego nie wiem, a zmyślać nie będę. Spróbuj krócej albo innymi słowami. Możesz też wysłać to pytanie do zespołu zaGRAj.",

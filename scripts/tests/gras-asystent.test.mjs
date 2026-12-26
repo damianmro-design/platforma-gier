@@ -74,6 +74,21 @@ for (const [question, game, expected] of CASES) {
   test(`${question}${game ? ` [${game}]` : ""}`, () => assert.match(all(askGras(question, game)), expected));
 }
 
+test("Graś rozumie odpowiedzi na własne pytania", () => {
+  const ask = askGras("Pomóż wybrać grę");
+  for (const [answer, expected] of [["7", /Dla 7 osób/], ["siedem", /Dla 7 osób/], ["siedmioro", /Dla 7 osób/], ["jest nas 7 osób", /Dla 7 osób/], ["około 7, może z dziećmi", /Dla 7 osób/], ["dwie", /Tylko My/], ["1", /co najmniej 2/], ["40", /Dla 40 osób nie mam/], ["120", /Dla 120 osób nie mam/]]) {
+    assert.match(all(askGras(answer, null, ask)), expected, answer);
+  }
+  assert.match(all(askGras("7", "szyfr", ask)), /Dla 7 osób/);
+  assert.match(all(askGras("7")), /Dla 7 osób/);
+  assert.match(all(askGras("7 osób", "pod-przykrywka")), /Tak, ekipa 7-osobowa/);
+  const which = askGras("ile osób może grać?");
+  assert.match(which.text, /O którą grę/);
+  assert.match(all(askGras("Szyfr", null, which)), /2–6/);
+  assert.match(all(askGras("Zasady: Szyfr", null, askGras("jakie są zasady?"))), /Szyfr w skrócie/);
+  assert.ok(!askGras("tak").unknown);
+});
+
 test("każde pytanie z profilu i każda podpowiedź ma gotową odpowiedź", () => {
   const seen = new Set();
   const queue = [...GRAS_FAQ.map((q) => [q, null]), ...GRAS_GAMES.flatMap((g) => grasHello(g.slug).chips.map((q) => [q, g.slug]))];

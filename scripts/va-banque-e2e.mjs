@@ -60,6 +60,9 @@ async function safeClick(locator, timeout = 1500) {
 }
 
 async function clickBidAmount(page) {
+  // API pokazuje licytację wcześniej niż ekran, więc czekamy na przyciski stawek zamiast od razu pasować.
+  await page.locator("button:not([disabled])").filter({ hasText: /^(MAX\s*)?\d[\d\s\u00a0]*$/ }).first()
+    .waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
   const buttons = page.locator("button:not([disabled])");
   const texts = await buttons.allTextContents();
   const idx = texts.findIndex((text) => /^(MAX\s+)?\d[\d\s\u00a0]*$/.test(text.trim()));
@@ -141,7 +144,7 @@ await Promise.all([
 await noHorizontalOverflow(host, "host game");
 await noHorizontalOverflow(guest, "guest game");
 
-let forcedTie = false;
+let tieAttempts = 0;
 let sawTie = false;
 let sawTakeover = false;
 let forcedAllPass = false;
@@ -169,7 +172,7 @@ while (!finished && safety++ < 700) {
   const pageFor = (playerId) => a.viewer?.id === playerId ? host : b.viewer?.id === playerId ? guest : null;
 
   if (phase === "bidding") {
-    if (a.roundIndex === 1 && !forcedTie) {
+    if (a.roundIndex !== 2 && !sawTie && tieAttempts < 3) {
       for (const page of [host, guest]) {
         const s = await state(page, code);
         if (s.phase === "bidding" && !s.viewer.bidLocked) {
@@ -177,7 +180,7 @@ while (!finished && safety++ < 700) {
           if (!didBid) await clickPass(page);
         }
       }
-      forcedTie = true;
+      tieAttempts++;
     } else if (a.roundIndex === 2 && !forcedAllPass) {
       for (const page of [host, guest]) {
         const s = await state(page, code);
