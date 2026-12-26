@@ -5467,3 +5467,37 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--line); }
 @keyframes gras-line { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .gras-line { animation: gras-line .35s ease-out; }
 @media (prefers-reduced-motion: reduce) { .gras-bob, .gras-line { animation: none; } }
+
+
+/* Ruchome tła profilu i prezenty (components/cover-scene.tsx, gift-art.tsx) */
+@keyframes zc-twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+@keyframes zc-flicker { 0%,100% { opacity: 1 } 42% { opacity: 1 } 44% { opacity: .35 } 46% { opacity: 1 } 70% { opacity: .85 } }
+@keyframes zc-drift { from { transform: translateX(0) } to { transform: translateX(-200px) } }
+@keyframes zc-spin { to { transform: rotate(360deg) } }
+@keyframes zc-rise { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateY(-190px); opacity: 0 } }
+@keyframes zc-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes zc-sway { 0%,100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
+@keyframes zc-aurora { 0%,100% { transform: translateX(-30px) } 50% { transform: translateX(30px) } }
+@keyframes zc-shoot { 0%,70% { opacity: 0; transform: translate(0,0) } 75% { opacity: 1 } 100% { opacity: 0; transform: translate(160px,64px) } }
+@keyframes zc-pulse { 0%,100% { opacity: 1 } 50% { opacity: .85 } }
+@keyframes zc-fly { 0%,100% { transform: translate(0,0) } 50% { transform: translate(18px,-6px) } }
+@keyframes zc-grid { from { transform: translateY(0) } to { transform: translateY(14px) } }
+.zc-twinkle { animation: zc-twinkle 2.6s ease-in-out infinite; }
+.zc-flicker { animation: zc-flicker 3s linear infinite; }
+.zc-drift { animation: zc-drift 9s linear infinite; }
+.zc-drift-slow { animation: zc-drift 14s linear infinite; }
+.zc-drift-fast { animation: zc-drift 6s linear infinite; }
+.zc-spin { animation: zc-spin 18s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.zc-rise { animation: zc-rise 4s linear infinite; }
+.zc-float { animation: zc-float 4s ease-in-out infinite; }
+.zc-sway { animation: zc-sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.zc-aurora { animation: zc-aurora 8s ease-in-out infinite; }
+.zc-shoot { animation: zc-shoot 6s ease-in infinite; }
+.zc-pulse { animation: zc-pulse 4s ease-in-out infinite; }
+.zc-fly { animation: zc-fly 6s ease-in-out infinite; }
+.zc-grid { animation: zc-grid 1.6s linear infinite; }
+.zc-shimmer { animation: zc-twinkle 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .zc-twinkle, .zc-flicker, .zc-drift, .zc-drift-slow, .zc-drift-fast, .zc-spin, .zc-rise, .zc-float, .zc-sway,
+  .zc-aurora, .zc-shoot, .zc-pulse, .zc-fly, .zc-grid, .zc-shimmer { animation: none; }
+}

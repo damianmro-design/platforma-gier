@@ -217,6 +217,8 @@ export default function PrivacyPage() {
           zaGRAj korzysta z mechanizmów technicznych potrzebnych do logowania,
           utrzymania sesji, odzyskania gracza, bezpieczeństwa i działania rozgrywki.
           Obecna wersja nie wykorzystuje cookies reklamowych ani marketingowych.
+          Rozmowa z automatycznym asystentem Grasiem jest zapisywana wyłącznie
+          w pamięci Twojej przeglądarki i w każdej chwili możesz ją wyczyścić.
         </p>
         <p>
           Gdy program „Zaproś do gry” jest włączony, używamy dwóch własnych cookies:

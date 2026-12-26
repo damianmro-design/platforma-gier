@@ -23,21 +23,6 @@ export default async function CoLudziePowiedzaPage() {
       <div className="survey-glow survey-glow-one" />
       <div className="survey-glow survey-glow-two" />
 
-      <header className="survey-nav">
-        <div className="container survey-nav-row">
-          <Link href="/" className="brand" aria-label="Wróć na stronę główną zaGRAj">
-            <img
-              src="/zagraj-logo.webp"
-              alt="zaGRAj"
-              style={{ height: "40px", width: "auto" }}
-            />
-          </Link>
-          <Link href="/#gry" className="nav-cta">
-            ← Wszystkie gry
-          </Link>
-        </div>
-      </header>
-
       <section className="survey-hero container">
         <div className="survey-copy">
           <span className="survey-kicker">GRYWALNA BETA · TELETURNIEJ DRUŻYNOWY</span>

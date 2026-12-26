@@ -1,5 +1,7 @@
 "use client";
 
+import { DAILY_NAME } from "@/lib/daily-name";
+import MobileMenu from "@/components/mobile-menu";
 import GameArt from "@/components/game-art";
 import { GrasGreeter, GrasSection } from "@/components/gras-greeter";
 import Link from "next/link";
@@ -412,18 +414,18 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#050713] text-white">
+    <main className="min-h-screen overflow-x-clip bg-[#050713] text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(124,58,237,.22),transparent_28%),radial-gradient(circle_at_88%_15%,rgba(14,165,233,.18),transparent_26%),radial-gradient(circle_at_50%_100%,rgba(236,72,153,.13),transparent_30%)]" />
       <div className="pointer-events-none fixed inset-0 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] [background-size:44px_44px]" />
 
       <div className="relative z-10">
         <header className="sticky top-0 z-30 border-b border-white/8 bg-[#050713]/76 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
             <a href="#top" className="flex items-center" aria-label="zaGRAj">
               <img
                 src="/zagraj-logo.webp"
                 alt="zaGRAj"
-                className="h-9 w-auto sm:h-11"
+                className="h-7 w-auto sm:h-11"
               />
             </a>
 
@@ -432,16 +434,24 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
               <a href="#jak-to-dziala" className="transition hover:text-white">Jak to działa</a>
               <a href="#wybierz" className="transition hover:text-white">Znajdź grę</a>
               <Link href="/inspiracje" className="transition hover:text-white">Inspiracje</Link>
+              <Link href="/zagadka" className="text-orange-200 transition hover:text-white">🔥 {DAILY_NAME}</Link>
             </nav>
 
-            <div className="flex items-center gap-2">
-              <a href="#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-3 py-2.5 text-xs font-black sm:px-4 text-zinc-200 transition hover:bg-white/[.08]">
-                Mam kod
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <a href="#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-2.5 py-2 text-xs font-black sm:px-4 sm:py-2.5 text-zinc-200 transition hover:bg-white/[.08]">
+                <span className="sm:hidden">Kod</span><span className="hidden sm:inline">Mam kod</span>
               </a>
               <AccountMenu />
+              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "#wybierz", label: "Znajdź grę" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} hideFrom="xl:hidden" />
             </div>
           </div>
         </header>
+        <div className="mx-auto max-w-7xl px-5 pt-4 sm:px-8">
+          <Link href="/zagadka" className="group flex items-center justify-between gap-3 rounded-2xl border border-orange-300/25 bg-gradient-to-r from-orange-500/15 via-violet-600/15 to-cyan-500/10 px-4 py-3 transition hover:border-orange-300/50">
+            <span className="text-sm font-bold text-zinc-100"><span className="mr-1">🔥</span> <strong className="font-black text-orange-200">{DAILY_NAME}</strong> · nowe hasło codziennie, zbieraj serię i żetony</span>
+            <span className="shrink-0 text-sm font-black text-white transition group-hover:translate-x-0.5">Graj →</span>
+          </Link>
+        </div>
         <div className="space-y-3">
           <PolowanieOwnerTestButton />
           <FloorOwnerTestButton />
@@ -703,6 +713,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[.12em]">
             <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
+            <Link href="/gracz/gras" className="transition hover:text-violet-300">Pomoc</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
             <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>
             <Link href="/contact" className="transition hover:text-violet-300">Kontakt</Link>

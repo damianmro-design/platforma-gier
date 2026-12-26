@@ -6,6 +6,11 @@ on:
     paths:
       - 'app/admin/polecenia/**'
       - 'app/profil/polecenia/**'
+      - 'app/profil/page.tsx'
+      - 'app/home-client.tsx'
+      - 'app/layout.tsx'
+      - 'app/auth/finish/**'
+      - 'app/gry/**'
       - 'components/referral-profile-card.tsx'
       - 'lib/referral-admin*'
       - 'lib/partyplay-auth.ts'

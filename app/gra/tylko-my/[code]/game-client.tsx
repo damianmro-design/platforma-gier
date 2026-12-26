@@ -1,4 +1,5 @@
 "use client";
+import WyslijWynik from "@/components/wyslij-wynik";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
@@ -264,7 +265,7 @@ function FinalScreen({ game }: { game: Game }) {
       </span>
 
       <div className="relative mx-auto mt-8 grid h-40 w-40 place-items-center">
-        <svg viewBox="0 0 128 128" className="absolute inset-0 h-full w-full -rotate-90">
+        <svg viewBox="0 0 128 128" className="absolute inset-0 -rotate-90" style={{ width: "100%", height: "100%" }}>
           <circle cx="64" cy="64" r="54" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
           <circle
             cx="64"
@@ -286,7 +287,7 @@ function FinalScreen({ game }: { game: Game }) {
           </defs>
         </svg>
         <div>
-          <span className="block text-[9px] font-black uppercase tracking-[.15em] text-zinc-500">
+          <span className="block text-[9px] font-black uppercase tracking-[.04em] text-zinc-500">
             SYNCHRONIZACJA
           </span>
           <strong className="mt-1 block text-4xl font-black">{final.percent}%</strong>
@@ -307,7 +308,19 @@ function FinalScreen({ game }: { game: Game }) {
         <PartyPlayAvatar id={game.playerB.avatar} size={52} />
       </div>
 
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <WyslijWynik
+        game="tylko-my"
+        gameTitle="Tylko My"
+        label="Nasza synchronizacja"
+        score={`${final.percent}%`}
+        headline={final.title}
+        text={`Mamy ${final.percent}% synchronizacji w Tylko My. A Wy?`}
+        path="/gry/tylko-my"
+        background="#ffd23f"
+        challenge="A Wy ile macie?"
+      />
+
+      <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
         <a
           href="/gry/tylko-my"
           className="rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-cyan-400 px-6 py-4 text-sm font-black text-white transition hover:brightness-110"

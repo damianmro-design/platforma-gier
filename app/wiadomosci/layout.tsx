@@ -13,8 +13,11 @@ import ChatSidebar from "./sidebar";
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const inChat = pathname !== "/wiadomosci";
+  // Graś odpowiada też gościom, więc jego czat nie czeka na logowanie.
+  const gras = pathname === "/wiadomosci/gras";
   const [status, setStatus] = useState<"loading" | "guest" | "ready" | "error">("loading");
   const [userId, setUserId] = useState<string | null>(null);
+  const signedIn = status === "ready" && Boolean(userId);
   const demo = process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1";
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  if (status !== "ready" || !userId) {
+  if (!signedIn && !gras) {
     return (
       <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 px-4 text-white">
         <section className="w-full max-w-sm rounded-3xl border border-white/10 bg-zinc-900 p-8 text-center">
@@ -44,7 +47,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
           <div className="mt-6 text-sm">
             {status === "loading" && <p className="text-zinc-400">Sprawdzamy Twoje konto…</p>}
             {status === "error" && <p className="text-amber-200">Nie udało się sprawdzić konta. Odśwież stronę.</p>}
-            {status === "guest" && <><p>Zaloguj się, aby pisać ze znajomymi.</p><Link href={demo ? "/demo-login" : "/login"} className="mt-4 inline-block rounded-full bg-violet-600 px-6 py-3 font-bold">Zaloguj się</Link></>}
+            {status === "guest" && <><p>Zaloguj się, aby pisać ze znajomymi.</p><Link href={demo ? "/demo-login" : "/login"} className="mt-4 inline-block rounded-full bg-violet-600 px-6 py-3 font-bold">Zaloguj się</Link>{!demo && <Link href="/wiadomosci/gras" className="mt-4 block font-bold text-violet-300">Potrzebujesz pomocy? Napisz do Grasia bez konta</Link>}</>}
           </div>
           {!demo && <Link href="/" className="mt-6 inline-block text-sm text-violet-300">← Wróć do gier</Link>}
         </section>
@@ -54,10 +57,10 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
 
   return (
     <main className="h-[100dvh] bg-zinc-950 text-white md:p-4">
-      <div key={userId} className="mx-auto flex h-full max-w-6xl overflow-hidden bg-zinc-900 md:rounded-3xl md:border md:border-white/10">
-        <aside className={(inChat ? "hidden md:flex" : "flex") + " w-full flex-col border-white/10 md:w-[340px] md:shrink-0 md:border-r"}>
+      <div key={gras ? "gras" : userId} className="mx-auto flex h-full max-w-6xl overflow-hidden bg-zinc-900 md:rounded-3xl md:border md:border-white/10">
+        {signedIn && <aside key={userId} className={(inChat ? "hidden md:flex" : "flex") + " w-full flex-col border-white/10 md:w-[340px] md:shrink-0 md:border-r"}>
           <ChatSidebar />
-        </aside>
+        </aside>}
         <section className={(inChat ? "flex" : "hidden md:flex") + " min-w-0 flex-1 flex-col"}>
           {children}
         </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import BadgeArt, { badgeGameFromCode } from "@/components/badge-art";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { useParams, useRouter } from "next/navigation";
@@ -10,7 +11,9 @@ import { openChat, setBlock } from "@/lib/zagadaj-client";
 import { getPartyPlayGameMeta } from "@/lib/partyplay-games";
 import { moodText } from "@/lib/zagraj-moods";
 import { memberSinceLabel, shortDateLabel, type PublicProfile } from "@/lib/zagraj-public-profile";
-import { coverStyle, giftIcon } from "@/lib/zagraj-shop";
+import CoverScene from "@/components/cover-scene";
+import GiftArt from "@/components/gift-art";
+import { coverStyle } from "@/lib/zagraj-shop";
 import GiftDialog from "@/components/gift-dialog";
 
 type LoadState =
@@ -203,6 +206,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
     <>
       <section className={card + " overflow-hidden"}>
         <div className="relative h-36 sm:h-48" style={{ background: coverStyle(profile.cover) }}>
+          <CoverScene id={profile.cover} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#0d0f1e]/70" />
           {self && (
@@ -354,7 +358,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
               <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
                 {profile.gifts.map((item) => (
                   <li key={item.id} className="group relative rounded-2xl bg-white/[.04] p-3 text-center">
-                    <span className="text-3xl" aria-hidden="true">{giftIcon(item.item)}</span>
+                    <GiftArt id={item.item} size={56} className="mx-auto" />
                     <p className="mt-1 truncate text-xs text-zinc-400">
                       od {item.fromId ? <Link href={`/gracz/${item.fromId}`} className="font-bold text-zinc-100 hover:text-violet-300">{item.fromName}</Link> : <strong className="text-zinc-100">{item.fromName}</strong>}
                     </p>
@@ -375,7 +379,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {profile.badges.slice(0, 12).map((badge) => (
                   <li key={badge.code} className="rounded-2xl bg-white/[.04] p-3">
-                    <span className="text-2xl" aria-hidden="true">{badge.icon}</span>
+                    <BadgeArt icon={badge.icon} gameSlug={badgeGameFromCode(badge.code)} size={48} />
                     <p className="mt-2 text-sm font-bold leading-tight">{badge.title}</p>
                   </li>
                 ))}

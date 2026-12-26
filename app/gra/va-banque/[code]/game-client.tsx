@@ -130,6 +130,16 @@ export default function GameClient({ code }: { code: string }) {
     return () => window.clearInterval(timer);
   }, [data?.game.deadline]);
 
+  // Etap kończy się o znanej godzinie. Odświeżamy tuż po niej, żeby nikt nie tracił
+  // do 2 sekund licytacji na czekanie na kolejne odpytanie serwera.
+  useEffect(() => {
+    if (!data?.game.deadline) return;
+    const wait = new Date(data.game.deadline).getTime() - (Date.now() + clockOffset.current) + 150;
+    if (wait <= 0) return;
+    const timer = window.setTimeout(() => { if (!document.hidden) void load(); }, wait);
+    return () => window.clearTimeout(timer);
+  }, [data?.game.deadline, load]);
+
   useEffect(() => {
     const phase = data?.game.phase ?? null;
     if (phase && phase !== lastPhase.current) {

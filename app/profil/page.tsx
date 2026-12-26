@@ -1,5 +1,6 @@
 "use client";
 
+import BadgeArt, { badgeGameFromCode } from "@/components/badge-art";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
@@ -427,7 +428,7 @@ export default function ProfilePage() {
         <div className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-[1.7rem] border border-violet-300/20 bg-violet-400/10 p-1 shadow-[0_0_40px_rgba(139,92,246,.14)]">
-              <FramedAvatar id={avatar} size={86} frameId={frameId} verifiedLevel={platformStats?.verifiedRewardLevel??1}/>
+              <FramedAvatar id={avatar} size={72} frameId={frameId} verifiedLevel={platformStats?.verifiedRewardLevel??1}/>
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-[11px] font-black uppercase tracking-[.24em] text-violet-300">
@@ -834,9 +835,7 @@ export default function ProfilePage() {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <span className={`text-3xl ${badge.earned ? "" : "grayscale opacity-35"}`}>
-                          {badge.icon}
-                        </span>
+                        <BadgeArt icon={badge.icon} gameSlug={badgeGameFromCode(badge.code)} earned={badge.earned} size={52} />
                         <div className="min-w-0 flex-1">
                           <strong className="block text-sm font-black">{badge.title}</strong>
                           <p className="mt-1 text-[11px] leading-4 text-zinc-500">

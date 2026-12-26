@@ -37,19 +37,6 @@ export default async function AktaNocyPage() {
       <div className="pointer-events-none fixed inset-0 opacity-[.14] [background-image:linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:42px_42px]" />
 
       <div className="relative z-10">
-        <header className="border-b border-orange-100/10 bg-[#070504]/80 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link href="/" className="flex items-center" aria-label="Wróć do zaGRAj">
-              <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-10 w-auto" />
-            </Link>
-            <Link
-              href="/#gry"
-              className="rounded-xl border border-orange-100/10 bg-white/[.03] px-4 py-2.5 text-xs font-black text-orange-50/75 transition hover:bg-white/[.07]"
-            >
-              ← Wszystkie gry
-            </Link>
-          </div>
-        </header>
 
         <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-14 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.02fr_.98fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-12">
           <div className="lg:pt-3">
