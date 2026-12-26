@@ -1,4 +1,5 @@
 "use client";
+import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
 import Link from "next/link";
@@ -81,11 +82,7 @@ export default function GameClient({ code }: { code: string }) {
     if (saved === "off") setSoundOn(false);
   }, []);
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 850);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  usePoll(load, 1200);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
