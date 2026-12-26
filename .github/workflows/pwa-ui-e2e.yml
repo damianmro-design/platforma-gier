@@ -1,0 +1,63 @@
+name: PWA and TV UI E2E
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/aplikacja/**"
+      - "app/manifest.*"
+      - "app/layout.tsx"
+      - "app/home-client.tsx"
+      - "app/globals.css"
+      - "app/tv/**"
+      - "components/pwa-install.tsx"
+      - "components/site-header.tsx"
+      - "components/site-footer.tsx"
+      - "components/tv/**"
+      - "lib/tv-*.mjs"
+      - "public/pwa/**"
+      - "public/zagraj-sw.js"
+      - "next.config.ts"
+      - "proxy.ts"
+      - "scripts/pwa-ui-e2e.mjs"
+      - ".github/workflows/pwa-ui-e2e.yml"
+
+concurrency:
+  group: pwa-ui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  local-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Install disposable browser test tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - name: Test local app only
+        run: |
+          npm run start -- -H 127.0.0.1 -p 3100 > /tmp/pwa-ui.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          node scripts/pwa-ui-e2e.mjs
+      - name: Show app log on failure
+        if: failure()
+        run: cat /tmp/pwa-ui.log || true
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pwa-ui-screenshots
+          path: artifacts/pwa-ui
+          if-no-files-found: ignore

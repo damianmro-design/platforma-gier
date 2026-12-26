@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium, webkit } from "playwright";
+
+// This suite is deliberately incapable of targeting a remote deployment.
+const base = "http://127.0.0.1:3100";
+const out = "artifacts/pwa-ui";
+await mkdir(out, { recursive: true });
+
+async function ready() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const r = await fetch(base + "/aplikacja", { signal: AbortSignal.timeout(2000) });
+      if (r.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw new Error("Local Next.js app didn't start");
+}
+await ready();
+
+async function safeContext(browser, options = {}) {
+  const context = await browser.newContext(options);
+  // No logins, rooms, external game navigation or analytics. This suite is read-only.
+  await context.route("**/*", route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== base || !["GET", "HEAD"].includes(request.method())) return route.abort();
+    return route.continue();
+  });
+  return context;
+}
+
+const failures = [];
+async function scenario(label, run) {
+  try {
+    await run();
+    console.log("PASS:", label);
+  } catch (error) {
+    failures.push(label);
+    console.error("FAIL:", label, error);
+  }
+}
+
+async function guide(page) {
+  const response = await page.goto(base + "/aplikacja", { waitUntil: "domcontentloaded" });
+  assert.equal(response.status(), 200);
+  await page.getByRole("heading", { name: "zaGRAj zawsze pod ręką." }).waitFor();
+  await page.getByRole("heading", { name: "iPhone i iPad" }).waitFor();
+  await page.getByRole("heading", { name: "Android" }).waitFor();
+  await page.getByRole("link", { name: "Przejdź do zaGRAj TV" }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => {
+    const icon = document.querySelector('main img[src="/pwa/icon-192.png"]');
+    return icon?.complete && icon.naturalWidth === 192;
+  });
+  const result = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const viewport = document.documentElement.clientWidth;
+    const rect = main.getBoundingClientRect();
+    return {
+      viewport,
+      scrollWidth: document.documentElement.scrollWidth,
+      mainWidth: main.scrollWidth,
+      mainClientWidth: main.clientWidth,
+      left: rect.left,
+      right: rect.right,
+    };
+  });
+  assert.ok(result.scrollWidth <= result.viewport + 2, JSON.stringify(result));
+  assert.ok(result.mainWidth <= result.mainClientWidth + 2, JSON.stringify(result));
+  assert.ok(result.left >= -2 && result.right <= result.viewport + 2, JSON.stringify(result));
+}
+
+const profiles = [
+  { width: 375, height: 812 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+];
+
+for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
+  const browser = await engine.launch({ headless: true });
+  try {
+    for (const viewport of profiles) {
+      await scenario(label + " mobile guide " + viewport.width + "px", async () => {
+        const context = await safeContext(browser, { viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        try {
+          await guide(page);
+          await page.screenshot({ path: out + "/" + label + "-" + viewport.width + ".png", fullPage: true });
+        } finally { await context.close(); }
+      });
+    }
+
+    if (label === "webkit") {
+      await scenario("WebKit simulated standalone status", async () => {
+        const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
+        try {
+          await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { configurable: true, value: true }));
+          const page = await context.newPage();
+          await guide(page);
+          await page.getByText("Korzystasz już z aplikacji zaGRAj.", { exact: true }).waitFor();
+        } finally { await context.close(); }
+      });
+    }
+
+    if (label === "chromium") {
+      await scenario("Chromium real service worker, simulated install prompt and offline root", async () => {
+        const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
+        try {
+          const page = await context.newPage();
+          await guide(page);
+          await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration("/"))?.active));
+          // Browser installation UI itself is not automatable: exercise the page's actual event handler.
+          await page.evaluate(() => {
+            window.__testPromptCalls = 0;
+            const event = new Event("beforeinstallprompt", { cancelable: true });
+            Object.defineProperties(event, {
+              prompt: { value: async () => { window.__testPromptCalls++; } },
+              userChoice: { value: Promise.resolve({ outcome: "dismissed" }) },
+            });
+            window.dispatchEvent(event);
+          });
+          await page.getByRole("button", { name: "Zainstaluj zaGRAj", exact: true }).click();
+          await page.getByText("Możesz wrócić do instalacji później, korzystając z menu przeglądarki.", { exact: true }).waitFor();
+          assert.equal(await page.evaluate(() => window.__testPromptCalls), 1);
+          await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+          await page.getByText("Aplikacja została zainstalowana. Otwórz ją z ekranu głównego.", { exact: true }).waitFor();
+
+          await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+          assert.deepEqual(await page.evaluate(() => caches.keys()), []);
+          await context.setOffline(true);
+          try {
+            const response = await page.reload({ waitUntil: "domcontentloaded" });
+            assert.equal(response.status(), 503);
+            await page.getByRole("heading", { name: "Brak połączenia z internetem" }).waitFor();
+          } finally { await context.setOffline(false); }
+          const recovered = await page.reload({ waitUntil: "domcontentloaded" });
+          assert.equal(recovered.status(), 200);
+          await page.getByRole("link", { name: "Zainstaluj na telefonie" }).first().waitFor();
+        } finally { await context.close(); }
+      });
+
+      for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
+        await scenario("Chromium TV " + viewport.width + "x" + viewport.height, async () => {
+          const context = await safeContext(browser, {
+            viewport,
+            userAgent: "Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36 Chrome/94.0.4606.31 TV Safari/537.36",
+          });
+          try {
+            const page = await context.newPage();
+            await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+            assert.equal(new URL(page.url()).pathname, "/tv");
+            await page.waitForFunction(() => document.activeElement?.hasAttribute("data-autofocus"));
+            const geometry = await page.locator("[data-tv-stage]").boundingBox();
+            assert.ok(geometry && Math.abs(geometry.width - viewport.width) < 3 && Math.abs(geometry.height - viewport.height) < 3, JSON.stringify(geometry));
+            const initial = await page.evaluate(() => document.activeElement.textContent);
+            await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(value => document.activeElement.textContent !== value, initial);
+            await page.keyboard.press("ArrowLeft");
+            await page.waitForFunction(value => document.activeElement.textContent === value, initial);
+            if (viewport.width === 1280) await page.screenshot({ path: out + "/tv-720p.png" });
+
+            await page.goto(base + "/tv/kod", { waitUntil: "domcontentloaded" });
+            await page.waitForFunction(() => document.activeElement?.textContent === "A");
+            await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(() => document.activeElement?.textContent === "B");
+            await page.keyboard.press("Enter");
+            const code = page.locator('input[name="code"]');
+            await page.waitForFunction(() => document.querySelector('input[name="code"]')?.value === "B");
+            await page.keyboard.type("CDE");
+            await page.waitForFunction(() => document.querySelector('input[name="code"]')?.value === "BCDE");
+            assert.equal(await page.getByRole("button", { name: "Połącz" }).isEnabled(), true);
+            await page.keyboard.press("Backspace");
+            await page.waitForFunction(() => document.querySelector('input[name="code"]')?.value === "BCD");
+            assert.equal(await page.getByRole("button", { name: "Połącz" }).isEnabled(), false);
+            await page.keyboard.type("O");
+            assert.equal(await code.inputValue(), "BCD");
+            await page.evaluate(() => {
+              const event = new KeyboardEvent("keydown", { key: "Unidentified", bubbles: true, cancelable: true });
+              Object.defineProperty(event, "keyCode", { value: 37 });
+              document.activeElement.dispatchEvent(event);
+            });
+            await page.waitForFunction(() => document.activeElement?.textContent === "A");
+            // Do not press "Połącz" or open game tiles: no room creation.
+            if (viewport.width === 1280) await page.screenshot({ path: out + "/tv-kod-720p.png" });
+          } finally { await context.close(); }
+        });
+      }
+    }
+  } finally { await browser.close(); }
+}
+
+assert.deepEqual(failures, [], "Failed UI scenarios: " + failures.join(", "));
+console.log("LOCAL PWA/TV UI: PASS (simulated browsers, no physical device installation)");

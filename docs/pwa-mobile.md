@@ -12,7 +12,7 @@ Worker nie zapisuje niczego w Cache Storage. Obsługuje wyłącznie nawigację G
 Aplikacja używa bieżącego backendu, lecz iOS może mieć osobną sesję PWA. Gry na zewnętrznych domenach nie należą do zakresu manifestu.
 
 ## Testy przed wdrożeniem produkcyjnym
-1. Build check CI, testy PWA i nawigacji TV: node --test scripts/tests/pwa-install.test.mjs scripts/tests/tv-navigation.test.mjs. CI weryfikuje także faktyczne odpowiedzi HTTP na lokalnych trasach.
+1. Build check CI, testy PWA i nawigacji TV: node --test scripts/tests/pwa-install.test.mjs scripts/tests/tv-navigation.test.mjs. CI weryfikuje także faktyczne odpowiedzi HTTP na lokalnych trasach. Osobny workflow PWA and TV UI E2E uruchamia lokalną aplikację na 127.0.0.1, Chromium i WebKit, szerokości 375/390/430 px, symulowane zdarzenia instalacji i standalone, rzeczywisty worker offline oraz nawigację TV w rozdzielczościach 720p/1080p/4K. Nie wykonuje logowania ani tworzenia pokoju; blokuje żądania przeglądarki do innych domen i metody inne niż GET/HEAD. Screenshoty są artefaktem CI, nie dowodem instalacji na urządzeniu.
 2. Na odizolowanym środowisku testowym HTTPS sprawdzić manifest wskazany w HTML (obecnie /manifest.json; 200, application/json lub application/manifest+json), ikony (200, image/png), worker i nagłówki Cache-Control.
 3. Android Chrome: otworzyć /, wejść w /aplikacja, zainstalować przez prompt lub menu, uruchomić ikonę, sprawdzić tryb standalone i ponowne otwarcie.
 4. iPhone Safari: dodać do ekranu początkowego, sprawdzić ikonę, tryb standalone, logowanie i linki do zewnętrznych gier.
