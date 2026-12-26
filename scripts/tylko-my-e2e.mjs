@@ -83,7 +83,18 @@ async function answerFirstOptionByUi(page, game) {
 
   await dismissRoundIntro(page);
   await page.getByText(game.question.prompt, { exact: true }).waitFor({ state: "visible" });
-  await page.getByText(option.label, { exact: true }).click();
+  // Okienko nowej rundy może pojawić się dopiero przy kolejnym odświeżeniu stanu (co ~1,5 s),
+  // już po tym, jak test zobaczył pytanie. Wtedy zamykamy je i klikamy ponownie.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await page.getByText(option.label, { exact: true }).click({ timeout: 4000 });
+      break;
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await dismissRoundIntro(page);
+    }
+  }
+  await dismissRoundIntro(page);
   await page.getByRole("button", { name: "Zatwierdź odpowiedź", exact: true }).click();
 }
 
