@@ -12,8 +12,8 @@ Worker nie zapisuje niczego w Cache Storage. Obsługuje wyłącznie nawigację G
 Aplikacja używa bieżącego backendu, lecz iOS może mieć osobną sesję PWA. Gry na zewnętrznych domenach nie należą do zakresu manifestu.
 
 ## Testy przed wdrożeniem produkcyjnym
-1. Build check CI i testy PWA: node --test scripts/tests/pwa-install.test.mjs.
-2. Na odizolowanym środowisku testowym HTTPS sprawdzić manifest (200, application/manifest+json), ikony (200, image/png), worker i nagłówki Cache-Control.
+1. Build check CI, testy PWA i nawigacji TV: node --test scripts/tests/pwa-install.test.mjs scripts/tests/tv-navigation.test.mjs. CI weryfikuje także faktyczne odpowiedzi HTTP na lokalnych trasach.
+2. Na odizolowanym środowisku testowym HTTPS sprawdzić manifest wskazany w HTML (obecnie /manifest.json; 200, application/json lub application/manifest+json), ikony (200, image/png), worker i nagłówki Cache-Control.
 3. Android Chrome: otworzyć /, wejść w /aplikacja, zainstalować przez prompt lub menu, uruchomić ikonę, sprawdzić tryb standalone i ponowne otwarcie.
 4. iPhone Safari: dodać do ekranu początkowego, sprawdzić ikonę, tryb standalone, logowanie i linki do zewnętrznych gier.
 5. Przy testowym koncie: zalogować się i wylogować, sprawdzić profil, dostęp do dostępnych gier, dołączenie kodem, powrót i zaproszenie z QR. Zweryfikować powrót z zewnętrznej domeny.
@@ -22,5 +22,5 @@ Aplikacja używa bieżącego backendu, lecz iOS może mieć osobną sesję PWA. 
 8. Nie publikować w produkcji ani w sklepach bez osobnej zgody. Nie tworzyć Preview wykorzystującego niezabezpieczoną produkcyjną bazę do testów kont i pokojów.
 
 ## Kolejne etapy
-- Uzupełnić testy rzeczywistych modeli TV i audyt już dostępnych gier na TV.
+- Uzupełnić testy rzeczywistych modeli TV i audyt już dostępnych gier na TV. Nawigacja uwzględnia stare nazwy i kody strzałek, omija niewidoczne i zasłonięte elementy oraz nie generuje sztucznego Enter. Testować pilot fizycznie, w tym Wstecz, OK i klawiaturę kodu, na Samsung Tizen, LG webOS, Android/Google TV.
 - Dopiero potem rozważyć opakowania Android/Google TV oraz iOS/tvOS; osobno zweryfikować płatności i wymagania sklepów.
