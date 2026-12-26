@@ -66,7 +66,8 @@ assert.equal(await access(host, "floor-party"), "allowed");
 step("3 wybrane gry, czwarta za Klucz, Zasięg zawsze");
 
 // Ponowna rejestracja tym samym adresem nie tworzy drugiego polecenia.
-await signUp("friend@example.com", code);
+// Zależnie od ustawień Supabase zwraca błąd albo pozorny sukces; liczy się stan bazy.
+await make(LOCAL_ANON_KEY).auth.signUp({ email: "friend@example.com", password: "synthetic-Pass-123", options: { data: { zagraj_referral_candidate: code } } });
 assert.equal((await rpc("zagraj_referral_admin_summary")).referrals.total, 1);
 step("ten sam adres nie daje drugiego polecenia");
 await signUp("friend+2@example.com", code);
