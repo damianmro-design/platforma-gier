@@ -36,20 +36,6 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_13%_12%,rgba(244,114,182,.24),transparent_28%),radial-gradient(circle_at_86%_18%,rgba(34,211,238,.18),transparent_27%),radial-gradient(circle_at_50%_100%,rgba(139,92,246,.17),transparent_35%)]" />
       <div className="pointer-events-none fixed inset-0 opacity-[.13] [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:48px_48px]" />
 
-      <header className="relative z-10 border-b border-white/8 bg-[#090611]/78 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
-          <Link href="/" className="flex items-center" aria-label="Wróć do zaGRAj">
-            <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-9 w-auto" />
-          </Link>
-          <Link
-            href="/#gry"
-            className="rounded-xl border border-white/10 bg-white/[.04] px-4 py-2.5 text-xs font-black text-zinc-300 transition hover:bg-white/[.08]"
-          >
-            ← Wszystkie gry
-          </Link>
-        </div>
-      </header>
-
       <section className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_.92fr] lg:items-center lg:pt-20">
         <div>
           <span className="inline-flex rounded-full border border-pink-300/20 bg-pink-300/10 px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-pink-100">
