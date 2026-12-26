@@ -64,7 +64,9 @@ Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagra
 Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu.
 
 ## Następne zadania
-Czekamy na dzień startu od właściciela. Plan: `docs/release/zapros-do-gry-start.md`.
+- Czekamy na dzień startu od właściciela. Plan: `docs/release/zapros-do-gry-start.md`.
+- Przy backfillu zapisać jedną zatwierdzoną granicę czasu (początek dnia startu w Europe/Warsaw) i jedną listę gier; próba i naliczenie używają tych samych parametrów. Nie zastępować ich `now()`.
+- Panel administratora: po wylogowaniu lub zmianie konta dane są natychmiast ukrywane, a wcześniejszy odczyt ignorowany; wyłączenie flagi usuwa stare statystyki. Sprawdzić scenariusz w przeglądarce przy kolejnym podglądzie, razem z ręcznym odświeżaniem po ponownej aktywacji flagi.
 
 ## Kolejność aktywacji (po zgodzie)
 Zobacz `docs/release/zapros-do-gry-start.md`.
