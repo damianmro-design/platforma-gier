@@ -36,7 +36,7 @@ try {
   await spin.click();
   await page.waitForTimeout(8000);
   // Po zakręceniu panel pokazuje litery do wyboru.
-  await panel.getByText("Teraz gra").waitFor({ timeout: 20000 });
+  await panel.getByText("Teraz gra", { exact: true }).waitFor({ timeout: 20000 });
   const state = await page.evaluate(async (roomCode) => (await fetch(`/api/pilot/${roomCode}`, { cache: "no-store" })).json(), code);
   const event = state?.game?.lastEvent?.type ?? state?.latest?.lastEvent?.type;
   console.log("Ostatnie zdarzenie:", event ?? JSON.stringify(state).slice(0, 300));
