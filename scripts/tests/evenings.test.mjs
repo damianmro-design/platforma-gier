@@ -86,3 +86,10 @@ test("plan z grą na wspólnym ekranie przypomina o telewizorze lub laptopie", (
     assert.ok(evening.checks.some((check) => /telewizor lub laptop/i.test(check)), evening.slug);
   }
 });
+
+test("plan nie wymaga prowadzącego, gdy każda jego gra działa też bez niego", () => {
+  for (const evening of EVENINGS) {
+    const required = evening.steps.some((step) => step.game && games.get(step.game).tags.includes("wymagany prowadzący"));
+    if (!required) assert.ok(!evening.checks.some((check) => /^jest (osoba|prowadzący)/i.test(check)), evening.slug);
+  }
+});

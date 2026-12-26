@@ -4,7 +4,7 @@ export type EveningMood = "laugh" | "bluff" | "think";
 export type EveningStep = { time: string; title?: string; text: string; ideasTitle?: string; ideas?: string[]; game?: string };
 export type Evening = {
   slug: string; title: string; lead: string; seoTitle: string; description: string;
-  // Liczba wszystkich osób w pokoju, razem z prowadzącym, jeśli gra go wymaga.
+  // Liczba wszystkich osób w pokoju. Najmniejszy skład zakłada grę bez prowadzącego, jeśli gra na to pozwala.
   minPeople: number; maxPeople: number; minutes: number; duration: string; mood: EveningMood;
   cover: string; checks: string[]; steps: EveningStep[];
 };
@@ -21,29 +21,29 @@ const TRUTHS: EveningStep = {
 export const EVENINGS: Evening[] = [
   {
     slug: "domowka-bez-ciszy-przy-stole", title: "Domówka bez ciszy przy stole", cover: "co-ludzie-powiedza",
-    lead: "Dwie godziny dla 5–12 osób. Zaczynacie spokojnie, kończycie głośno. Nic nie trzeba kupować ani instalować.",
+    lead: "Dwie godziny dla 4–12 osób. Zaczynacie spokojnie, kończycie głośno. Nic nie trzeba kupować ani instalować.",
     seoTitle: "Domówka: gotowy plan na 2 godziny gier | zaGRAj",
-    description: "Gotowy plan domówki dla 5–12 osób: rozgrzewka, dwa teleturnieje na telefony i lista przygotowań. Bez planszówek i instalowania aplikacji.",
-    minPeople: 5, maxPeople: 12, minutes: 120, duration: "około 2 godzin", mood: "laugh",
-    checks: ["Telewizor lub laptop włączony", "Telefony naładowane", "Przekąski pod ręką", "Jest osoba, która poprowadzi drugą grę"],
+    description: "Gotowy plan domówki dla 4–12 osób: rozgrzewka, dwa teleturnieje na telefony i lista przygotowań. Bez planszówek i instalowania aplikacji.",
+    minPeople: 4, maxPeople: 12, minutes: 120, duration: "około 2 godzin", mood: "laugh",
+    checks: ["Telewizor lub laptop włączony", "Telefony naładowane", "Przekąski pod ręką", "Zdecydowane, czy drugą grę prowadzi ktoś z Was, czy Graś"],
     steps: [
       TRUTHS,
       { time: "0:15", game: "zakrecone-haslo", text: "Hasła, litery i koło ryzyka. Otwórzcie ekran główny na telewizorze lub laptopie, a każdy dołączy telefonem. Prowadzący nie jest potrzebny." },
-      { time: "0:45", title: "Przerwa i wybór prowadzącego", text: "Dziesięć minut na przekąski. Następną grę jedna osoba prowadzi i sama w niej nie gra, więc wybierzcie kogoś z donośnym głosem. Resztę podzielcie na dwie drużyny." },
+      { time: "0:45", title: "Przerwa i podział na drużyny", text: "Dziesięć minut na przekąski. Podzielcie się na dwie drużyny i zdecydujcie, kto poprowadzi następną grę. Jeśli wszyscy chcą grać, wybierzcie tryb bez prowadzącego i zostawcie to Grasiowi." },
       { time: "0:55", game: "co-ludzie-powiedza", text: "Zgadujecie najpopularniejsze odpowiedzi, także te Waszej ekipy. Zarezerwujcie na nią mniej więcej godzinę." },
       { time: "1:55", title: "Rozdanie nagród", text: "Nagrodźcie najlepszą drużynę, najgorszego kłamcę i odpowiedź wieczoru. Przegrani zmywają." },
     ],
   },
   {
     slug: "kto-tu-klamie", title: "Kto tu kłamie?", cover: "pod-przykrywka",
-    lead: "Wieczór blefu dla 7–14 osób. Jedna osoba udaje, że wie, o czym mówicie. Znajdźcie ją, zanim będzie za późno.",
-    seoTitle: "Wieczór blefu: plan imprezy dla 7–14 osób | zaGRAj",
-    description: "Plan wieczoru z grą w blef dla 7–14 osób: rozgrzewka w kłamaniu, Pod Przykrywką i wielkie ujawnienie. Wystarczą telefony i jeden ekran.",
-    minPeople: 7, maxPeople: 14, minutes: 120, duration: "około 2 godzin", mood: "bluff",
-    checks: ["Telewizor lub laptop włączony", "Każdy gracz ma naładowany telefon", "Jest prowadzący, który sam nie gra", "Miejsca tak ustawione, żeby nikt nie zaglądał w cudzy ekran"],
+    lead: "Wieczór blefu dla 6–14 osób. Jedna osoba udaje, że wie, o czym mówicie. Znajdźcie ją, zanim będzie za późno.",
+    seoTitle: "Wieczór blefu: plan imprezy dla 6–14 osób | zaGRAj",
+    description: "Plan wieczoru z grą w blef dla 6–14 osób: rozgrzewka w kłamaniu, Pod Przykrywką i wielkie ujawnienie. Wystarczą telefony i jeden ekran.",
+    minPeople: 6, maxPeople: 14, minutes: 120, duration: "około 2 godzin", mood: "bluff",
+    checks: ["Telewizor lub laptop włączony", "Każdy gracz ma naładowany telefon", "Zdecydowane, czy misje prowadzi ktoś z Was, czy Graś", "Miejsca tak ustawione, żeby nikt nie zaglądał w cudzy ekran"],
     steps: [
       { ...TRUTHS, text: "Rozgrzewka przed prawdziwym blefem. Każdy mówi o sobie trzy rzeczy, z których jedna jest zmyślona, a reszta zgaduje która. Zapamiętajcie, kto kłamie najlepiej." },
-      { time: "0:20", game: "pod-przykrywka", text: "Agenci znają tajne hasło, Oszust zna tylko kategorię. Pięć misji, przesłuchanie i głosowanie na koniec. Prowadzący też nie wie, kto jest Oszustem." },
+      { time: "0:20", game: "pod-przykrywka", text: "Agenci znają tajne hasło, Oszust zna tylko kategorię. Pięć misji, przesłuchanie i głosowanie na koniec. Jeśli prowadzi ktoś z Was, sam nie gra. W 6 osób wybierzcie grę bez prowadzącego, wtedy grają wszyscy." },
       { time: "1:35", title: "Wielkie ujawnienie", text: "Teraz Oszust może się przyznać, jak kombinował. Porozmawiajcie o tym spokojnie, zanim zaczniecie rewanż.", ideasTitle: "Zapytajcie się nawzajem:", ideas: ["po czym można było poznać Oszusta?", "kto był niewinny, a wyglądał najgorzej?", "która odpowiedź wszystkich zmyliła?"] },
     ],
   },
@@ -61,15 +61,15 @@ export const EVENINGS: Evening[] = [
   },
   {
     slug: "sylwester-do-samego-odliczania", title: "Sylwester do samego odliczania", cover: "zakrecone-haslo",
-    lead: "Plan od 21:00 do północy dla 5–12 osób. Dwa teleturnieje, bingo i chwila na życzenia, a na odliczanie zdążycie na pewno.",
+    lead: "Plan od 21:00 do północy dla 4–12 osób. Dwa teleturnieje, bingo i chwila na życzenia, a na odliczanie zdążycie na pewno.",
     seoTitle: "Sylwester w domu: plan zabaw do północy | zaGRAj",
-    description: "Gotowy plan Sylwestra w domu dla 5–12 osób, od 21:00 do północy: dwa teleturnieje, bingo, przewidywania na nowy rok i czas na odliczanie.",
-    minPeople: 5, maxPeople: 12, minutes: 180, duration: "od 21:00 do północy", mood: "laugh",
-    checks: ["Telewizor lub laptop włączony", "Telefony naładowane przed 21:00", "Pobrane i wydrukowane plansze bingo", "Kartki i długopisy", "Jest osoba, która poprowadzi pierwszą grę"],
+    description: "Gotowy plan Sylwestra w domu dla 4–12 osób, od 21:00 do północy: dwa teleturnieje, bingo, przewidywania na nowy rok i czas na odliczanie.",
+    minPeople: 4, maxPeople: 12, minutes: 180, duration: "od 21:00 do północy", mood: "laugh",
+    checks: ["Telewizor lub laptop włączony", "Telefony naładowane przed 21:00", "Pobrane i wydrukowane plansze bingo", "Kartki i długopisy", "Zdecydowane, czy pierwszą grę prowadzi ktoś z Was, czy Graś"],
     steps: [
-      { time: "21:00", game: "co-ludzie-powiedza", text: "Zacznijcie od największej gry, póki wszyscy mają energię. Jedna osoba prowadzi i nie gra, reszta dzieli się na dwie drużyny." },
+      { time: "21:00", game: "co-ludzie-powiedza", text: "Zacznijcie od największej gry, póki wszyscy mają energię. Podzielcie się na dwie drużyny. Prowadzi ktoś z Was, kto sam nie gra, albo Graś, i wtedy grają wszyscy." },
       { time: "22:15", title: "Przerwa i bingo", text: "Czas na jedzenie. Rozdajcie plansze bingo i skreślajcie to, co naprawdę wydarzy się do północy. Wygrywa pierwszy pełny rząd. Plansze pobierzesz na stronie Inspiracje." },
-      { time: "22:45", game: "zakrecone-haslo", text: "Krótka gra na wspólnym ekranie, do której łatwo dołączyć po przerwie. Tym razem prowadzący też może grać." },
+      { time: "22:45", game: "zakrecone-haslo", text: "Krótka gra na wspólnym ekranie, do której łatwo dołączyć po przerwie. Prowadzący nie jest potrzebny, więc grają wszyscy." },
       { time: "23:20", title: "Przewidywania na nowy rok", text: "Każdy zapisuje na kartce jedno życzliwe przewidywanie dla osoby po lewej. Czytacie na głos, a kartki chowacie do następnego Sylwestra.", ideasTitle: "Na początek zdania:", ideas: ["W nowym roku wreszcie…", "Wszyscy zdziwią się, gdy…", "Najlepszą decyzją będzie…"] },
       { time: "23:50", title: "Odliczanie", text: "Kieliszki w dłoń, telefony na bok. Szczęśliwego Nowego Roku!" },
     ],
@@ -80,7 +80,7 @@ export const EVENINGS: Evening[] = [
     seoTitle: "Wieczór kryminalny w domu: plan śledztwa | zaGRAj",
     description: "Plan wieczoru kryminalnego w domu dla 5–12 osób: role, dowody, przesłuchania i finał z Aktami Nocy. Bez drukowania i kostiumów.",
     minPeople: 5, maxPeople: 12, minutes: 140, duration: "około 2 godzin i 20 minut", mood: "bluff",
-    checks: ["Każdy ma naładowany telefon", "Kolacja zjedzona, stół wolny", "Wybrana sprawa: Ostatni Kurs działa bez prowadzącego", "Na sprawę Apartament 214: dodatkowa osoba, która prowadzi, i wspólny ekran"],
+    checks: ["Każdy ma naładowany telefon", "Kolacja zjedzona, stół wolny", "Wybrana sprawa: Apartament 214 albo Ostatni Kurs", "Wybrany tryb: bez prowadzącego albo z dodatkową osobą, która prowadzi na wspólnym ekranie"],
     steps: [
       { time: "0:00", title: "Światła w dół, role w dłoń", text: "Wybierzcie sprawę i dołączcie do pokoju. Prywatne akta każdy czyta tylko u siebie. Przygaście światło i puśćcie w tle coś spokojnego." },
       { time: "0:15", game: "akta-nocy", text: "Aplikacja daje fakty, ale śledztwo odbywa się między Wami przy stole. Pytajcie, porównujcie zeznania i pilnujcie własnych sekretów." },
