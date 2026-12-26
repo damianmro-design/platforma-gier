@@ -1,6 +1,7 @@
 "use client";
 
 import { DAILY_NAME } from "@/lib/daily-name";
+import MobileMenu from "@/components/mobile-menu";
 import GameArt from "@/components/game-art";
 import { GrasGreeter, GrasSection } from "@/components/gras-greeter";
 import Link from "next/link";
@@ -388,12 +389,12 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
 
       <div className="relative z-10">
         <header className="sticky top-0 z-30 border-b border-white/8 bg-[#050713]/76 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
             <a href="#top" className="flex items-center" aria-label="zaGRAj">
               <img
                 src="/zagraj-logo.webp"
                 alt="zaGRAj"
-                className="h-9 w-auto sm:h-11"
+                className="h-7 w-auto sm:h-11"
               />
             </a>
 
@@ -405,11 +406,12 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
               <Link href="/zagadka" className="text-orange-200 transition hover:text-white">🔥 {DAILY_NAME}</Link>
             </nav>
 
-            <div className="flex items-center gap-2">
-              <a href="#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-3 py-2.5 text-xs font-black sm:px-4 text-zinc-200 transition hover:bg-white/[.08]">
-                Mam kod
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <a href="#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-2.5 py-2 text-xs font-black sm:px-4 sm:py-2.5 text-zinc-200 transition hover:bg-white/[.08]">
+                <span className="sm:hidden">Kod</span><span className="hidden sm:inline">Mam kod</span>
               </a>
               <AccountMenu />
+              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "#wybierz", label: "Znajdź grę" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} hideFrom="xl:hidden" />
             </div>
           </div>
         </header>
