@@ -1,5 +1,6 @@
 "use client";
 
+import BadgeArt, { badgeGameFromCode } from "@/components/badge-art";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { useParams, useRouter } from "next/navigation";
@@ -378,7 +379,7 @@ function ProfileView({ profile, onChanged }: { profile: PublicProfile; onChanged
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {profile.badges.slice(0, 12).map((badge) => (
                   <li key={badge.code} className="rounded-2xl bg-white/[.04] p-3">
-                    <span className="text-2xl" aria-hidden="true">{badge.icon}</span>
+                    <BadgeArt icon={badge.icon} gameSlug={badgeGameFromCode(badge.code)} size={48} />
                     <p className="mt-2 text-sm font-bold leading-tight">{badge.title}</p>
                   </li>
                 ))}

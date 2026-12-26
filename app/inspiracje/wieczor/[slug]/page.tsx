@@ -43,7 +43,7 @@ export default async function EveningPage({ params }: Props) {
               <p className="mt-6 max-w-xl text-lg leading-relaxed">{evening.lead}</p>
               <p className="mt-3 font-bold">{peopleLabel(evening)}, {evening.duration}</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <a href="#wyslij" className="rounded-2xl bg-[#14110a] px-6 py-3.5 font-black! text-white! transition hover:opacity-85">Wyślij ekipie</a>
+                <a href="#wyslij" className="rounded-2xl bg-[#14110a] px-6 py-3.5 font-black! text-white! transition hover:opacity-85">{evening.maxPeople === 2 ? "Wyślij drugiej połówce" : "Wyślij ekipie"}</a>
                 {first && <a href={gameHref(first)} className="rounded-2xl border-2 border-[#14110a] px-6 py-3 font-black! transition hover:bg-black/5">Zacznij grać</a>}
               </div>
             </div>
@@ -86,7 +86,7 @@ export default async function EveningPage({ params }: Props) {
             );
           })}
         </ol>
-        <ShareInvite url={`${SITE_URL}${path}`} title={evening.title} intro="Tu jest plan wieczoru:" />
+        <ShareInvite url={`${SITE_URL}${path}`} title={evening.title} intro={evening.maxPeople === 2 ? "Tu jest plan:" : "Tu jest plan wieczoru:"} forTwo={evening.maxPeople === 2} />
       </div>
 
       <section className="mx-auto max-w-7xl px-5 pb-10 sm:px-8">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CompanyEventBanner from "@/components/company-event-banner";
 import EveningCover from "@/components/evening-cover";
 import EveningPicker from "@/components/evening-picker";
 import PartyTools from "@/components/party-tools";
@@ -52,6 +53,8 @@ export default async function InspirationsPage() {
           ))}
         </ul>
       </section>
+
+      <CompanyEventBanner />
 
       <PartyTools newYear={isNewYearSeason(new Date())} />
 

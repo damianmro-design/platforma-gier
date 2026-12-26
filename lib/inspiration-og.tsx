@@ -12,6 +12,7 @@ const COVERS: Record<string, Cover> = {
   "akta-nocy": { background: "linear-gradient(145deg,#6b1f16,#170706)", color: "#ffedd5", lines: ["AKTA", "NOCY"], size: 76 },
   "tylko-my": { background: "linear-gradient(145deg,#a3195b,#083344)", color: "#ffffff", lines: ["TYLKO", "MY"], size: 76 },
   szyfr: { background: "linear-gradient(145deg,#0e5b6b,#04111a)", color: "#cffafe", lines: ["SZYFR"], size: 88 },
+  "polowanie-na-milionera": { background: "linear-gradient(145deg,#4a3110,#080604)", color: "#fcd34d", lines: ["POLOWANIE NA", "MILIONERA"], size: 46 },
   "floor-party": { background: "linear-gradient(145deg,#5b2a86,#151a31)", color: "#ffffff", lines: ["ZASIĘG"], size: 78 },
 };
 const DEFAULT_COVERS = ["zakrecone-haslo", "co-ludzie-powiedza"];

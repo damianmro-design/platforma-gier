@@ -1,5 +1,6 @@
 "use client";
 
+import BadgeArt from "@/components/badge-art";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -211,13 +212,7 @@ export default function PartyPlayBadgesPage() {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <span
-                          className={`text-3xl ${
-                            badge.earned ? "" : "grayscale opacity-35"
-                          }`}
-                        >
-                          {badge.icon}
-                        </span>
+                        <BadgeArt icon={badge.icon} gameSlug={badge.gameSlug} earned={badge.earned} size={52} />
                         <div className="min-w-0 flex-1">
                           {meta && (
                             <span className="mb-1 block text-[11px] font-black uppercase tracking-[.14em] text-violet-300/60">
@@ -298,13 +293,7 @@ export default function PartyPlayBadgesPage() {
                         }`}
                       >
                         <div className="flex items-start gap-3">
-                          <span
-                            className={`text-3xl ${
-                              badge.earned ? "" : "grayscale opacity-35"
-                            }`}
-                          >
-                            {badge.icon || "🏅"}
-                          </span>
+                          <BadgeArt icon={badge.icon || "🏅"} gameSlug="polowanie-na-milionera" earned={badge.earned} size={52} />
                           <div className="min-w-0 flex-1">
                             <strong className="block text-sm font-black">
                               {badge.title}
