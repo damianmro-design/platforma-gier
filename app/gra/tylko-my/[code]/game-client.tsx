@@ -1,4 +1,5 @@
 "use client";
+import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -407,11 +408,7 @@ export default function GameClient({ code }: { code: string }) {
     [code, load],
   );
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 1000);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  usePoll(load, 1500);
 
   const game = data?.game;
   const question = game?.question ?? null;

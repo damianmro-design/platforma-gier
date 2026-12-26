@@ -1,4 +1,5 @@
 "use client";
+import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1062,11 +1063,7 @@ export default function GameClient({ code, displayMode = false }: { code: string
     }
   }, [code, displayMode]);
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 1100);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  usePoll(load, 1100);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);

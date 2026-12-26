@@ -5,6 +5,29 @@ const DEFAULT_SUPABASE_URL = "https://glcjetxskjnlbeegirln.supabase.co";
 const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_Zv_I8mghmQSYPzdit-lzvA_TrUcdkZ8";
 
+// Krótka pamięć podręczna w ramach jednej instancji serwera: telefony pytają co ~1 s,
+// a wiele odpowiedzi (czy ktoś jest hostem, kod odzyskiwania) się nie zmienia.
+// Dzięki temu jedno odpytanie gry robi mniej zapytań do bazy.
+const memo = new Map<string, { value: unknown; expires: number }>();
+async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, keep: (value: T) => boolean = () => true): Promise<T> {
+  const now = Date.now();
+  const hit = memo.get(key);
+  if (hit && hit.expires > now) return hit.value as T;
+  const value = await load();
+  if (keep(value)) {
+    if (memo.size > 5000) {
+      for (const [k, v] of memo) {
+        if (v.expires <= now || memo.size > 4000) memo.delete(k);
+      }
+    }
+    memo.set(key, { value, expires: now + ttlMs });
+  }
+  return value;
+}
+function forgetCached(prefix: string) {
+  for (const key of memo.keys()) if (key.startsWith(prefix)) memo.delete(key);
+}
+
 function getClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? DEFAULT_SUPABASE_URL;
   const key =
@@ -142,14 +165,16 @@ export async function getPlatformPlayer(code: string, playerToken: string) {
 }
 
 export async function getPlatformRecoveryCode(code: string, playerToken: string) {
-  const supabase = getClient();
-  const { data, error } = await supabase.rpc("get_platform_recovery_code", {
-    p_code: code,
-    p_player_token: playerToken,
-  });
+  return cached(`recovery:${code}:${playerToken}`, 60_000, async () => {
+    const supabase = getClient();
+    const { data, error } = await supabase.rpc("get_platform_recovery_code", {
+      p_code: code,
+      p_player_token: playerToken,
+    });
 
-  if (error) throw new Error(error.message);
-  return (data ?? null) as string | null;
+    if (error) throw new Error(error.message);
+    return (data ?? null) as string | null;
+  }, (value) => value !== null);
 }
 
 export async function resetPlatformRecoveryCode(
@@ -157,6 +182,7 @@ export async function resetPlatformRecoveryCode(
   hostToken: string,
   playerId: string,
 ) {
+  forgetCached(`recovery:${code}:`);
   const supabase = getClient();
   const { data, error } = await supabase.rpc("reset_platform_recovery_code", {
     p_code: code,
@@ -1805,28 +1831,32 @@ export async function isPlatformRoomHost(
     return false;
   }
 
-  const supabase = getClient();
-  const { data, error } = await supabase.rpc("is_platform_room_host", {
-    p_code: code,
-    p_host_token: hostToken,
-  });
+  return cached(`host:${code}:${hostToken}`, 120_000, async () => {
+    const supabase = getClient();
+    const { data, error } = await supabase.rpc("is_platform_room_host", {
+      p_code: code,
+      p_host_token: hostToken,
+    });
 
-  if (error) throw new Error(error.message);
-  return data === true;
+    if (error) throw new Error(error.message);
+    return data === true;
+  }, (isHost) => isHost);
 }
 
 export async function isPlatformTestRoomHost(
   code: string,
   hostToken: string,
 ) {
-  const supabase = getClient();
-  const { data, error } = await supabase.rpc("is_test_room_host", {
-    p_code: code,
-    p_host_token: hostToken,
-  });
+  return cached(`testhost:${code}:${hostToken}`, 120_000, async () => {
+    const supabase = getClient();
+    const { data, error } = await supabase.rpc("is_test_room_host", {
+      p_code: code,
+      p_host_token: hostToken,
+    });
 
-  if (error) throw new Error(error.message);
-  return Boolean(data);
+    if (error) throw new Error(error.message);
+    return Boolean(data);
+  });
 }
 
 export async function getTestPlayerToken(

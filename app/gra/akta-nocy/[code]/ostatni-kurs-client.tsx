@@ -1,5 +1,6 @@
 "use client";
 
+import { usePoll } from "@/lib/use-poll";
 import {
   useCallback,
   useEffect,
@@ -224,11 +225,7 @@ export default function OstatniKursClient({ code }: { code: string }) {
     }
   }, [code]);
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 1400);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  usePoll(load, 1400);
 
   useScrollTopOnChange(data?.room.phase);
 
