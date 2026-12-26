@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       // /pokoj/ nie jest blokowany: podglądy linków (Messenger, WhatsApp) muszą móc pobrać zaproszenie,
       // a przed indeksowaniem chroni nagłówek X-Robots-Tag: noindex z next.config.ts.
-      disallow: ["/api/", "/gra/"],
+      disallow: ["/api/", "/gra/", "/komputer/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

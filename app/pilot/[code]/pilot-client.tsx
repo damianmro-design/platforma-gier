@@ -326,7 +326,7 @@ function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameStat
   );
 }
 
-export default function PilotClient({ code, showCode }: { code: string; showCode: boolean }) {
+export default function PilotClient({ code, showCode, embedded = false }: { code: string; showCode: boolean; embedded?: boolean }) {
   const [paired, setPaired] = useState(false);
   const [pairError, setPairError] = useState("");
   const [busy, setBusy] = useState(false);

@@ -57,3 +57,17 @@ export async function startOnePhoneGame() {
   (await cookies()).set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
   redirect(`/pilot/${room.code}?kod=1`);
 }
+
+// Jeden komputer (np. laptop podłączony do telewizora): plansza i sterowanie na tym samym ekranie.
+export async function startComputerGame() {
+  let room;
+  try {
+    room = await createPlatformRoomServer("zakrecone-haslo");
+  } catch {
+    redirect("/gry/zakrecone-haslo?roomError=create-failed");
+  }
+  const cookieStore = await cookies();
+  cookieStore.set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
+  cookieStore.set(tvCookie(room.code), "1", ROOM_COOKIE_OPTIONS);
+  redirect(`/komputer/${room.code}`);
+}
