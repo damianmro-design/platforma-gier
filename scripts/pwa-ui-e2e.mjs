@@ -131,6 +131,61 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
     }
 
     if (label === "webkit") {
+      for (const [platform, userAgent, browserPlatform, touchPoints, anchor, title] of [
+        ["ios", "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1", "iPhone", 5, "#iphone", "iPhone / iPad"],
+        ["ios", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Safari/605.1.15", "MacIntel", 5, "#iphone", "iPhone / iPad"],
+      ]) {
+        await scenario("WebKit install recommendation " + browserPlatform, async () => {
+          const context = await safeContext(browser, { viewport: profiles[1], userAgent, isMobile: true, hasTouch: true });
+          try {
+            await context.addInitScript(({ browserPlatform, touchPoints }) => {
+              Object.defineProperty(navigator, "platform", { configurable: true, value: browserPlatform });
+              Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, value: touchPoints });
+            }, { browserPlatform, touchPoints });
+            const page = await context.newPage();
+            await guide(page);
+            const recommendation = page.getByTestId("recommended-device");
+            await recommendation.waitFor();
+            assert.equal(await recommendation.getAttribute("data-device"), platform);
+            await recommendation.getByRole("link", { name: title, exact: true }).click();
+            await page.waitForFunction(hash => location.hash === hash, anchor);
+            assert.equal(await page.locator(anchor).count(), 1);
+          } finally { await context.close(); }
+        });
+      }
+    }
+
+    if (label === "chromium") {
+      for (const [platform, userAgent, anchor, title, viewport] of [
+        ["android", "Mozilla/5.0 (Linux; Android 16; Pixel) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36", "#android", "Android", profiles[1]],
+        ["computer", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130", "#komputer", "Komputer", { width: 1280, height: 800 }],
+        ["tv", "Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36 Chrome/94 TV Safari/537.36", "#telewizor", "Telewizor", { width: 1280, height: 720 }],
+      ]) {
+        await scenario("Chromium install recommendation " + platform, async () => {
+          const context = await safeContext(browser, { viewport, userAgent });
+          const page = await context.newPage();
+          try {
+            await guide(page);
+            const recommendation = page.getByTestId("recommended-device");
+            await recommendation.waitFor();
+            assert.equal(await recommendation.getAttribute("data-device"), platform);
+            const menu = page.getByRole("navigation", { name: "Wybierz urządzenie" });
+            assert.equal(await menu.getByRole("link").count(), 4);
+            await menu.getByRole("link", { name: title, exact: true }).click();
+            await page.waitForFunction(hash => location.hash === hash, anchor);
+            assert.equal(await page.locator(anchor).count(), 1);
+            if (platform === "tv") {
+              await page.getByRole("link", { name: "Otwórz tryb telewizora" }).waitFor();
+              assert.equal(await page.getByText("Zainstaluj aplikację z menu swojej przeglądarki", { exact: false }).count(), 0);
+            }
+            await page.getByRole("heading", { name: "Apple TV / AirPlay" }).waitFor();
+            assert.equal(await page.locator('a[href*="actions/runs"]').count(), 0);
+          } finally { await context.close(); }
+        });
+      }
+    }
+
+    if (label === "webkit") {
       await scenario("WebKit simulated standalone status", async () => {
         const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
         try {

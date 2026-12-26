@@ -2,7 +2,7 @@
 
 ## Zakres
 - Next.js App Router, manifest, aktualna ikona zaGRAj (192, 512 i maskable), tryb standalone.
-- Instalacja z poziomu przeglądarki na stronie /aplikacja, z nieinwazyjnym CTA na stronie głównej i ręczną instrukcją.
+- Instalacja z poziomu przeglądarki na stronie /aplikacja, z nieinwazyjnym CTA na stronie głównej. Lokalna rekomendacja urządzenia (iPhone/iPad, Android, komputer, TV) i dostęp do wszystkich instrukcji niezależnie od detekcji. AirPlay dla Apple TV i HDMI jako alternatywa TV. Bez linków do tymczasowych pakietów testowych.
 - Tryb TV już istnieje: /tv, /tv/kod i nawigacja pilotem. PWA nie tworzy drugiego systemu TV ani nowych pokoi.
 - Bez paid SDK, nowych zależności, migracji Supabase, zmian autoryzacji lub uprawnień.
 - Bez pozycji w sklepach, push i offline gameplay. Tryb gry wymaga połączenia.
@@ -24,3 +24,11 @@ Aplikacja używa bieżącego backendu, lecz iOS może mieć osobną sesję PWA. 
 ## Kolejne etapy
 - Uzupełnić testy rzeczywistych modeli TV i audyt już dostępnych gier na TV. Nawigacja uwzględnia stare nazwy i kody strzałek, omija niewidoczne i zasłonięte elementy oraz nie generuje sztucznego Enter. Testować pilot fizycznie, w tym Wstecz, OK i klawiaturę kodu, na Samsung Tizen, LG webOS, Android/Google TV.
 - Dopiero potem rozważyć opakowania Android/Google TV oraz iOS/tvOS; osobno zweryfikować płatności i wymagania sklepów.
+
+
+## Apple: bezpłatna ścieżka i dystrybucja
+- iPhone/iPad: PWA z Safari (Udostępnij → Do ekranu początkowego → otwórz jako aplikację internetową, jeśli opcja jest dostępna). To bezpłatna opcja bez sklepu; weryfikacja fizyczna po odizolowaniu środowiska lub zaakceptowaniu wdrożenia.
+- Natywna wersja iOS: Xcode/Personal Team może instalować wersję na własnych urządzeniach, z ograniczeniami i ponownym podpisywaniem co 7 dni; nie jest to publiczna dystrybucja. App Store/TestFlight wymaga członkostwa Apple Developer Program (99 USD rocznie wg Apple, lokalne ceny mogą się różnić). Nie kupować członkostwa bez zgody. Sama nakładka WWW nie gwarantuje akceptacji sklepu (App Review Guidelines 4.2).
+- Apple TV: tvOS nie udostępnia publicznego WebView do opakowania witryny. Bezpłatna alternatywa to AirPlay/Klonowanie ekranu z iPhone/iPad, wspólne Wi-Fi i Apple TV lub zgodny odbiornik. Telefon wyświetlający grę nie jest niezależnym kontrolerem. Docelowy klient tvOS wymaga osobnego natywnego interfejsu i audytu API/stanu pokojów, nie używać prywatnych API.
+- Źródła: https://support.apple.com/en-gb/guide/iphone/iphea86e5236/27/ios/27 ; https://developer.apple.com/help/account/basics/about-your-developer-account/ ; https://developer.apple.com/get-started/ ; https://developer.apple.com/design/human-interface-guidelines/web-views ; https://support.apple.com/guide/iphone/stream-video-and-audio-from-your-iphone-iphd668e80e6/ios
+- Testowe APK Android/Android TV: gałąź feature/android-tv-apk-test, GitHub Actions run 51947328392. LG IPK i Samsung źródła: feature/tizen-webos-test, run 51947958354. Artefakty są tymczasowe, przeznaczone dla testera, nie umieszczać linków na publicznej stronie. Pakiety mają osobne identyfikatory testowe. Publiczna strona pokazuje aktualnie dostępne bezpłatne ścieżki, a linki do sklepów dopiero po zatwierdzonym wydaniu.
