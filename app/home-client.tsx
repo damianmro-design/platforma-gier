@@ -401,6 +401,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
               <a href="#jak-to-dziala" className="transition hover:text-white">Jak to działa</a>
               <a href="#wybierz" className="transition hover:text-white">Znajdź grę</a>
               <Link href="/inspiracje" className="transition hover:text-white">Inspiracje</Link>
+              <Link href="/zagadka" className="text-orange-200 transition hover:text-white">🔥 Zagadka dnia</Link>
             </nav>
 
             <div className="flex items-center gap-2">
@@ -411,6 +412,12 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             </div>
           </div>
         </header>
+        <div className="mx-auto max-w-7xl px-5 pt-4 sm:px-8">
+          <Link href="/zagadka" className="group flex items-center justify-between gap-3 rounded-2xl border border-orange-300/25 bg-gradient-to-r from-orange-500/15 via-violet-600/15 to-cyan-500/10 px-4 py-3 transition hover:border-orange-300/50">
+            <span className="text-sm font-bold text-zinc-100"><span className="mr-1">🔥</span> <strong className="font-black text-orange-200">Zagadka dnia</strong> · nowe hasło codziennie, zbieraj serię i żetony</span>
+            <span className="shrink-0 text-sm font-black text-white transition group-hover:translate-x-0.5">Graj →</span>
+          </Link>
+        </div>
         <div className="space-y-3">
           <PolowanieOwnerTestButton />
           <FloorOwnerTestButton />
