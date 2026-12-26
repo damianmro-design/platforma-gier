@@ -72,10 +72,10 @@ export function RulesToRead({ steps, win, footer }: { steps: string[]; win: stri
 }
 
 // Plansza ma stały rozmiar i skaluje się w całości, więc układ jest taki sam na każdym telewizorze.
-export function Stage({ children }: { children: ReactNode }) {
+export function Stage({ children, rightInset = 0 }: { children: ReactNode; rightInset?: number }) {
   const [scale, setScale] = useState(0);
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT));
+    const fit = () => setScale(Math.min((window.innerWidth - rightInset) / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT));
     fit();
     window.addEventListener("resize", fit);
     window.addEventListener("keydown", moveFocus);
@@ -83,14 +83,14 @@ export function Stage({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", fit);
       window.removeEventListener("keydown", moveFocus);
     };
-  }, []);
+  }, [rightInset]);
   const ready = scale > 0;
   useEffect(() => {
     // Ukryty element nie przyjmie fokusu, więc pierwszy przycisk zaznaczamy dopiero po ustaleniu skali.
     if (ready) document.querySelector<HTMLElement>("[data-autofocus]")?.focus();
   }, [ready]);
   return (
-    <main className={styles.screen}>
+    <main className={styles.screen} style={rightInset ? { right: rightInset } : undefined}>
       <div
         className={styles.stage}
         data-tv-stage

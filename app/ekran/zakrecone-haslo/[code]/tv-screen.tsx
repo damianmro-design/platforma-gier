@@ -207,7 +207,7 @@ function Board({ game, latest, spinning, sound, onPair }: { game: ZhGameState; l
   );
 }
 
-function Results({ code, game, rematch }: { code: string; game: ZhGameState; rematch: boolean }) {
+function Results({ code, game, rematch, local = false }: { code: string; game: ZhGameState; rematch: boolean; local?: boolean }) {
   const ranking = rankPlayers(game);
   const winners = ranking.filter((player) => player.place === 1);
   const [next, setNext] = useState<{ code: string; qr: Qr } | null>(null);
@@ -227,8 +227,8 @@ function Results({ code, game, rematch }: { code: string; game: ZhGameState; rem
   }, [code, rematch]);
 
   useEffect(() => {
-    if (next && nextRoom.status === "active") window.location.assign(`/ekran/zakrecone-haslo/${next.code}`);
-  }, [next, nextRoom.status]);
+    if (next && !local && nextRoom.status === "active") window.location.assign(`/ekran/zakrecone-haslo/${next.code}`);
+  }, [next, nextRoom.status, local]);
 
   return (
     <section className={styles.results}>
@@ -249,11 +249,15 @@ function Results({ code, game, rematch }: { code: string; game: ZhGameState; rem
       </div>
       <aside className={styles.again}>
         <h2>Gracie jeszcze raz?</h2>
-        {next ? (
+        {next && local ? (
+          <a className={styles.link} href={`/komputer/${next.code}`} data-autofocus>Zagraj jeszcze raz</a>
+        ) : next ? (
           <>
             <QrCode qr={next.qr} className={styles.qrSmall} />
             <p>Zeskanuj nowy kod. Imiona będą już wpisane.</p>
           </>
+        ) : local ? (
+          <a className={styles.link} href="/gry/zakrecone-haslo">Nowa gra</a>
         ) : (
           <a className={styles.link} href="/tv">Nowa gra</a>
         )}
@@ -264,8 +268,9 @@ function Results({ code, game, rematch }: { code: string; game: ZhGameState; rem
 
 // pairing: telewizor sam założył grę i steruje nią jeden telefon.
 // Bez pairing: gra powstała na telefonie, a telewizor włączył ją kodem i tylko ją pokazuje.
-export default function TvScreen({ code, pairing }: { code: string; pairing: Qr | null }) {
-  const room = useZhRoom(pairing ? `/api/pilot/${code}` : `/api/gra/zakrecone-haslo/${code}?display=1`, 1000, SPIN_HOLD_MS);
+// local: jeden komputer, plansza po lewej, a sterowanie w panelu po prawej (rightInset).
+export default function TvScreen({ code, pairing, local = false, rightInset = 0 }: { code: string; pairing: Qr | null; local?: boolean; rightInset?: number }) {
+  const room = useZhRoom(pairing || local ? `/api/pilot/${code}` : `/api/gra/zakrecone-haslo/${code}?display=1`, 1000, SPIN_HOLD_MS);
   const [changingPhone, setChangingPhone] = useState(false);
   useScreenAwake();
   // Dźwięk mieszka tutaj, a nie na planszy, żeby fanfary zagrały też na ekranie wyników.
@@ -284,14 +289,22 @@ export default function TvScreen({ code, pairing }: { code: string; pairing: Qr 
     );
   }
 
-  if (!pairing && !room.game) return <TvLobby code={code} title="Zakręcone Hasło" pairing={null} />;
+  if (!pairing && !local && !room.game) return <TvLobby code={code} title="Zakręcone Hasło" pairing={null} />;
 
   return (
-    <Stage>
+    <Stage rightInset={rightInset}>
       {room.game && room.latest ? (
         room.game.mode === "game_over"
-          ? <Results code={code} game={room.game} rematch={Boolean(pairing)} />
+          ? <Results code={code} game={room.game} rematch={Boolean(pairing) || local} local={local} />
           : <Board game={room.game} latest={room.latest} spinning={room.spinning} sound={sound} onPair={pairing ? () => setChangingPhone(true) : undefined} />
+      ) : local ? (
+        <section className={styles.pairing}>
+          <div>
+            <p className={styles.kicker}>Zakręcone Hasło</p>
+            <h1 className={styles.pairingTitle}>Wpiszcie imiona graczy w panelu po prawej</h1>
+            <p className={styles.note}>Prowadzący klika na komputerze litery i hasła. Pozostali mówią je na głos i patrzą na ekran.</p>
+          </div>
+        </section>
       ) : pairing && (
         <section className={styles.pairing}>
           <div>
@@ -310,7 +323,7 @@ export default function TvScreen({ code, pairing }: { code: string; pairing: Qr 
         <RulesToRead
           steps={pairing ? [ZH_ONE_PHONE_RULE, ...ZH_TV_RULES.steps] : ZH_TV_RULES.steps}
           win={ZH_TV_RULES.win}
-          footer="Po przeczytaniu zakręćcie kołem na telefonie."
+          footer={local ? "Po przeczytaniu zakręćcie kołem w panelu po prawej." : "Po przeczytaniu zakręćcie kołem na telefonie."}
         />
       )}
 
