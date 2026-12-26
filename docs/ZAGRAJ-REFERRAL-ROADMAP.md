@@ -9,7 +9,7 @@ Centralny projekt auth i ekonomii: polowanie-na-milionera. Potwierdzone tabele: 
 akta-nocy, co-ludzie-powiedza (Co Wy na to?), floor-party (Zasięg), pod-przykrywka, polowanie-na-milionera, szyfr, tylko-my, va-banque (Licytacja), zakrecone-haslo. Nie potwierdzono jeszcze publicznej dostępności wszystkich pozycji.
 
 ## Projekt
-- 3 gry startowe, wybór administratora; konkretne tytuły do zatwierdzenia.
+- 3 dowolne gry wybiera sam gracz po założeniu konta; gość ma 3 rozgrywki bez konta (zatwierdzone 26.12.2026).
 - Goście mogą dołączać do gier bez odblokowania. Uprawnienie dotyczy organizowania.
 - Jedno kwalifikowane polecenie daje jeden klucz do samodzielnego odblokowania gry; po pełnym katalogu bonus w istniejącym portfelu. Wartości bonusów do zatwierdzenia.
 - Przypisanie tylko nowego konta, jeden polecający, bez samopoleceń. Proponowane okno 30 dni. Potwierdzony e-mail, bez wymogu rozegrania gry (rejestracja jest podstawą nagrody).

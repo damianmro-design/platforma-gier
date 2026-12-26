@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 // Na telewizorze nie logujemy się pilotem: grę zakłada telefon, a telewizor dołącza kodem.
 function tvHeading(error?: string) {
   if (!error) return "Wybierz grę";
+  if (error === "guest-limit") return "To już wszystkie gry bez konta. Załóż darmowe konto na telefonie i zacznij tam grę, a tutaj wybierz „Mam kod gry”";
   if (error === "login-required") return "Załóż tę grę na telefonie po zalogowaniu, a tutaj wybierz „Mam kod gry”";
   if (error === "game-locked") return "Ta gra czeka na odblokowanie w Twoim profilu. Wybierz inną albo „Mam kod gry”";
   return "Nie udało się włączyć gry. Wybierz ją jeszcze raz";

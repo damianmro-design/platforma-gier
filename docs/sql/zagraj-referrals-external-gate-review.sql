@@ -11,6 +11,12 @@ begin
  if new.is_test_mode then return new; end if;
  v_access:=public.zagraj_check_host_access(new.host_user_id,'polowanie-na-milionera');
  if v_access in ('allowed','gate_disabled') then return new; end if;
+ if v_access='login_required' then
+  -- Gość ma tu konto anonimowe, więc jego rozgrywki liczymy po host_user_id. Limit dotyczy tylko Polowania.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_guest_host:'||new.host_user_id::text,0));
+  if (select count(*) from public.games g where g.host_user_id=new.host_user_id and not g.is_test_mode)
+   <(select guest_plays from public.zagraj_game_access_policy where singleton) then return new; end if;
+ end if;
  raise exception 'ZAGRAJ_HOST_%',upper(v_access) using errcode='P0001';
 end;
 $$;
@@ -18,6 +24,8 @@ revoke all on function public.zagraj_gate_polowanie_host() from public,anon,auth
 create trigger zagraj_gate_polowanie_host before insert on public.games
  for each row execute function public.zagraj_gate_polowanie_host();
 commit;
--- Przed włączeniem: silnik musi obsłużyć ZAGRAJ_HOST_LOCKED i ZAGRAJ_HOST_LOGIN_REQUIRED
--- (dziś pokazałby ogólny błąd) i przestać zakładać gry kontami anonimowymi.
+-- Przed włączeniem silnik musi obsłużyć (dziś pokazałby ogólny błąd):
+--  ZAGRAJ_HOST_LOGIN_REQUIRED     gość wykorzystał rozgrywki: zaproponuj konto,
+--  ZAGRAJ_HOST_STARTER_AVAILABLE  konto ma wolne miejsce: odeślij do /profil/polecenia?gra=polowanie-na-milionera,
+--  ZAGRAJ_HOST_LOCKED             odeślij do tego samego panelu po Klucz.
 -- Wycofanie: drop trigger zagraj_gate_polowanie_host on public.games;

@@ -322,6 +322,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
   const [catalogError, setCatalogError] = useState("");
   const [ownedGames,setOwnedGames] = useState<Record<string,boolean>>({});
   const [referralKeys,setReferralKeys] = useState<number|null>(null);
+  const [startersFree,setStartersFree] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const auth = createPartyPlayAuthClient();
@@ -330,6 +331,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
       const current=++generation;
       setOwnedGames({});
       setReferralKeys(null);
+      setStartersFree(0);
       if(!token) return;
       try {
         const response=await fetch("/api/account/referrals",{headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal});
@@ -337,6 +339,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
         const data=await response.json();
         if(current!==generation || controller.signal.aborted) return;
         if(data.enabled && Number.isInteger(data.keys) && data.keys>=0) setReferralKeys(data.keys);
+        if(data.enabled && Number.isInteger(data.starters_free)) setStartersFree(data.starters_free);
         if(data.enabled && Array.isArray(data.games) && !controller.signal.aborted) setOwnedGames(Object.fromEntries(data.games.filter((g:{slug?:unknown;owned?:unknown})=>typeof g.slug==="string" && typeof g.owned==="boolean").map((g:{slug:string;owned:boolean})=>[g.slug,g.owned])));
       } catch { /* Catalog remains usable. */ }
     }
@@ -652,8 +655,8 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           </div>
 
           {referralKeys !== null && <div className="mt-6 rounded-2xl border border-violet-400/25 bg-violet-400/10 p-5 flex flex-wrap items-center justify-between gap-4">
-            <div><p className="text-lg font-black text-white">Twoje gry: {Object.values(ownedGames).filter(Boolean).length}/{Object.keys(ownedGames).length}</p><p className="text-sm text-zinc-300">Klucze do wykorzystania: {referralKeys}. Zaproś znajomych i odblokuj więcej gier.</p></div>
-            <Link href="/profil/polecenia" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white">Zaproś i odblokuj</Link>
+            <div><p className="text-lg font-black text-white">Twoje gry: {Object.values(ownedGames).filter(Boolean).length}/{Object.keys(ownedGames).length}</p><p className="text-sm text-zinc-300">{startersFree > 0 ? `Możesz jeszcze wybrać za darmo: ${startersFree}. W wybrane gry grasz bez limitu.` : `Klucze do wykorzystania: ${referralKeys}. Zaproś znajomych i odblokuj więcej gier.`}</p></div>
+            <Link href="/profil/polecenia" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white">{startersFree > 0 ? "Wybierz gry" : "Zaproś i odblokuj"}</Link>
           </div>}
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {catalogLoading ? (
@@ -664,7 +667,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 <button type="button" onClick={() => window.location.reload()} className="mt-3 text-sm font-black text-white underline">Spróbuj ponownie</button>
               </div>
             ) : (
-              catalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} owned={ownedGames[game.slug]} />)
+              catalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} owned={ownedGames[game.slug] || startersFree === 0 ? ownedGames[game.slug] : undefined} />)
             )}
           </div>
         </section>

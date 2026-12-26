@@ -3,20 +3,20 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configureAktaNocyRoom, configureClpRoom, lookupPlatformRoom } from "@/lib/platform-db";
-import { ReferralHostAccessError } from "@/lib/referral-host-access";
+import { ReferralHostAccessError, starterConfirmFrom, type StarterConfirm } from "@/lib/referral-host-access";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { TV_GAMES } from "@/lib/tv-games";
 import { ROOM_COOKIE_OPTIONS, hostCookie, tvCookie } from "@/lib/tv-room";
 
-export async function startTvGame(formData: FormData) {
+export async function startTvGame(formData: FormData): Promise<StarterConfirm | void> {
   const game = TV_GAMES.find((item) => item.key === String(formData.get("game") ?? ""));
   if (!game) redirect("/tv");
 
   let room;
   try {
-    room = await createPlatformRoomServer(game.slug, String(formData.get("accessToken") ?? ""));
+    room = await createPlatformRoomServer(game.slug, String(formData.get("accessToken") ?? ""), formData.get("confirmStarter") === "1");
     if (game.slug === "co-ludzie-powiedza" && !(await configureClpRoom(room.code, room.host_token, cleanClpPack(null), cleanClpMode(null)))) {
       throw new Error("Nie udało się wylosować pytań.");
     }
@@ -24,6 +24,8 @@ export async function startTvGame(formData: FormData) {
       throw new Error("Nie udało się skonfigurować sprawy Akta Nocy.");
     }
   } catch (error) {
+    const confirm = starterConfirmFrom(error);
+    if (confirm) return confirm;
     redirect(`/tv?blad=${error instanceof ReferralHostAccessError ? error.reason : "1"}`);
   }
 
@@ -48,11 +50,13 @@ export async function openTvCode(formData: FormData) {
 }
 
 // Prowadzący zaczyna na telefonie, a telewizor dołącza kodem.
-export async function startOnePhoneGame(formData?: FormData) {
+export async function startOnePhoneGame(formData?: FormData): Promise<StarterConfirm | void> {
   let room;
   try {
-    room = await createPlatformRoomServer("zakrecone-haslo", String(formData?.get("accessToken") ?? ""));
+    room = await createPlatformRoomServer("zakrecone-haslo", String(formData?.get("accessToken") ?? ""), formData?.get("confirmStarter") === "1");
   } catch (error) {
+    const confirm = starterConfirmFrom(error);
+    if (confirm) return confirm;
     redirect(`/gry/zakrecone-haslo?roomError=${error instanceof ReferralHostAccessError ? error.reason : "create-failed"}`);
   }
   (await cookies()).set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);

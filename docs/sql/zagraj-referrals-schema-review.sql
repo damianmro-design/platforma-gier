@@ -29,7 +29,7 @@ create table public.zagraj_referral_key_ledger (
 create table public.zagraj_game_entitlements (
  user_id uuid not null references auth.users(id) on delete cascade,
  game_slug text not null references public.zagraj_catalog_games(slug) on delete restrict,
- source text not null check(source in ('referral','legacy','admin','purchase','tokens')),
+ source text not null check(source in ('starter','referral','legacy','admin','purchase','tokens')),
  created_at timestamptz not null default now(),
  primary key(user_id,game_slug)
 );
@@ -38,11 +38,14 @@ create table public.zagraj_game_access_policy (
  capture_enabled boolean not null default false,
  rewards_enabled boolean not null default false,
  hosting_gate_enabled boolean not null default false,
- starter_slugs text[] not null default '{}',
- overflow_tokens integer check(overflow_tokens between 0 and 100000),
- check(cardinality(starter_slugs) in (0,3)),
- check(not hosting_gate_enabled or cardinality(starter_slugs)=3),
- check(not rewards_enabled or (capture_enabled and cardinality(starter_slugs)=3 and overflow_tokens is not null))
+ -- Zasady właściciela z 26.12.2026: gość gra 3 razy bez konta w dowolne gry,
+ -- konto wybiera 3 dowolne gry i gra w nie bez limitu, dalej 1 polecenie = 1 Klucz, potem Żetony.
+ guest_plays integer not null default 3 check(guest_plays between 0 and 100),
+ starter_slots integer not null default 3 check(starter_slots between 0 and 100),
+ overflow_tokens integer not null default 100 check(overflow_tokens between 0 and 100000),
+ -- Gry poza programem: zawsze dostępne, nie zajmują miejsca (np. silnik, którego nie da się objąć blokadą).
+ open_slugs text[] not null default '{}',
+ check(not rewards_enabled or capture_enabled)
 );
 insert into public.zagraj_game_access_policy(singleton) values(true);
 -- Jedna definicja gry, która liczy się w programie: opublikowana i widoczna,
@@ -53,14 +56,14 @@ returns boolean language sql immutable security invoker set search_path='' as $$
 $$;
 revoke all on function public.zagraj_referral_game_eligible(jsonb) from public,anon,authenticated;
 grant execute on function public.zagraj_referral_game_eligible(jsonb) to service_role;
--- Literówka lub duplikat w grach startowych nie może wejść w życie razem z flagą.
+-- Literówka w liście gier poza programem nie może wejść w życie razem z flagą.
 create function public.zagraj_validate_access_policy()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if (new.rewards_enabled or new.hosting_gate_enabled) and (
-  select count(distinct g.slug) from public.zagraj_catalog_games g
-  where g.slug=any(new.starter_slugs) and public.zagraj_referral_game_eligible(g.published))<>3 then
-  raise exception 'Starter games must be 3 distinct visible catalog games';
+ if (new.rewards_enabled or new.hosting_gate_enabled) and exists(
+  select 1 from unnest(new.open_slugs) s(slug)
+  where not exists(select 1 from public.zagraj_catalog_games g where g.slug=s.slug and public.zagraj_referral_game_eligible(g.published))) then
+  raise exception 'Open games must be visible catalog games';
  end if;
  return new;
 end;

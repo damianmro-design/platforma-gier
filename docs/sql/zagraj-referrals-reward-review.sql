@@ -17,14 +17,16 @@ begin
  -- Review actual availability semantics before enabling.
  select count(*) into v_remaining from public.zagraj_catalog_games g
  where public.zagraj_referral_game_eligible(g.published)
- and not(g.slug=any(p.starter_slugs))
+ and not(g.slug=any(p.open_slugs))
  and not exists(select 1 from public.zagraj_game_entitlements e where e.user_id=r.referrer_id and e.game_slug=g.slug);
+ -- Wolne miejsca na gry startowe wystarczą na część katalogu, więc Klucze liczymy tylko na resztę.
+ v_remaining:=greatest(0,v_remaining-public.zagraj_starters_free(r.referrer_id));
  select coalesce(sum(amount),0) into v_keys from public.zagraj_referral_key_ledger where user_id=r.referrer_id;
  if v_keys < 0 then raise exception 'Invalid key balance'; end if;
  if v_remaining > v_keys then
  insert into public.zagraj_referral_key_ledger(user_id,source_key,amount) values(r.referrer_id,'referral:'||r.id::text,1);
  else
- if p.overflow_tokens is null or p.overflow_tokens<=0 then return 'overflow_not_configured'; end if;
+ if p.overflow_tokens<=0 then return 'overflow_not_configured'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_tokens:'||r.referrer_id::text,0));
  insert into public.zagraj_token_ledger(user_id,kind,source_key,amount,label)
  values(r.referrer_id,'bonus','referral:'||r.id::text,p.overflow_tokens,'Nagroda za polecenie');

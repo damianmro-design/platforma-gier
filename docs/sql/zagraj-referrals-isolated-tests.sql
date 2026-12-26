@@ -1,7 +1,7 @@
 -- Synthetic database only, after fixture and consolidated migration.
 begin;
 insert into auth.users(id,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001',now());
-update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,starter_slugs=array['game-1','game-2','game-3'],overflow_tokens=100;
+update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,starter_slots=0,open_slugs=array['game-1','game-2','game-3'],overflow_tokens=100;
 do $$
 declare c text; result text; n bigint;
 begin
@@ -42,7 +42,7 @@ update public.zagraj_game_access_policy set hosting_gate_enabled=true;
 set local role service_role;
 do $$
 begin
- if public.zagraj_check_host_access(null,'game-1') is distinct from 'login_required' then raise exception 'Anonymous hosting'; end if;
+ if public.zagraj_check_host_access(null,'game-4') is distinct from 'login_required' then raise exception 'Anonymous hosting'; end if;
  if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000002','game-1') is distinct from 'allowed' then raise exception 'Starter access'; end if;
  if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000002','game-4') is distinct from 'locked' then raise exception 'Locked access'; end if;
  if public.zagraj_check_host_access('00000000-0000-0000-0000-000000000001','game-4') is distinct from 'allowed' then raise exception 'Entitlement access'; end if;
@@ -101,10 +101,9 @@ select pg_temp.ok((select count(*) from public.zagraj_game_entitlements)=0,'lega
 select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=2,'legacy apply');
 select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=0,'legacy repeat');
 do $$ begin perform public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-hidden'],true); raise exception 'FAILED: hidden legacy'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
--- Błędna konfiguracja gier startowych.
-do $$ begin update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,overflow_tokens=100,starter_slugs=array['game-1','game-1','game-2']; raise exception 'FAILED: duplicate starters'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
-do $$ begin update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,overflow_tokens=100,starter_slugs=array['game-1','game-2','game-hidden']; raise exception 'FAILED: hidden starter'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
-update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,starter_slugs=array['game-1','game-2','game-3'],overflow_tokens=100;
+-- Błędna lista gier poza programem.
+do $$ begin update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,overflow_tokens=100,open_slugs=array['game-1','game-hidden']; raise exception 'FAILED: hidden open game'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
+update public.zagraj_game_access_policy set capture_enabled=true,rewards_enabled=true,starter_slots=0,open_slugs=array['game-1','game-2','game-3'],overflow_tokens=100;
 reset role;
 
 -- Rejestracja wykonywana przez rolę usługi auth.
@@ -187,7 +186,8 @@ insert into public.games(code,host_user_id) values('OLD1',pg_temp.uid(2));
 update public.zagraj_catalog_games set published='{"title":"Polowanie","isVisible":true}' where slug='polowanie-na-milionera';
 update public.zagraj_game_access_policy set hosting_gate_enabled=true;
 do $$ begin insert into public.games(code,host_user_id) values('NEW1',pg_temp.uid(2)); raise exception 'FAILED: locked host created game'; exception when others then if sqlerrm<>'ZAGRAJ_HOST_LOCKED' then raise; end if; end $$;
-do $$ begin insert into public.games(code,host_user_id) values('NEW2',pg_temp.uid(99)); raise exception 'FAILED: unknown host created game'; exception when others then if sqlerrm<>'ZAGRAJ_HOST_LOGIN_REQUIRED' then raise; end if; end $$;
+insert into public.games(code,host_user_id) select 'GST'||n,pg_temp.uid(99) from generate_series(1,3) n;
+do $$ begin insert into public.games(code,host_user_id) values('GST4',pg_temp.uid(99)); raise exception 'FAILED: fourth guest game'; exception when others then if sqlerrm<>'ZAGRAJ_HOST_LOGIN_REQUIRED' then raise; end if; end $$;
 insert into public.games(code,host_user_id,is_test_mode) values('TEST',pg_temp.uid(2),true);
 update public.games set current_phase='round_1' where code='OLD1';
 insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(pg_temp.uid(2),'polowanie-na-milionera','admin');
@@ -198,4 +198,39 @@ delete from auth.users where id=pg_temp.uid(2);
 select pg_temp.ok((select count(*) from public.zagraj_referral_key_ledger where user_id=pg_temp.uid(1) and amount=1)=1,'reward survives referred account deletion');
 delete from auth.users where id=pg_temp.uid(1);
 select pg_temp.ok((select count(*) from public.zagraj_referrals)=0,'referrer deletion cascades');
+-- Zasady właściciela: domyślna konfiguracja, 3 dowolne gry na koncie, Klucze dopiero na kolejne.
+update public.zagraj_game_access_policy set starter_slots=default,open_slugs=default,overflow_tokens=default,guest_plays=default;
+update public.zagraj_catalog_games set published='{"isVisible":false}' where slug='polowanie-na-milionera';
+insert into auth.users(id,email,email_confirmed_at) values(pg_temp.uid(60),'host@example.com',now());
+set local role service_role;
+select pg_temp.ok(public.zagraj_host_access(null,'game-5')='{"access":"login_required","guest_plays":3,"starters_free":3}','guest gets limit from policy');
+select pg_temp.ok(public.zagraj_host_access(pg_temp.uid(60),'game-5')->>'access'='starter_available','account may choose any game');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(60),'game-5')='starter_available','free slot is used before a key');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(60),'game-5')='unlocked','first starter');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(60),'game-5')='already_owned','repeat does not take a slot');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(60),'game-hidden')='unavailable','hidden starter');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(52),'game-5')='ineligible' and public.zagraj_claim_starter_game(pg_temp.uid(51),'game-5')='ineligible','anonymous and unconfirmed cannot choose');
+select pg_temp.ok(public.zagraj_check_host_access(pg_temp.uid(60),'game-5')='allowed','chosen game is unlimited');
+-- 5 widocznych gier, 3 miejsca: tylko 2 Klucze mają sens, trzecie polecenie daje 100 Żetonów.
+insert into codes select public.zagraj_get_or_create_referral_code(pg_temp.uid(60));
+reset role;
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(60+n),'friend'||n||'@example.com',now(),jsonb_build_object('zagraj_referral_candidate',(select code from public.zagraj_referral_codes where user_id=pg_temp.uid(60))) from generate_series(1,3) n;
+set local role service_role;
+select pg_temp.ok((public.zagraj_process_referral_batch(25)->>'processed')::int=3,'three friends');
+select pg_temp.ok((select sum(amount) from public.zagraj_referral_key_ledger where user_id=pg_temp.uid(60))=2,'keys only beyond starter slots');
+select pg_temp.ok((select sum(amount) from public.zagraj_token_ledger where user_id=pg_temp.uid(60))=100,'default overflow tokens');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(60),'game-1')='unlocked' and public.zagraj_claim_starter_game(pg_temp.uid(60),'game-2')='unlocked','remaining starters');
+select pg_temp.ok(public.zagraj_claim_starter_game(pg_temp.uid(60),'game-3')='no_starters_left','fourth starter refused');
+select pg_temp.ok(public.zagraj_check_host_access(pg_temp.uid(60),'game-3')='locked','fourth game locked');
+select pg_temp.ok(public.zagraj_redeem_game_key(pg_temp.uid(60),'game-3')='unlocked','key opens fourth game');
+select pg_temp.ok(public.zagraj_referral_dashboard(pg_temp.uid(60)) @> '{"starter_slots":3,"starters_free":0,"keys":1}','dashboard counts slots');
+select pg_temp.ok((public.zagraj_referral_admin_summary()->>'starters_chosen')::int=3,'admin counts starters');
+reset role;
+-- Druga rejestracja na tę samą skrzynkę.
+select pg_temp.ok(public.zagraj_mailbox('A.b.C+x@GoogleMail.com')='abc@gmail.com' and public.zagraj_mailbox('a.b+x@wp.pl')='a.b@wp.pl','mailbox normalization');
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(70),'Host+2@example.com',now(),jsonb_build_object('zagraj_referral_candidate',code) from public.zagraj_referral_codes where user_id=pg_temp.uid(60);
+set local role service_role;
+select pg_temp.ok(public.zagraj_process_referral_batch(25) @> '{"processed":1,"failed":0}','duplicate mailbox closed without retries');
+select pg_temp.ok((select status from public.zagraj_referrals where referred_id=pg_temp.uid(70))='rejected','duplicate mailbox rejected');
+reset role;
 rollback;

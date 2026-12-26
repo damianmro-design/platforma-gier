@@ -13,6 +13,7 @@ type Summary = {
   keys_spent: number;
   tokens_issued: number;
   games_unlocked: number;
+  starters_chosen: number;
   awaiting_email: number;
   retrying: number;
   manual_review: number;
@@ -103,6 +104,7 @@ export default function AdminReferralsPage() {
             ["Wykorzystane Klucze", s.keys_spent],
             ["Klucze na kontach", s.keys_issued - s.keys_spent],
             ["Gry odblokowane Kluczem", s.games_unlocked],
+            ["Wybrane gry startowe", s.starters_chosen],
             ["Żetony za polecenia", s.tokens_issued],
           ]} />
         </section>
@@ -128,8 +130,10 @@ export default function AdminReferralsPage() {
             <Row label="Przyjmowanie poleceń" value={policy.capture_enabled ? "Włączone" : "Wyłączone"} />
             <Row label="Naliczanie nagród" value={policy.rewards_enabled ? "Włączone" : "Wyłączone"} />
             <Row label="Blokada tworzenia gier" value={policy.hosting_gate_enabled ? "Włączona" : "Wyłączona"} />
-            <Row label="Żetony po odblokowaniu wszystkich gier" value={policy.overflow_tokens === null ? "Nie ustawiono" : number(policy.overflow_tokens)} />
-            <Row label="Gry startowe" value={policy.starter_slugs.length ? policy.starter_slugs.join(", ") : "Nie wybrano"} />
+            <Row label="Żetony po odblokowaniu wszystkich gier" value={number(policy.overflow_tokens)} />
+            <Row label="Rozgrywki bez konta" value={number(policy.guest_plays)} />
+            <Row label="Gry do wyboru na koncie" value={number(policy.starter_slots)} />
+            <Row label="Gry poza programem, zawsze dostępne" value={policy.open_slugs.length ? policy.open_slugs.join(", ") : "Brak"} />
           </dl> : <p className="mt-4 text-sm text-red-200">Brak konfiguracji.</p>}
         </section>
       </div>}

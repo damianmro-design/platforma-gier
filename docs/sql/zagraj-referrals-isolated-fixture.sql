@@ -11,7 +11,7 @@ create role service_role nologin bypassrls;
 create role supabase_auth_admin nologin;
 create role app_owner nologin bypassrls;
 create schema auth;
-create table auth.users(id uuid primary key, created_at timestamptz not null default now(), email_confirmed_at timestamptz, is_anonymous boolean not null default false, raw_user_meta_data jsonb default '{}');
+create table auth.users(id uuid primary key, email text, created_at timestamptz not null default now(), email_confirmed_at timestamptz, is_anonymous boolean not null default false, raw_user_meta_data jsonb default '{}');
 alter table auth.users owner to supabase_auth_admin;
 alter schema auth owner to supabase_auth_admin;
 grant usage on schema auth to app_owner,anon,authenticated,service_role;

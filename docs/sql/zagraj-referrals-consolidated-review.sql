@@ -34,7 +34,7 @@ create table public.zagraj_referral_key_ledger (
 create table public.zagraj_game_entitlements (
  user_id uuid not null references auth.users(id) on delete cascade,
  game_slug text not null references public.zagraj_catalog_games(slug) on delete restrict,
- source text not null check(source in ('referral','legacy','admin','purchase','tokens')),
+ source text not null check(source in ('starter','referral','legacy','admin','purchase','tokens')),
  created_at timestamptz not null default now(),
  primary key(user_id,game_slug)
 );
@@ -43,11 +43,14 @@ create table public.zagraj_game_access_policy (
  capture_enabled boolean not null default false,
  rewards_enabled boolean not null default false,
  hosting_gate_enabled boolean not null default false,
- starter_slugs text[] not null default '{}',
- overflow_tokens integer check(overflow_tokens between 0 and 100000),
- check(cardinality(starter_slugs) in (0,3)),
- check(not hosting_gate_enabled or cardinality(starter_slugs)=3),
- check(not rewards_enabled or (capture_enabled and cardinality(starter_slugs)=3 and overflow_tokens is not null))
+ -- Zasady właściciela z 26.12.2026: gość gra 3 razy bez konta w dowolne gry,
+ -- konto wybiera 3 dowolne gry i gra w nie bez limitu, dalej 1 polecenie = 1 Klucz, potem Żetony.
+ guest_plays integer not null default 3 check(guest_plays between 0 and 100),
+ starter_slots integer not null default 3 check(starter_slots between 0 and 100),
+ overflow_tokens integer not null default 100 check(overflow_tokens between 0 and 100000),
+ -- Gry poza programem: zawsze dostępne, nie zajmują miejsca (np. silnik, którego nie da się objąć blokadą).
+ open_slugs text[] not null default '{}',
+ check(not rewards_enabled or capture_enabled)
 );
 insert into public.zagraj_game_access_policy(singleton) values(true);
 -- Jedna definicja gry, która liczy się w programie: opublikowana i widoczna,
@@ -58,14 +61,14 @@ returns boolean language sql immutable security invoker set search_path='' as $$
 $$;
 revoke all on function public.zagraj_referral_game_eligible(jsonb) from public,anon,authenticated;
 grant execute on function public.zagraj_referral_game_eligible(jsonb) to service_role;
--- Literówka lub duplikat w grach startowych nie może wejść w życie razem z flagą.
+-- Literówka w liście gier poza programem nie może wejść w życie razem z flagą.
 create function public.zagraj_validate_access_policy()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if (new.rewards_enabled or new.hosting_gate_enabled) and (
-  select count(distinct g.slug) from public.zagraj_catalog_games g
-  where g.slug=any(new.starter_slugs) and public.zagraj_referral_game_eligible(g.published))<>3 then
-  raise exception 'Starter games must be 3 distinct visible catalog games';
+ if (new.rewards_enabled or new.hosting_gate_enabled) and exists(
+  select 1 from unnest(new.open_slugs) s(slug)
+  where not exists(select 1 from public.zagraj_catalog_games g where g.slug=s.slug and public.zagraj_referral_game_eligible(g.published))) then
+  raise exception 'Open games must be visible catalog games';
  end if;
  return new;
 end;
@@ -86,6 +89,35 @@ grant usage,select on sequence public.zagraj_referral_key_ledger_id_seq to servi
 -- starter slugs against eligible catalog, enforce state transitions and nonnegative
 -- key balance under per-user locks, verify trusted signup/completion evidence.
 -- No client grants or feature activation until integration tests and approval.
+
+
+-- zagraj-starter-games-review.sql
+-- REVIEW ONLY. Requires referral schema. 3 dowolne gry wybierane przez gracza po założeniu konta.
+create function public.zagraj_starters_free(p_user uuid)
+returns integer language sql stable security definer set search_path='' as $$
+ select greatest(0,p.starter_slots-(select count(*) from public.zagraj_game_entitlements where user_id=p_user and source='starter'))::integer
+ from public.zagraj_game_access_policy p where p.singleton;
+$$;
+create function public.zagraj_claim_starter_game(p_user uuid,p_slug text)
+returns text language plpgsql security definer set search_path='' as $$
+declare p public.zagraj_game_access_policy%rowtype;
+begin
+ select * into p from public.zagraj_game_access_policy where singleton for share;
+ if not found or not (p.rewards_enabled or p.hosting_gate_enabled) then return 'disabled'; end if;
+ if not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'ineligible'; end if;
+ -- Ta sama blokada co przy Kluczach: wszystkie zapisy uprawnień jednego gracza idą po kolei.
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||p_user::text,0));
+ if p_slug=any(p.open_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'already_owned'; end if;
+ if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and public.zagraj_referral_game_eligible(published)) then return 'unavailable'; end if;
+ if public.zagraj_starters_free(p_user)<1 then return 'no_starters_left'; end if;
+ insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(p_user,p_slug,'starter');
+ return 'unlocked';
+end;
+$$;
+revoke all on function public.zagraj_starters_free(uuid) from public,anon,authenticated;
+revoke all on function public.zagraj_claim_starter_game(uuid,text) from public,anon,authenticated;
+grant execute on function public.zagraj_starters_free(uuid),public.zagraj_claim_starter_game(uuid,text) to service_role;
+-- Wybór jest trwały. Caller must derive p_user from a verified session.
 
 
 -- zagraj-referrals-code-review.sql
@@ -180,14 +212,16 @@ begin
  -- Review actual availability semantics before enabling.
  select count(*) into v_remaining from public.zagraj_catalog_games g
  where public.zagraj_referral_game_eligible(g.published)
- and not(g.slug=any(p.starter_slugs))
+ and not(g.slug=any(p.open_slugs))
  and not exists(select 1 from public.zagraj_game_entitlements e where e.user_id=r.referrer_id and e.game_slug=g.slug);
+ -- Wolne miejsca na gry startowe wystarczą na część katalogu, więc Klucze liczymy tylko na resztę.
+ v_remaining:=greatest(0,v_remaining-public.zagraj_starters_free(r.referrer_id));
  select coalesce(sum(amount),0) into v_keys from public.zagraj_referral_key_ledger where user_id=r.referrer_id;
  if v_keys < 0 then raise exception 'Invalid key balance'; end if;
  if v_remaining > v_keys then
  insert into public.zagraj_referral_key_ledger(user_id,source_key,amount) values(r.referrer_id,'referral:'||r.id::text,1);
  else
- if p.overflow_tokens is null or p.overflow_tokens<=0 then return 'overflow_not_configured'; end if;
+ if p.overflow_tokens<=0 then return 'overflow_not_configured'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_tokens:'||r.referrer_id::text,0));
  insert into public.zagraj_token_ledger(user_id,kind,source_key,amount,label)
  values(r.referrer_id,'bonus','referral:'||r.id::text,p.overflow_tokens,'Nagroda za polecenie');
@@ -207,6 +241,15 @@ grant execute on function public.zagraj_reward_referral(uuid) to service_role;
 -- zagraj-referrals-qualify-review.sql
 -- REVIEW ONLY. Requires referral schema and reward function.
 -- Proposed qualification: confirmed registration, no game completion requirement.
+-- Ta sama skrzynka: wielkość liter, dopisek po "+" i kropki w Gmailu.
+create function public.zagraj_mailbox(p_email text)
+returns text language sql immutable security invoker set search_path='' as $$
+ select case when split_part(lower(p_email),'@',2) in ('gmail.com','googlemail.com')
+  then replace(split_part(split_part(lower(p_email),'@',1),'+',1),'.','')||'@gmail.com'
+  else split_part(split_part(lower(p_email),'@',1),'+',1)||'@'||split_part(lower(p_email),'@',2) end;
+$$;
+revoke all on function public.zagraj_mailbox(text) from public,anon,authenticated;
+grant execute on function public.zagraj_mailbox(text) to service_role;
 create or replace function public.zagraj_process_referral(p_referred uuid)
 returns text language plpgsql security definer set search_path='' as $$
 declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%rowtype;
@@ -219,6 +262,12 @@ begin
  if r.status='rejected' then return 'rejected'; end if;
  if not exists(select 1 from auth.users where id=p_referred and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'not_confirmed'; end if;
  if not exists(select 1 from auth.users where id=r.referrer_id and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'referrer_ineligible'; end if;
+ -- Drugie konto tej samej skrzynki nie jest nowym graczem. Bez przechowywania dodatkowych danych.
+ if exists(select 1 from auth.users n join auth.users o on o.id<>n.id and o.email_confirmed_at is not null
+  and public.zagraj_mailbox(o.email)=public.zagraj_mailbox(n.email) where n.id=p_referred) then
+  update public.zagraj_referrals set status='rejected',reward_last_error='same_mailbox' where id=r.id;
+  return 'rejected_same_mailbox';
+ end if;
  if r.status='pending' then
  update public.zagraj_referrals set status='qualified',qualified_at=now() where id=r.id;
  end if;
@@ -245,8 +294,10 @@ begin
  if not found or not p.rewards_enabled then return 'disabled'; end if;
  if not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'ineligible'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||p_user::text,0));
- if p_slug=any(p.starter_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'already_owned'; end if;
+ if p_slug=any(p.open_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'already_owned'; end if;
  if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and public.zagraj_referral_game_eligible(published)) then return 'unavailable'; end if;
+ -- Nie zużywaj Klucza, dopóki gracz ma wolne miejsce na darmową grę.
+ if public.zagraj_starters_free(p_user)>0 then return 'starter_available'; end if;
  select coalesce(sum(amount),0) into v_balance from public.zagraj_referral_key_ledger where user_id=p_user;
  if v_balance<1 then return 'insufficient_keys'; end if;
  insert into public.zagraj_game_entitlements(user_id,game_slug,source) values(p_user,p_slug,'referral') on conflict do nothing;
@@ -273,14 +324,25 @@ begin
  if not found then return 'configuration_error'; end if;
  -- Osobny wynik, żeby aplikacja i panel widziały rozjazd flag zamiast cichego 'allowed'.
  if not p.hosting_gate_enabled then return 'gate_disabled'; end if;
- if p_user is null or not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'login_required'; end if;
  if not exists(select 1 from public.zagraj_catalog_games where slug=p_slug and public.zagraj_referral_game_eligible(published)) then return 'unavailable'; end if;
- if p_slug=any(p.starter_slugs) or exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'allowed'; end if;
+ if p_slug=any(p.open_slugs) then return 'allowed'; end if;
+ -- login_required: wywołujący stosuje limit rozgrywek gościa.
+ if p_user is null or not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'login_required'; end if;
+ if exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and game_slug=p_slug) then return 'allowed'; end if;
+ if public.zagraj_starters_free(p_user)>0 then return 'starter_available'; end if;
  return 'locked';
 end;
 $$;
 revoke all on function public.zagraj_check_host_access(uuid,text) from public,anon,authenticated;
 grant execute on function public.zagraj_check_host_access(uuid,text) to service_role;
+create function public.zagraj_host_access(p_user uuid,p_slug text)
+returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('access',public.zagraj_check_host_access(p_user,p_slug),
+ 'guest_plays',(select guest_plays from public.zagraj_game_access_policy where singleton),
+ 'starters_free',coalesce(public.zagraj_starters_free(p_user),0));
+$$;
+revoke all on function public.zagraj_host_access(uuid,text) from public,anon,authenticated;
+grant execute on function public.zagraj_host_access(uuid,text) to service_role;
 -- Integrate with lib/platform-room-create.ts only after verified server identity
 -- and server-only room creation rollout. External engines require their own gates.
 -- Never use for join/recovery. Fail closed on RPC failure when gate is enabled.
@@ -336,9 +398,10 @@ begin
  if not found or not p.capture_enabled then return jsonb_build_object('enabled',false); end if;
  v_code:=public.zagraj_get_or_create_referral_code(p_user);
  return jsonb_build_object('enabled',true,'code',v_code,
+ 'starter_slots',p.starter_slots,'starters_free',public.zagraj_starters_free(p_user),
  'keys',(select coalesce(sum(amount),0) from public.zagraj_referral_key_ledger where user_id=p_user),
  'counts',(select jsonb_build_object('total',count(*),'rewarded',count(*) filter(where status='rewarded'),'pending',count(*) filter(where status in ('pending','qualified')),'rejected',count(*) filter(where status='rejected')) from public.zagraj_referrals where referrer_id=p_user),
- 'games',(select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'title',coalesce(g.published->>'title',g.slug),'owned',g.slug=any(p.starter_slugs) or exists(select 1 from public.zagraj_game_entitlements e where e.user_id=p_user and e.game_slug=g.slug)) order by g.slug),'[]'::jsonb) from public.zagraj_catalog_games g where public.zagraj_referral_game_eligible(g.published)),
+ 'games',(select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'title',coalesce(g.published->>'title',g.slug),'owned',g.slug=any(p.open_slugs) or exists(select 1 from public.zagraj_game_entitlements e where e.user_id=p_user and e.game_slug=g.slug)) order by g.slug),'[]'::jsonb) from public.zagraj_catalog_games g where public.zagraj_referral_game_eligible(g.published)),
  'history',(select coalesce(jsonb_agg(to_jsonb(h) order by h.created_at desc),'[]'::jsonb) from (select status,created_at,rewarded_at from public.zagraj_referrals where referrer_id=p_user order by created_at desc,id limit 50) h));
 end;
 $$;
@@ -366,10 +429,10 @@ begin
  loop
  begin
  v_result:=public.zagraj_process_referral(r.referred_id);
- if v_result in ('key','tokens','already_rewarded') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
+ if v_result in ('key','tokens','already_rewarded','rejected_same_mailbox') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
  exception when others then v_result:='error_'||sqlstate; v_failed:=v_failed+1;
  end;
- if v_result not in ('key','tokens','already_rewarded') then
+ if v_result not in ('key','tokens','already_rewarded','rejected_same_mailbox') then
  update public.zagraj_referrals set reward_attempts=reward_attempts+1,reward_last_error=left(v_result,80),reward_retry_at=now()+make_interval(mins=>least(1440,5*(1<<least(reward_attempts,8)))) where id=r.id;
  end if;
  end loop;
@@ -453,10 +516,11 @@ returns jsonb language sql stable security definer set search_path='' as $$
  'keys_spent',(select coalesce(-sum(amount),0) from public.zagraj_referral_key_ledger where amount<0),
  'tokens_issued',(select coalesce(sum(amount),0) from public.zagraj_token_ledger where kind='bonus' and source_key like 'referral:%'),
  'games_unlocked',(select count(*) from public.zagraj_game_entitlements where source='referral'),
+ 'starters_chosen',(select count(*) from public.zagraj_game_entitlements where source='starter'),
  'awaiting_email',(select count(*) from public.zagraj_referrals r join auth.users u on u.id=r.referred_id where r.status='pending' and u.email_confirmed_at is null),
  'retrying',(select count(*) from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts between 1 and 7),
  'manual_review',(select count(*) from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts>=8),
- 'policy',(select jsonb_build_object('capture_enabled',capture_enabled,'rewards_enabled',rewards_enabled,'hosting_gate_enabled',hosting_gate_enabled,'starter_slugs',starter_slugs,'overflow_tokens',overflow_tokens) from public.zagraj_game_access_policy where singleton),
+ 'policy',(select jsonb_build_object('capture_enabled',capture_enabled,'rewards_enabled',rewards_enabled,'hosting_gate_enabled',hosting_gate_enabled,'guest_plays',guest_plays,'starter_slots',starter_slots,'open_slugs',open_slugs,'overflow_tokens',overflow_tokens) from public.zagraj_game_access_policy where singleton),
  'issues',(select coalesce(jsonb_agg(to_jsonb(i) order by i.attempts desc,i.created_at),'[]'::jsonb) from (
   select id,status,created_at,reward_attempts as attempts,reward_retry_at as retry_at,reward_last_error as last_error
   from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts>0

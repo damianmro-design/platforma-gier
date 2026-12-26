@@ -42,7 +42,7 @@ test("admin endpoint is owner only and read only", () => {
 });
 
 test("configuration warnings describe every mismatch and stay silent when coherent", () => {
-  const off = { capture_enabled: false, rewards_enabled: false, hosting_gate_enabled: false, starter_slugs: [], overflow_tokens: null };
+  const off = { capture_enabled: false, rewards_enabled: false, hosting_gate_enabled: false, guest_plays: 3, starter_slots: 3, open_slugs: [], overflow_tokens: 100 };
   const on = { ...off, capture_enabled: true, rewards_enabled: true, hosting_gate_enabled: true };
   const appOff = { capture: false, panel: false, hostGate: false, serverOnlyRooms: false };
   const appOn = { capture: true, panel: true, hostGate: true, serverOnlyRooms: true };

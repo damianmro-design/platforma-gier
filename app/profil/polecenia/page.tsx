@@ -4,11 +4,11 @@ import qrcode from "qrcode-generator";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 const STATUS_LABELS: Record<string,string> = {pending:"Oczekujące",qualified:"Zweryfikowane",rewarded:"Nagrodzone",rejected:"Odrzucone"};
-const REDEEM_ERRORS: Record<string,string> = {insufficient_keys:"Nie masz już wolnego Klucza. Zaproś kolejną osobę.",unavailable:"Tej gry nie można teraz odblokować. Klucz został na Twoim koncie.",ineligible:"Potwierdź adres e-mail, aby korzystać z Kluczy.",disabled:"Odblokowywanie gier jest chwilowo wyłączone. Klucz został na Twoim koncie."};
+const REDEEM_ERRORS: Record<string,string> = {no_starters_left:"Wszystkie darmowe miejsca są już zajęte.",starter_available:"Masz jeszcze darmowe miejsce na grę. Odśwież stronę i wybierz ją bez Klucza.",insufficient_keys:"Nie masz już wolnego Klucza. Zaproś kolejną osobę.",unavailable:"Tej gry nie można teraz odblokować. Klucz został na Twoim koncie.",ineligible:"Potwierdź adres e-mail, aby korzystać z Kluczy.",disabled:"Odblokowywanie gier jest chwilowo wyłączone. Klucz został na Twoim koncie."};
 type RewardNotice={id:string;reward_type:"key"|"tokens";amount:number;rewarded_at:string};
-type Dashboard={notifications?:RewardNotice[]|null;enabled:boolean;code:string;keys:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
-async function request(slug?:string,notificationId?:string){
- const body=notificationId?{action:"read-notification",id:notificationId}:slug?{slug}:null;
+type Dashboard={notifications?:RewardNotice[]|null;enabled:boolean;code:string;keys:number;starter_slots:number;starters_free:number;counts:{total:number;rewarded:number;pending:number;rejected:number};games:{slug:string;title:string;owned:boolean}[];history:{status:string;created_at:string;rewarded_at:string|null}[]};
+async function request(slug?:string,notificationId?:string,starter=false){
+ const body=notificationId?{action:"read-notification",id:notificationId}:slug?(starter?{action:"claim-starter",slug}:{slug}):null;
  const {data}=await createPartyPlayAuthClient().auth.getSession();
  if(!data.session) throw new Error("Zaloguj się, aby zobaczyć polecenia.");
  const response=await fetch("/api/account/referrals",{method:body?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+data.session.access_token,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -24,14 +24,15 @@ export default function ReferralsPage(){
  const [busy,setBusy]=useState(false);
  const [showQr,setShowQr]=useState(false);
  const [selected,setSelected]=useState<string|null>(null);
- useEffect(()=>{let active=true;request().then(d=>{if(active){setData(d);const slug=new URLSearchParams(window.location.search).get("gra");if(d.enabled && d.keys>0 && d.games.some((g:{slug:string;owned:boolean})=>g.slug===slug&&!g.owned))setSelected(slug);}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;request().then(d=>{if(active){setData(d);const slug=new URLSearchParams(window.location.search).get("gra");if(d.enabled && (d.starters_free>0||d.keys>0) && d.games.some((g:{slug:string;owned:boolean})=>g.slug===slug&&!g.owned))setSelected(slug);}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);
  // Zmiana konta w innej karcie: nie zostawiaj na ekranie danych poprzedniej osoby.
  useEffect(()=>{let userId:string|null|undefined;const {data:{subscription}}=createPartyPlayAuthClient().auth.onAuthStateChange((_event,session)=>{const next=session?.user.id??null;if(userId!==undefined&&userId!==next)window.location.reload();userId=next;});return()=>subscription.unsubscribe();},[]);
+ const free=data?.starters_free??0;
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
  async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
  async function readNotification(id:string){try{await request(undefined,id);setData(previous=>previous?{...previous,notifications:previous.notifications?.filter(n=>n.id!==id)}:previous);}catch{setError("Nie udało się oznaczyć powiadomienia jako przeczytane.");}}
- async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");try{setData(await request());}catch{setNotice("Gra odblokowana. Odśwież stronę, aby zobaczyć aktualne saldo.");}}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
+ async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected,undefined,free>0);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");try{setData(await request());}catch{setNotice("Gra odblokowana. Odśwież stronę, aby zobaczyć aktualne saldo.");}}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
  <Link href="/profil" className="text-sm text-violet-300">← Wróć do profilu</Link>
  <h1 className="text-3xl font-black">Zaproś do gry!</h1>
@@ -49,8 +50,9 @@ export default function ReferralsPage(){
  <button type="button" aria-expanded={showQr} onClick={()=>setShowQr(v=>!v)} className="w-full rounded-xl border border-violet-400 p-3">{showQr?"Ukryj kod QR":"Pokaż kod QR"}</button>
  {qrImage&&<section className="rounded-2xl bg-white p-4 text-center text-black"><h2 className="font-bold">Zeskanuj i dołącz do zaGRAj!</h2><img src={qrImage} alt="Kod QR indywidualnego linku polecającego" className="mx-auto h-auto w-full max-w-[280px]" /><p className="break-all text-xs">{link}</p></section>}
  <h2 className="text-xl font-bold">Twoja kolekcja ({data.games.filter(g=>g.owned).length}/{data.games.length})</h2>
- <div className="space-y-2">{data.games.map(g=><div key={g.slug} className="flex items-center justify-between gap-3 rounded-xl bg-[#16182a] p-3"><span>{g.title}</span>{g.owned?<span className="text-sm text-emerald-300">Odblokowana</span>:<button disabled={busy||data.keys<1} onClick={()=>setSelected(g.slug)} className="rounded-lg bg-violet-700 px-3 py-2 text-sm disabled:opacity-40">1 Klucz</button>}</div>)}</div>
- {selected&&<section className="rounded-xl border border-violet-400 p-4"><p>Odblokować {data.games.find(g=>g.slug===selected)?.title} za 1 Klucz?</p><div className="mt-3 flex gap-3"><button disabled={busy} onClick={()=>setSelected(null)}>Anuluj</button><button disabled={busy} onClick={redeem} className="rounded-lg bg-violet-700 p-2">Potwierdź</button></div></section>}
+ {free>0&&<p className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-100">Wybierz gry, w które chcesz grać bez limitu. Zostało do wybrania: <strong>{free} z {data.starter_slots}</strong>.</p>}
+ <div className="space-y-2">{data.games.map(g=><div key={g.slug} className="flex items-center justify-between gap-3 rounded-xl bg-[#16182a] p-3"><span>{g.title}</span>{g.owned?<span className="text-sm text-emerald-300">Odblokowana</span>:<button disabled={busy||(free<1&&data.keys<1)} onClick={()=>setSelected(g.slug)} className="rounded-lg bg-violet-700 px-3 py-2 text-sm disabled:opacity-40">{free>0?"Wybieram":"1 Klucz"}</button>}</div>)}</div>
+ {selected&&<section className="rounded-xl border border-violet-400 p-4"><p>{free>0?`Dodać ${data.games.find(g=>g.slug===selected)?.title} do swoich darmowych gier? Wyboru nie można później zmienić.`:`Odblokować ${data.games.find(g=>g.slug===selected)?.title} za 1 Klucz?`}</p><div className="mt-3 flex gap-3"><button disabled={busy} onClick={()=>setSelected(null)}>Anuluj</button><button disabled={busy} onClick={redeem} className="rounded-lg bg-violet-700 p-2">Potwierdź</button></div></section>}
  <h2 className="text-xl font-bold">Historia poleceń</h2>
  <p className="text-sm text-zinc-400">Oczekujące: {data.counts.pending}</p>
  {data.history.length===0?<p>Nie masz jeszcze poleceń.</p>:data.history.map((h,i)=><div key={i} className="flex justify-between rounded-xl bg-[#16182a] p-3"><time>{new Date(h.created_at).toLocaleDateString("pl-PL")}</time><span>{STATUS_LABELS[h.status]||h.status}</span></div>)}

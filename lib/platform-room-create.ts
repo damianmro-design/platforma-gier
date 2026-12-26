@@ -1,5 +1,5 @@
 import "server-only";
-import { assertReferralHostAccess } from "@/lib/referral-host-access";
+import { assertReferralHostAccess, rememberGuestRoom } from "@/lib/referral-host-access";
 import { createClient } from "@supabase/supabase-js";
 import {
   createPlatformRoom as createPublicPlatformRoom,
@@ -13,14 +13,17 @@ import {
  * Never expose SUPABASE_ROOM_CREATE_SECRET_KEY as NEXT_PUBLIC_, in a response,
  * a client component or a log. It must remain a Vercel server environment value.
  */
-export async function createPlatformRoomServer(gameSlug: string, accessToken?: string): Promise<CreatedPlatformRoom> {
-  await assertReferralHostAccess(gameSlug, accessToken);
-  return createRoomWithoutAccessCheck(gameSlug);
+export async function createPlatformRoomServer(gameSlug: string, accessToken?: string, confirmStarter = false): Promise<CreatedPlatformRoom> {
+  const grant = await assertReferralHostAccess(gameSlug, accessToken, confirmStarter);
+  const room = await createRoomWithoutAccessCheck(gameSlug);
+  await rememberGuestRoom(grant, room.code);
+  return room;
 }
 
 /**
  * Kolejna partia tej samej gry. Wywołujący MUSI wcześniej potwierdzić token gospodarza
  * zakończonego pokoju tej gry; prawo do hostowania sprawdzono przy jego tworzeniu.
+ * Rewanż w trakcie tego samego wieczoru nie zużywa rozgrywki gościa.
  */
 export async function createRematchRoomServer(gameSlug: string): Promise<CreatedPlatformRoom> {
   return createRoomWithoutAccessCheck(gameSlug);

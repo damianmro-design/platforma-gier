@@ -9,10 +9,11 @@ returns jsonb language sql stable security definer set search_path='' as $$
  'keys_spent',(select coalesce(-sum(amount),0) from public.zagraj_referral_key_ledger where amount<0),
  'tokens_issued',(select coalesce(sum(amount),0) from public.zagraj_token_ledger where kind='bonus' and source_key like 'referral:%'),
  'games_unlocked',(select count(*) from public.zagraj_game_entitlements where source='referral'),
+ 'starters_chosen',(select count(*) from public.zagraj_game_entitlements where source='starter'),
  'awaiting_email',(select count(*) from public.zagraj_referrals r join auth.users u on u.id=r.referred_id where r.status='pending' and u.email_confirmed_at is null),
  'retrying',(select count(*) from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts between 1 and 7),
  'manual_review',(select count(*) from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts>=8),
- 'policy',(select jsonb_build_object('capture_enabled',capture_enabled,'rewards_enabled',rewards_enabled,'hosting_gate_enabled',hosting_gate_enabled,'starter_slugs',starter_slugs,'overflow_tokens',overflow_tokens) from public.zagraj_game_access_policy where singleton),
+ 'policy',(select jsonb_build_object('capture_enabled',capture_enabled,'rewards_enabled',rewards_enabled,'hosting_gate_enabled',hosting_gate_enabled,'guest_plays',guest_plays,'starter_slots',starter_slots,'open_slugs',open_slugs,'overflow_tokens',overflow_tokens) from public.zagraj_game_access_policy where singleton),
  'issues',(select coalesce(jsonb_agg(to_jsonb(i) order by i.attempts desc,i.created_at),'[]'::jsonb) from (
   select id,status,created_at,reward_attempts as attempts,reward_retry_at as retry_at,reward_last_error as last_error
   from public.zagraj_referrals where status in ('pending','qualified') and reward_attempts>0

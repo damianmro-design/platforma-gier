@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       return data===true?reply({result:"read"}):reply({error:"Nie znaleziono powiadomienia."},404);
     }
     if(typeof body?.slug!=="string" || !/^[a-z0-9-]{1,80}$/.test(body.slug)) return reply({error:"Nieprawidłowa gra."},400);
-    const {data,error}=await ctx.client.rpc("zagraj_redeem_game_key",{p_user:ctx.user.id,p_slug:body.slug});
+    const {data,error}=await ctx.client.rpc(body.action==="claim-starter"?"zagraj_claim_starter_game":"zagraj_redeem_game_key",{p_user:ctx.user.id,p_slug:body.slug});
     if(error) return reply({error:"Nie udało się odblokować gry."},503);
     if(data==="unlocked" || data==="already_owned") return reply({result:data});
     return reply({result:data},409);

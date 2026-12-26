@@ -16,10 +16,10 @@ begin
  loop
  begin
  v_result:=public.zagraj_process_referral(r.referred_id);
- if v_result in ('key','tokens','already_rewarded') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
+ if v_result in ('key','tokens','already_rewarded','rejected_same_mailbox') then v_done:=v_done+1; else v_failed:=v_failed+1; end if;
  exception when others then v_result:='error_'||sqlstate; v_failed:=v_failed+1;
  end;
- if v_result not in ('key','tokens','already_rewarded') then
+ if v_result not in ('key','tokens','already_rewarded','rejected_same_mailbox') then
  update public.zagraj_referrals set reward_attempts=reward_attempts+1,reward_last_error=left(v_result,80),reward_retry_at=now()+make_interval(mins=>least(1440,5*(1<<least(reward_attempts,8)))) where id=r.id;
  end if;
  end loop;

@@ -7,7 +7,7 @@ const dir = new URL("../docs/sql/", import.meta.url);
 export const TARGET = new URL("zagraj-referrals-consolidated-review.sql", dir);
 // Kolejność zależności. Pominięte celowo: attribution (zastąpione triggerem), external-gate i schedule (osobna zgoda).
 const SOURCES = [
-  "zagraj-referrals-schema", "zagraj-referrals-code", "zagraj-referrals-signup-trigger", "zagraj-referrals-reward",
+  "zagraj-referrals-schema", "zagraj-starter-games", "zagraj-referrals-code", "zagraj-referrals-signup-trigger", "zagraj-referrals-reward",
   "zagraj-referrals-qualify", "zagraj-referrals-redeem", "zagraj-host-access", "zagraj-legacy-access",
   "zagraj-referrals-dashboard", "zagraj-referrals-worker", "zagraj-referrals-milestones",
   "zagraj-referrals-notifications", "zagraj-referrals-admin-summary",

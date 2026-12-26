@@ -11,14 +11,14 @@ import {
   lookupPlatformRoom,
   type PlatformRoom,
 } from "@/lib/platform-db";
-import { ReferralHostAccessError } from "@/lib/referral-host-access";
+import { ReferralHostAccessError, starterConfirmFrom, type StarterConfirm } from "@/lib/referral-host-access";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { gamePagePath } from "@/lib/game-paths";
 
 const ALLOWED_GAMES = new Set(["co-ludzie-powiedza", "zakrecone-haslo", "pod-przykrywka", "akta-nocy", "tylko-my", "va-banque", "szyfr"]);
 
-export async function createRoom(formData: FormData) {
+export async function createRoom(formData: FormData): Promise<StarterConfirm | void> {
   const gameSlug = String(formData.get("gameSlug") ?? "").trim();
 
   if (!ALLOWED_GAMES.has(gameSlug)) {
@@ -28,7 +28,7 @@ export async function createRoom(formData: FormData) {
   let room;
 
   try {
-    room = await createPlatformRoomServer(gameSlug, typeof formData.get("accessToken") === "string" ? String(formData.get("accessToken")) : undefined);
+    room = await createPlatformRoomServer(gameSlug, typeof formData.get("accessToken") === "string" ? String(formData.get("accessToken")) : undefined, formData.get("confirmStarter") === "1");
 
     if (gameSlug === "co-ludzie-powiedza") {
       const configured = await configureClpRoom(
@@ -70,6 +70,8 @@ export async function createRoom(formData: FormData) {
       }
     }
   } catch (error) {
+    const confirm = starterConfirmFrom(error);
+    if (confirm) return confirm;
     redirect(`${gamePagePath(gameSlug)}?roomError=${error instanceof ReferralHostAccessError ? error.reason : "create-failed"}`);
   }
 

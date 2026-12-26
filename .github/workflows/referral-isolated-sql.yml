@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/sql/zagraj-referrals-*.sql'
       - 'docs/sql/zagraj-host-access-review.sql'
+      - 'docs/sql/zagraj-starter-games-review.sql'
       - 'docs/sql/zagraj-legacy-access-review.sql'
       - 'scripts/referral-sql-*.sh'
       - '.github/workflows/referral-isolated-sql.yml'

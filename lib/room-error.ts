@@ -1,3 +1,13 @@
+// Co gracz może zrobić, gdy nie wolno mu założyć pokoju. Te komunikaty pokazuje pasek na każdej stronie.
+export function roomErrorAction(error: string | null | undefined): { href: string; label: string } | null {
+  switch (error) {
+    case "game-locked": return { href: "/profil/polecenia", label: "Zaproś i odblokuj" };
+    case "guest-limit": return { href: "/rejestracja", label: "Załóż konto" };
+    case "login-required": return { href: "/login", label: "Zaloguj się" };
+    default: return null;
+  }
+}
+
 // Komunikaty dla parametru ?roomError=..., który ustawiają akcje createRoom i joinRoom.
 export function roomErrorMessage(error: string | null | undefined, code?: string | null): string | null {
   switch (error) {
@@ -8,9 +18,11 @@ export function roomErrorMessage(error: string | null | undefined, code?: string
     case "lookup-failed":
       return "Nie udało się sprawdzić kodu. Spróbuj ponownie za chwilę.";
     case "game-locked":
-      return "Odblokuj tę grę w panelu poleceń, aby rozpocząć własną rozgrywkę. Nadal możesz dołączyć do gry znajomego.";
+      return "Masz już wybrane swoje darmowe gry. Zaproś znajomego, aby odblokować kolejną. Nadal możesz dołączyć do gry znajomego.";
+    case "guest-limit":
+      return "To już wszystkie gry bez konta. Załóż darmowe konto, wybierz swoje gry i graj w nie bez limitu.";
     case "login-required":
-      return "Zaloguj się na swoje konto, aby rozpocząć grę.";
+      return "Sesja wygasła albo adres e-mail nie jest potwierdzony. Zaloguj się ponownie, aby rozpocząć grę.";
     case "access-unavailable":
       return "Nie udało się sprawdzić dostępu do gry. Spróbuj ponownie za chwilę.";
     case "create-failed":
