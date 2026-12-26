@@ -58,7 +58,7 @@ export default function GrasChat({ game, ask, inGame = false }: { game?: string 
     const last = [...history].reverse().find((item) => item.from === "gras");
     const lastGame = last?.from === "gras" ? last.reply.game : undefined;
     let next = history;
-    if (ask) next = push(next, [{ from: "me", text: ask }, { from: "gras", reply: askGras(ask, game) }]);
+    if (ask) next = push(next, [{ from: "me", text: ask }, { from: "gras", reply: askGras(ask, game, last?.from === "gras" ? last.reply : null) }]);
     // Nowa gra na ekranie: Graś wita się w jej sprawie, zamiast odpowiadać o poprzedniej.
     else if (!history.length || (game && findGrasGame(game) && game !== lastGame)) next = push(next, [{ from: "gras", reply: grasHello(game) }]);
     // Historia jest w przeglądarce, więc serwer nie może jej narysować.
@@ -87,7 +87,7 @@ export default function GrasChat({ game, ask, inGame = false }: { game?: string 
     setBody("");
     setTyping(true);
     timer.current = window.setTimeout(() => {
-      setMessages(push(asked, [{ from: "gras", reply: askGras(question, context) }]));
+      setMessages(push(asked, [{ from: "gras", reply: askGras(question, context, last?.from === "gras" ? last.reply : null) }]));
       setTyping(false);
     }, 450);
   }
