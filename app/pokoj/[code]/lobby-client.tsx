@@ -2,6 +2,8 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Gras } from "@/components/gras";
+import InviteFriends from "@/components/invite-friends";
+import { INVITE_GAMES } from "@/lib/game-invite.mjs";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { PartyPlayAvatar, PARTYPLAY_STARTER_AVATARS, normalizePartyPlayAvatar } from "@/components/partyplay-avatar";
 
@@ -609,6 +611,10 @@ export default function LobbyClient({ code }: { code: string }) {
           </div>
         )}
       </section>
+
+      {(data.isHost || me) && data.room.status === "lobby" && !data.room.isTest && data.players.length < maxPlayers && Object.hasOwn(INVITE_GAMES, data.room.gameSlug) && (
+        <InviteFriends code={code} gameSlug={data.room.gameSlug} signedIn={accountSignedIn} />
+      )}
 
       {data.isHost && (
         <>

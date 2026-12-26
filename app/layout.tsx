@@ -4,6 +4,8 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import GameHomeLink from "./game-home-link";
 import GrasHelp from "@/components/gras-help";
+import GameInvitePopup from "@/components/game-invite-popup";
+import ActivityHeartbeat from "@/components/activity-heartbeat";
 import TestModeSwitcher from "./test-mode-switcher";
 import RoomErrorNotice from "@/components/room-error-notice";
 import { Analytics } from "@vercel/analytics/next";
@@ -48,7 +50,7 @@ export default function RootLayout({
       </head>
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><GrasHelp /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><GrasHelp /><GameInvitePopup /><ActivityHeartbeat /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>
     </html>
   );
 }

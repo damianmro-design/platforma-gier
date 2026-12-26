@@ -6,6 +6,7 @@ import FramedAvatar from "@/components/framed-avatar";
 import { INBOX_CHANGED } from "../sidebar";
 import Typing from "../typing";
 import MessageReactions from "../message-reactions";
+import InviteCard from "../invite-card";
 import { useEffect,useState,useRef,useLayoutEffect } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { getReactions,getMyRewardLevel,type ChatReaction,getMessages,sendMessage,sendReply,markRead,subscribeToChat,setBlock,reportMessage,getInbox,sendErrorMessage,type ChatMessage } from "@/lib/zagadaj-client";
@@ -135,7 +136,7 @@ function ChatSession({id,identity}:{id:string;identity:string}){
     {!mine&&<span className="w-7 shrink-0">{lastOfGroup&&otherAvatar&&<FramedAvatar id={otherAvatar.avatar} size={20} frameId="classic" verifiedLevel={1}/>}</span>}
     <div className={"flex max-w-[78%] flex-col "+(mine?"items-end":"items-start")}>
      {quotedMessage!==undefined||m.reply_to_id!=null?<button type="button" disabled={!quotedMessage} onClick={()=>jumpToMessage(m.reply_to_id!)} className={"mb-[-8px] max-w-full rounded-2xl bg-white/[.06] px-3 pb-3 pt-1.5 text-left text-xs text-zinc-400 "+(mine?"mr-1":"ml-1")}><span className="block font-semibold text-zinc-300">↩ {mine?"Odpowiedziałeś":"Odpowiedź"}</span><span className="block truncate">{quotedMessage?.body??"Wcześniejsza wiadomość"}</span></button>:null}
-     <div title={stamp(m.created_at)} className={"relative whitespace-pre-wrap break-words px-3.5 py-2 text-[15px] leading-snug "+(mine?"bg-violet-600 text-white ":"bg-zinc-800 text-zinc-100 ")+(highlight===m.id?"ring-2 ring-violet-300 ":"")+(mine?"rounded-[20px] "+(firstOfGroup?"":"rounded-tr-md ")+(lastOfGroup?"":"rounded-br-md"):"rounded-[20px] "+(firstOfGroup?"":"rounded-tl-md ")+(lastOfGroup?"":"rounded-bl-md"))}>{m.body}</div>
+     <div title={stamp(m.created_at)} className={"relative whitespace-pre-wrap break-words px-3.5 py-2 text-[15px] leading-snug "+(mine?"bg-violet-600 text-white ":"bg-zinc-800 text-zinc-100 ")+(highlight===m.id?"ring-2 ring-violet-300 ":"")+(mine?"rounded-[20px] "+(firstOfGroup?"":"rounded-tr-md ")+(lastOfGroup?"":"rounded-br-md"):"rounded-[20px] "+(firstOfGroup?"":"rounded-tl-md ")+(lastOfGroup?"":"rounded-bl-md"))}><InviteCard body={m.body} at={m.created_at}/></div>
      <MessageReactions id={m.id} identity={identity} rows={rows} level={rewardLevel} onRefresh={refreshReactions} mine={mine}/>
     </div>
     <div className="flex shrink-0 items-center gap-0.5 self-center opacity-60 transition md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
