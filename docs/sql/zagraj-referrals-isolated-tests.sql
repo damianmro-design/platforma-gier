@@ -234,6 +234,27 @@ set local role service_role;
 select pg_temp.ok(public.zagraj_process_referral_batch(25) @> '{"processed":1,"failed":0}','duplicate mailbox closed without retries');
 select pg_temp.ok((select status from public.zagraj_referrals where referred_id=pg_temp.uid(70))='rejected','duplicate mailbox rejected');
 reset role;
+-- Dwa aliasy potwierdzone przed rozliczeniem: tylko pierwszy może dać nagrodę.
+-- Celowo przetwarzamy późniejsze konto jako pierwsze.
+insert into auth.users(id,email,email_confirmed_at,created_at,raw_user_meta_data)
+select pg_temp.uid(n),email,now()-make_interval(mins=>age),now()-interval '1 hour',jsonb_build_object('zagraj_referral_candidate',code)
+from public.zagraj_referral_codes cross join (values
+ (71,'first.alias@gmail.com',20),(72,'firstalias+2@googlemail.com',10)
+) a(n,email,age) where user_id=pg_temp.uid(60);
+set local role service_role;
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(72))='rejected_same_mailbox','later confirmed alias cannot earn first');
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(71)) in ('key','tokens'),'first confirmed alias earns reward');
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(71))='already_rewarded','first confirmed alias cannot earn twice');
+select pg_temp.ok((select count(*) from public.zagraj_referrals where referred_id in (pg_temp.uid(71),pg_temp.uid(72)) and status='rewarded')=1,'exactly one rewarded alias');
+reset role;
+-- Wcześniejsza data potwierdzenia nie może dać drugiej nagrody, jeśli inny alias
+-- został już rozliczony (np. potwierdzenie stało się widoczne później).
+insert into auth.users(id,email,email_confirmed_at,created_at,raw_user_meta_data)
+select pg_temp.uid(73),'firstalias+3@gmail.com',now()-interval '30 minutes',now()-interval '1 hour',
+ jsonb_build_object('zagraj_referral_candidate',code) from public.zagraj_referral_codes where user_id=pg_temp.uid(60);
+set local role service_role;
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(73))='rejected_same_mailbox','already rewarded mailbox wins over timestamp');
+reset role;
 -- Rejestracja przez Google: konto bez kodu w metadanych, przypisanie po stronie serwera.
 insert into auth.users(id,email,email_confirmed_at,created_at,is_anonymous,raw_app_meta_data) values
  (pg_temp.uid(80),'g@example.com',now(),now(),false,'{"provider":"google"}'),
