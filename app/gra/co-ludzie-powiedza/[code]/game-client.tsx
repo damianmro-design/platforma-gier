@@ -1,5 +1,6 @@
 "use client";
 
+import { usePoll } from "@/lib/use-poll";
 import {
   FormEvent,
   useCallback,
@@ -208,11 +209,7 @@ export default function GameClient({ code }: { code: string }) {
     }
   }, [code]);
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 1200);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  usePoll(load, 1200);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);
