@@ -34,6 +34,13 @@ test("every room creation path checks access, only a verified rematch skips it",
   assert.equal(direct.stdout, "");
 });
 
+test("Google attribution uses the verified session and the server cookie only", () => {
+  const route = read("app/api/account/referral-claim/route.ts");
+  assert.match(route, /getPartyPlayUserFromAccessToken/);
+  assert.match(route, /p_user: user\.id/);
+  assert.doesNotMatch(route, /request\.json\(|searchParams/);
+});
+
 test("admin endpoint is owner only and read only", () => {
   const route = read("app/api/admin/referrals/route.ts");
   assert.ok(route.indexOf('context.access.role !== "owner"') < route.indexOf(".rpc("));

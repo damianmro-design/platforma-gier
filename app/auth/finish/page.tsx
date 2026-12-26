@@ -26,6 +26,13 @@ export default function AuthFinishPage() {
         return;
       }
 
+      // Google nie przenosi kodu polecenia, więc przypisuje go serwer. Błąd nie może zatrzymać logowania.
+      await fetch("/api/account/referral-claim", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${data.session.access_token}` },
+        signal: AbortSignal.timeout(3000),
+      }).catch(() => undefined);
+
       router.replace(next);
       router.refresh();
     };

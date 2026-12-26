@@ -47,7 +47,8 @@ create table public.zagraj_game_access_policy (
  open_slugs text[] not null default '{}',
  check(not rewards_enabled or capture_enabled)
 );
-insert into public.zagraj_game_access_policy(singleton) values(true);
+-- Decyzja właściciela z 26.12.2026: Zasięg (floor-party) jest zawsze dostępny i nie zajmuje miejsca.
+insert into public.zagraj_game_access_policy(singleton,open_slugs) values(true,array['floor-party']);
 -- Jedna definicja gry, która liczy się w programie: opublikowana i widoczna,
 -- tak samo jak w public.zagraj_catalog_public().
 create function public.zagraj_referral_game_eligible(p_published jsonb)

@@ -86,6 +86,7 @@ select pg_temp.ok(not exists(select 1 from pg_class c cross join unnest(array['a
  where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relname ~ '^zagraj_(referral|game_)' and has_table_privilege(r,c.oid,p)),'client table privilege');
 select pg_temp.ok(not exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relname ~ '^zagraj_(referral|game_)' and not c.relrowsecurity),'RLS enabled');
 
+select pg_temp.ok((select open_slugs from public.zagraj_game_access_policy)=array['floor-party'],'Zasięg is outside the program');
 -- Wyłączony program nic nie zapisuje i nie blokuje.
 set local role service_role;
 select pg_temp.ok(public.zagraj_check_host_access(null,'game-4')='gate_disabled','disabled gate is distinguishable');
@@ -199,7 +200,7 @@ select pg_temp.ok((select count(*) from public.zagraj_referral_key_ledger where 
 delete from auth.users where id=pg_temp.uid(1);
 select pg_temp.ok((select count(*) from public.zagraj_referrals)=0,'referrer deletion cascades');
 -- Zasady właściciela: domyślna konfiguracja, 3 dowolne gry na koncie, Klucze dopiero na kolejne.
-update public.zagraj_game_access_policy set starter_slots=default,open_slugs=default,overflow_tokens=default,guest_plays=default;
+update public.zagraj_game_access_policy set starter_slots=default,open_slugs='{}',overflow_tokens=default,guest_plays=default;
 update public.zagraj_catalog_games set published='{"isVisible":false}' where slug='polowanie-na-milionera';
 insert into auth.users(id,email,email_confirmed_at) values(pg_temp.uid(60),'host@example.com',now());
 set local role service_role;
@@ -232,5 +233,21 @@ insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg
 set local role service_role;
 select pg_temp.ok(public.zagraj_process_referral_batch(25) @> '{"processed":1,"failed":0}','duplicate mailbox closed without retries');
 select pg_temp.ok((select status from public.zagraj_referrals where referred_id=pg_temp.uid(70))='rejected','duplicate mailbox rejected');
+reset role;
+-- Rejestracja przez Google: konto bez kodu w metadanych, przypisanie po stronie serwera.
+insert into auth.users(id,email,email_confirmed_at,created_at,is_anonymous,raw_app_meta_data) values
+ (pg_temp.uid(80),'g@example.com',now(),now(),false,'{"provider":"google"}'),
+ (pg_temp.uid(81),'old@example.com',now(),now()-interval '11 minutes',false,'{"provider":"google"}'),
+ (pg_temp.uid(82),'mail@example.com',now(),now(),false,'{"provider":"email"}');
+create temp table host as select code from public.zagraj_referral_codes where user_id=pg_temp.uid(60);
+grant select on host to service_role;
+set local role service_role;
+select pg_temp.ok(not public.zagraj_claim_oauth_referral(pg_temp.uid(80),'NIEISTNIEJE123') and not public.zagraj_claim_oauth_referral(pg_temp.uid(80),null),'unknown code');
+select pg_temp.ok((select public.zagraj_claim_oauth_referral(pg_temp.uid(80),'NIEISTNIEJE123.'||code) from host),'new Google account attributed');
+select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(80),code) from host),'second claim ignored');
+select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(81),code) from host),'existing Google account refused');
+select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(82),code) from host),'email account uses signup trigger only');
+select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(60),code) from host),'self referral refused');
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(80)) in ('key','tokens'),'Google referral rewarded');
 reset role;
 rollback;

@@ -10,12 +10,14 @@ A (audyt) i B (panel administratora, tylko odczyt) gotowe. C (rozliczanie) gotow
 - Gość bez konta: 3 rozgrywki w dowolne gry. Dołączanie do cudzej gry zawsze bez limitu.
 - Konto z potwierdzonym e-mailem: gracz sam wybiera 3 dowolne gry i gra w nie bez limitu. Nie ma stałych gier startowych.
 - Dalej 1 skuteczne polecenie (nowe konto z potwierdzonym e-mailem) = 1 Klucz; gdy Klucz nic już nie odblokuje, 100 Żetonów.
+- Zasięg jest zawsze dostępny dla wszystkich i nie zajmuje miejsca (`open_slugs`).
 - Liczby są w `zagraj_game_access_policy` (`guest_plays`, `starter_slots`, `overflow_tokens`), nie w kodzie.
 
 Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia i jest trwały; pokój, który nie wystartował, nie zabiera gościowi rozgrywki; rewanż w tej samej sesji też nie.
 
 ## Zrobione 26.12.2026
 - Powyższe zasady w SQL, przy tworzeniu pokojów, w TV, panelu gracza, na stronie głównej i w panelu administratora.
+- Rejestracja przez Google: `/auth/finish` wywołuje `/api/account/referral-claim`, a baza przypisuje polecenie tylko świeżemu kontu Google (do 10 minut).
 - Drugie konto tej samej skrzynki (wielkość liter, `+dopisek`, kropki w Gmailu) nie daje nagrody.
 - Komunikat o błędzie pokoju pokazuje się też wtedy, gdy akcja wraca na tę samą stronę (wcześniej znikał), i ma przycisk z następnym krokiem.
 - Scalony `main` do gałęzi (22 commity). Nowe formularze Akt Nocy i Co Wy na to? też przekazują sesję gospodarza.
@@ -35,34 +37,32 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - SQL: `bash scripts/referral-sql-check.sh` na pustej lokalnej bazie (PGHOST=127.0.0.1). Obejmuje role, retry i backoff, 8 prób, awarie, legacy, usuwanie kont, bramkę Polowania i równoległe połączenia.
 - Przeglądarka z podstawionym API: panel administratora 375 i 1280 px, panel gracza 375/390/430 px, komunikat TV.
 - Przeglądarka z włączoną blokadą i funkcjami SQL na lokalnej bazie (podstawione logowanie i pokoje): 3 rozgrywki gościa, limit, wybór 3 gier, gra bez limitu, blokada czwartej, telewizor.
-- Niesprawdzone: prawdziwa rejestracja z e-mailem, prawdziwy Supabase Auth i baza pokojów, fizyczny telewizor.
+- Niesprawdzone: prawdziwa rejestracja z e-mailem i przez Google, prawdziwy Supabase Auth i baza pokojów, fizyczny telewizor.
 
 ## Zewnętrzne silniki
 - Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik musi jeszcze obsłużyć błędy `ZAGRAJ_HOST_*`. Zmiany w tamtym repozytorium niezaczęte.
-- Zasięg: cała gra działa w przeglądarce, serwer nie bierze udziału w starcie. Blokady nie da się egzekwować bez przebudowy. Do czasu decyzji: `open_slugs = {floor-party}`, czyli gra zawsze dostępna i niezajmująca miejsca.
+- Zasięg: cała gra działa w przeglądarce, serwer nie bierze udziału w starcie. Blokady nie da się egzekwować bez przebudowy. Decyzja właściciela: poza programem (`open_slugs = {floor-party}`, ustawia to migracja).
 
 ## Harmonogram
 Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagraj-referrals-schedule-review.sql`). Endpoint `/api/internal/referrals/process` staje się wtedy zapasowy.
 
 ## Otwarte problemy
-1. Rejestracja przez Google nie przenosi kodu polecenia, więc polecający nie dostanie nagrody. Do naprawy przed premierą.
-2. Limit gościa jest w cookie: wyczyszczenie danych przeglądarki go zeruje. Limit Polowania liczy się osobno.
-3. Jedna osoba z kilkoma różnymi skrzynkami nadal może polecić samą siebie. Usunięte ręcznie konto może wrócić i dać drugą nagrodę.
-4. Gracz z pełnym dostępem (legacy) dostaje od razu Żetony, nie Klucze.
-5. Przekształcenie konta anonimowego w stałe nie jest poleceniem (brak INSERT do `auth.users`).
-6. Okres 30 dni wynika tylko z cookie i liczy się od ostatniego dopisanego kodu.
-7. Blokada działa dopiero z `supabase/staged-restrict-room-creation-to-server.sql` i trybem `server-only`.
-8. Polityka prywatności powinna wymienić cookie `zagraj_ref` i `zagraj_guest_rooms` przed ich włączeniem.
-9. Brak ręcznego ponowienia rozliczenia, cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
+1. Limit gościa jest w cookie: wyczyszczenie danych przeglądarki go zeruje. Limit Polowania liczy się osobno.
+2. Jedna osoba z kilkoma różnymi skrzynkami nadal może polecić samą siebie. Usunięte ręcznie konto może wrócić i dać drugą nagrodę.
+3. Gracz z pełnym dostępem (legacy) dostaje od razu Żetony, nie Klucze.
+4. Przekształcenie konta anonimowego w stałe nie jest poleceniem (brak INSERT do `auth.users`).
+5. Okres 30 dni wynika tylko z cookie i liczy się od ostatniego dopisanego kodu.
+6. Blokada działa dopiero z `supabase/staged-restrict-room-creation-to-server.sql` i trybem `server-only`.
+7. Polityka prywatności powinna wymienić cookie `zagraj_ref` i `zagraj_guest_rooms` przed ich włączeniem.
+8. Brak ręcznego ponowienia rozliczenia, cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
 
 ## Decyzje właściciela
-Niezatwierdzone: co z Zasięgiem (zawsze dostępny albo przebudowa), nazwa programu, data graniczna i gry dla dotychczasowych kont, okres atrybucji, nagroda dla poleconego.
+Niezatwierdzone: nazwa programu, data graniczna i gry dla dotychczasowych kont, okres atrybucji, nagroda dla poleconego.
 
 ## Następne zadania
-1. Polecenia przy rejestracji przez Google.
-2. Obsługa `ZAGRAJ_HOST_*` w repozytorium Polowania.
-3. Ręczne ponowienie rozliczenia z uzasadnieniem i wpisem w `zagraj_admin_audit`.
-4. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
+1. Obsługa `ZAGRAJ_HOST_*` w repozytorium Polowania.
+2. Ręczne ponowienie rozliczenia z uzasadnieniem i wpisem w `zagraj_admin_audit`.
+3. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
 
 ## Kolejność aktywacji (po zgodzie)
 Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → trigger Polowania → blokada w bazie, potem w aplikacji.
