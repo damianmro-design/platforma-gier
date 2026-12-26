@@ -7,6 +7,8 @@ declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%ro
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
  if not found or not p.rewards_enabled then return 'disabled'; end if;
+ -- Wspólna kolejność: policy -> reward batch -> referral row -> keys/tokens. Jedna transakcja może rozliczać wiele poleceń.
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_batch',0));
  select * into r from public.zagraj_referrals where id=p_referral for update;
  if not found then return 'missing'; end if;
  if r.status='rewarded' then return 'already_rewarded'; end if;
