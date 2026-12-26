@@ -10,6 +10,8 @@ begin
  if coalesce(auth.jwt()->>'aal','aal1')<>'aal2' then raise exception 'MFA_REQUIRED' using errcode='42501'; end if;
  if char_length(v_reason) not between 5 and 300 then raise exception 'REASON_REQUIRED' using errcode='22023'; end if;
  perform 1 from public.zagraj_game_access_policy where singleton for share;
+ -- Wspólna kolejność: policy -> reward batch -> referral row -> keys/tokens. Jedna transakcja może rozliczać wiele poleceń.
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_batch',0));
  select * into r from public.zagraj_referrals where id=p_referral for update;
  if not found then return 'missing'; end if;
  if r.status not in ('pending','qualified') then return 'already_closed'; end if;
