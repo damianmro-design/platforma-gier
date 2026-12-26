@@ -1,3 +1,4 @@
+import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -131,6 +132,9 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       const name = String(body.name ?? "").trim().slice(0, 20);
+      if (!isTextClean(name)) {
+        return NextResponse.json({ error: NAME_NOT_ALLOWED }, { status: 400 });
+      }
       const avatar = String(body.avatar ?? "");
       const partyPlayAccessToken = String(body.partyPlayAccessToken ?? "").trim();
       const partyPlayUser = partyPlayAccessToken
@@ -314,6 +318,8 @@ export async function POST(request: Request, context: RouteContext) {
         ? "Ta nazwa jest już zajęta w tym pokoju."
       : rawMessage.includes("Room is full")
         ? "Pokój osiągnął maksymalną liczbę graczy dla tej gry."
+        : rawMessage.includes("Name not allowed")
+          ? NAME_NOT_ALLOWED
         : rawMessage.includes("Invalid name")
           ? "Wpisz imię od 1 do 20 znaków."
           : "Nie udało się wykonać tej akcji.";

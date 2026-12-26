@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { isTextClean } from "@/lib/name-filter.mjs";
 import { PARTYPLAY_GAMES } from "@/lib/partyplay-games";
 import {
   ABOUT_MAX,
@@ -67,6 +68,10 @@ export default function PublicProfileEditor() {
     const cleanCustom = customUnlocked ? custom.trim() : "";
     if (hasContactInfo(cleanCustom) || hasContactInfo(about)) {
       setNotice({ ok: false, text: profileSaveErrorMessage("PROFILE_CONTACT") });
+      return;
+    }
+    if (!isTextClean(cleanCustom) || !isTextClean(about)) {
+      setNotice({ ok: false, text: profileSaveErrorMessage("PROFILE_RUDE") });
       return;
     }
     setSaving(true);

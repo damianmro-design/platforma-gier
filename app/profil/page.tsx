@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
+import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
 import FramedAvatar from "@/components/framed-avatar";
 import ProfileFramePicker from "@/components/profile-frame-picker";
 import PublicProfileEditor from "@/components/public-profile-editor";
@@ -335,6 +336,11 @@ export default function ProfilePage() {
       return;
     }
 
+    if (!isTextClean(clean)) {
+      setError(NAME_NOT_ALLOWED);
+      return;
+    }
+
     if (!isPartyPlayAvatarUnlocked(avatar, currentLevel)) {
       setError("Ten avatar odblokuje się na wyższym poziomie.");
       return;
@@ -351,7 +357,7 @@ export default function ProfilePage() {
     });
 
     if (saveError) {
-      setError("Nie udało się zapisać profilu.");
+      setError(saveError.message.includes("NAME_NOT_ALLOWED") ? NAME_NOT_ALLOWED : "Nie udało się zapisać profilu.");
       setSaving(false);
       return;
     }
