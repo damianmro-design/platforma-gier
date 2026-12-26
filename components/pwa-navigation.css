@@ -1,0 +1,40 @@
+/* Installed mobile app: Safari's back button is not available in standalone. */
+html[data-pwa-navigation] { --pwa-navigation-height: 56px; }
+.pwa-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 12px;
+  background: #101020;
+  border-bottom: 1px solid rgba(255,255,255,.16);
+  color: #fff;
+}
+.pwa-navigation button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  background: rgba(255,255,255,.05);
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.pwa-navigation button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+html[data-pwa-navigation] .sticky.top-0,
+html[data-pwa-navigation] .topbar { top: var(--pwa-navigation-height); }
+html[data-pwa-navigation] .game-home-link { display: none; }
+/* The pilot's bottom action stays in the usable viewport rather than being
+   pushed down by a full extra navigation strip. No overlay on the player form. */
+html[data-pwa-navigation] .pilot-shell,
+html[data-pwa-navigation] .pilot-shell-content {
+  min-height: calc(100vh - var(--pwa-navigation-height));
+  min-height: calc(100dvh - var(--pwa-navigation-height));
+}

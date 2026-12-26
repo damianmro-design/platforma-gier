@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { isTvBrowser } from "@/lib/tv-device.mjs";
+import PwaNavigation from "@/components/pwa-navigation";
 
 type InstallPrompt = Event & {
   prompt: () => Promise<unknown>;
@@ -85,7 +86,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return <PwaContext.Provider value={{ standalone, installed, available: Boolean(prompt), installing, message, install }}>{children}</PwaContext.Provider>;
+  return <PwaContext.Provider value={{ standalone, installed, available: Boolean(prompt), installing, message, install }}><PwaNavigation standalone={standalone} />{children}</PwaContext.Provider>;
 }
 
 export default function PwaInstallAction() {

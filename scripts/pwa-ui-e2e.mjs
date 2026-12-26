@@ -125,6 +125,7 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
         const page = await context.newPage();
         try {
           await guide(page);
+          assert.equal(await page.getByRole("navigation", { name: "Nawigacja aplikacji" }).count(), 0);
           await page.screenshot({ path: out + "/" + label + "-" + viewport.width + ".png", fullPage: true });
         } finally { await context.close(); }
       });
@@ -184,6 +185,75 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
         });
       }
     }
+
+
+    await scenario(label + " standalone pilot back navigation without room mutation", async () => {
+      const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
+      const roomPath = "/pilot/PWTX?kod=1";
+      let mutations = 0;
+      try {
+        await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { configurable: true, value: true }));
+        // A fake room, no POST, no database, no QR key.
+        await context.route(base + "/api/pilot/PWTX", async route => {
+          if (route.request().method() !== "GET") { mutations++; return route.abort(); }
+          return route.fulfill({ json: { status: "lobby", game: null } });
+        });
+        const page = await context.newPage();
+        const nav = page.getByRole("navigation", { name: "Nawigacja aplikacji" });
+        const back = nav.getByRole("button", { name: "Wstecz", exact: true });
+        const home = nav.getByRole("button", { name: "Strona główna", exact: true });
+        await guide(page);
+        await nav.waitFor();
+        await page.goto(base + "/gry/zakrecone-haslo", { waitUntil: "domcontentloaded" });
+        await back.waitFor();
+        await page.goto(base + roomPath, { waitUntil: "domcontentloaded" });
+        await page.getByRole("heading", { name: "Kto dziś gra?" }).waitFor();
+        await back.waitFor();
+        const geometry = await page.evaluate(() => {
+          const nav = document.querySelector(".pwa-navigation").getBoundingClientRect();
+          const panel = document.querySelector(".pilot-shell").getBoundingClientRect();
+          return { navBottom: nav.bottom, panelTop: panel.top, width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
+        });
+        assert.ok(geometry.panelTop >= geometry.navBottom - 1, JSON.stringify(geometry));
+        assert.ok(geometry.scrollWidth <= geometry.width + 2, JSON.stringify(geometry));
+        const firstName = page.getByRole("textbox", { name: "Gracz 1", exact: true });
+        await firstName.fill("Test");
+        await firstName.blur();
+        await page.screenshot({ path: out + "/" + label + "-standalone-pilot.png" });
+        page.once("dialog", async dialog => { assert.equal(dialog.type(), "confirm"); await dialog.dismiss(); });
+        await back.click();
+        assert.equal(new URL(page.url()).pathname, "/pilot/PWTX");
+        assert.equal(await firstName.inputValue(), "Test");
+        assert.equal(mutations, 0);
+        page.once("dialog", async dialog => { assert.equal(dialog.type(), "confirm"); await dialog.accept(); });
+        await back.click();
+        await page.waitForURL(base + "/gry/zakrecone-haslo");
+        await back.click();
+        await page.waitForURL(base + "/aplikacja");
+        await home.click();
+        await page.waitForURL(base + "/");
+        await nav.waitFor({ state: "hidden" });
+        const remembered = await page.evaluate(() => JSON.parse(sessionStorage.getItem("zagraj_pwa_navigation_v1") ?? "[]"));
+        assert.ok(!JSON.stringify(remembered).includes("PWTX"));
+        assert.equal(mutations, 0);
+      } finally { await context.close(); }
+    });
+
+    await scenario(label + " standalone direct link fallback and TV exclusion", async () => {
+      const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
+      try {
+        await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { configurable: true, value: true }));
+        const page = await context.newPage();
+        await guide(page);
+        const nav = page.getByRole("navigation", { name: "Nawigacja aplikacji" });
+        await nav.getByRole("button", { name: "Wstecz", exact: true }).click();
+        await page.waitForURL(base + "/");
+        await nav.waitFor({ state: "hidden" });
+        await page.goto(base + "/tv", { waitUntil: "domcontentloaded" });
+        await page.locator("[data-tv-stage]").waitFor();
+        assert.equal(await nav.count(), 0);
+      } finally { await context.close(); }
+    });
 
     if (label === "webkit") {
       await scenario("WebKit simulated standalone status", async () => {

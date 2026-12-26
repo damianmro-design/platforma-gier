@@ -21,8 +21,8 @@ type Send = (body: Record<string, unknown>) => Promise<boolean>;
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-dvh bg-[#170b36] text-white">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-8 pt-5">{children}</div>
+    <main className="pilot-shell min-h-dvh bg-[#170b36] text-white">
+      <div className="pilot-shell-content mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-8 pt-5">{children}</div>
     </main>
   );
 }
