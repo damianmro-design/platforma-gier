@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DAILY_NAME } from "@/lib/daily-name";
 import AccountMenu from "@/app/account-menu";
+import MobileMenu from "@/components/mobile-menu";
 
 const LINKS = [
   { href: "/#gry", label: "Gry" },
@@ -17,7 +18,7 @@ export default function SiteHeader({ active }: { active?: "inspiracje" | "zagadk
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zagraj-logo.webp" alt="" className="h-7 w-auto sm:h-11" />
         </Link>
-        <nav aria-label="Główne menu" className="order-last -mx-1 flex w-full flex-nowrap items-center gap-x-4 overflow-x-auto whitespace-nowrap px-1 text-[13px] font-bold sm:text-sm text-zinc-300 [scrollbar-width:none] sm:flex-wrap sm:gap-x-6 sm:overflow-visible xl:order-none xl:w-auto">
+        <nav aria-label="Główne menu" className="order-last hidden w-full flex-wrap items-center gap-x-6 whitespace-nowrap text-sm font-bold text-zinc-300 sm:flex xl:order-none xl:w-auto">
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="py-2.5 transition hover:text-white">{link.label}</Link>
           ))}
@@ -31,6 +32,7 @@ export default function SiteHeader({ active }: { active?: "inspiracje" | "zagadk
         <div className="flex flex-nowrap items-center gap-1.5 sm:flex-wrap sm:gap-2">
           <Link href="/#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-2.5 py-2 text-xs font-black text-zinc-200 transition hover:bg-white/[.08] sm:px-4 sm:py-2.5"><span className="sm:hidden">Kod</span><span className="hidden sm:inline">Mam kod</span></Link>
           <AccountMenu />
+          <MobileMenu links={[...LINKS, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} />
         </div>
       </div>
     </header>
