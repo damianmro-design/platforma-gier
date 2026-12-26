@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     {url:SITE_URL+"/"},
+    {url:SITE_URL+"/aplikacja"},
     {url:SITE_URL+"/gracz/gras"},
     {url:SITE_URL+"/zagadka"},
     ...cards.filter(({card})=>card && card.isVisible && !card.external && card.status!=="soon").map(({slug,card})=>({url:SITE_URL+(card?.href?.startsWith("/") ? card.href : "/gry/"+slug)})),

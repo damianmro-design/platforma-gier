@@ -1,0 +1,26 @@
+# zaGRAj Mobile — PWA 1.0
+
+## Zakres
+- Next.js App Router, manifest, aktualna ikona zaGRAj (192, 512 i maskable), tryb standalone.
+- Instalacja z poziomu przeglądarki na stronie /aplikacja, z nieinwazyjnym CTA na stronie głównej i ręczną instrukcją.
+- Tryb TV już istnieje: /tv, /tv/kod i nawigacja pilotem. PWA nie tworzy drugiego systemu TV ani nowych pokoi.
+- Bez paid SDK, nowych zależności, migracji Supabase, zmian autoryzacji lub uprawnień.
+- Bez pozycji w sklepach, push i offline gameplay. Tryb gry wymaga połączenia.
+
+## Bezpieczeństwo i aktualizacje
+Worker nie zapisuje niczego w Cache Storage. Obsługuje wyłącznie nawigację GET do dokładnego adresu / bez query. Normalna odpowiedź jest zwracana bez modyfikacji, a przy braku sieci zwracany jest komunikat 503. Żądania API, logowanie, linki poleceń, pokoje, ekrany gier, skrypty i inne domeny nie są przechwytywane. Brak skipWaiting, clients.claim i automatycznego przeładowania. Rejestracja tylko na / i /aplikacja, nie w TV.
+Aplikacja używa bieżącego backendu, lecz iOS może mieć osobną sesję PWA. Gry na zewnętrznych domenach nie należą do zakresu manifestu.
+
+## Testy przed wdrożeniem produkcyjnym
+1. Build check CI i testy PWA: node --test scripts/tests/pwa-install.test.mjs.
+2. Na odizolowanym środowisku testowym HTTPS sprawdzić manifest (200, application/manifest+json), ikony (200, image/png), worker i nagłówki Cache-Control.
+3. Android Chrome: otworzyć /, wejść w /aplikacja, zainstalować przez prompt lub menu, uruchomić ikonę, sprawdzić tryb standalone i ponowne otwarcie.
+4. iPhone Safari: dodać do ekranu początkowego, sprawdzić ikonę, tryb standalone, logowanie i linki do zewnętrznych gier.
+5. Przy testowym koncie: zalogować się i wylogować, sprawdzić profil, dostęp do dostępnych gier, dołączenie kodem, powrót i zaproszenie z QR. Zweryfikować powrót z zewnętrznej domeny.
+6. Sprawdzić 375/390/430 px, brak kolizji z nawigacją, starszą przeglądarkę oraz TV /tv i /tv/kod. Android i iOS testować fizycznie przed uznaniem za gotowe.
+7. Odłączyć internet na ekranie głównym, zobaczyć komunikat i odzyskać połączenie. Nie symulować offline na produkcyjnych pokojach.
+8. Nie publikować w produkcji ani w sklepach bez osobnej zgody. Nie tworzyć Preview wykorzystującego niezabezpieczoną produkcyjną bazę do testów kont i pokojów.
+
+## Kolejne etapy
+- Uzupełnić testy rzeczywistych modeli TV i audyt już dostępnych gier na TV.
+- Dopiero potem rozważyć opakowania Android/Google TV oraz iOS/tvOS; osobno zweryfikować płatności i wymagania sklepów.
