@@ -439,7 +439,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             </h1>
 
             <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-zinc-400 sm:text-xl">
-              Każda gra podpowiada, czego potrzebujecie, czasem wystarczą telefony, czasem przyda się wspólny ekran albo prowadzący. Bez instalowania aplikacji.
+              Każda gra podpowiada, czego potrzebujecie, czasem wystarczą telefony, czasem przyda się wspólny ekran albo prowadzący. Nie musisz niczego instalować.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -449,6 +449,11 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
               <a href="#dolacz" className="inline-flex items-center justify-center rounded-2xl border border-white/14 bg-white/[.045] px-6 py-4 text-sm font-black text-zinc-200 backdrop-blur-md transition hover:bg-white/[.08]">
                 Dołącz kodem
               </a>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold text-violet-200">
+              <Link href="/aplikacja" className="underline decoration-violet-400/40 underline-offset-4 hover:text-white">Zainstaluj na telefonie</Link>
+              <Link href="/tv" className="underline decoration-violet-400/40 underline-offset-4 hover:text-white">Graj na telewizorze</Link>
             </div>
 
             <div id="jak-to-dziala" className="mt-10 grid gap-3 sm:grid-cols-3">
@@ -679,6 +684,8 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[.12em]">
             <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
             <Link href="/gracz/gras" className="transition hover:text-violet-300">Pomoc</Link>
+            <Link href="/aplikacja" className="transition hover:text-violet-300">Aplikacja</Link>
+            <Link href="/tv" className="transition hover:text-violet-300">Telewizor</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
             <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>
             <Link href="/contact" className="transition hover:text-violet-300">Kontakt</Link>

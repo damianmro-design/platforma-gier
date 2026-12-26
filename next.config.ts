@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? [...securityHeaders, ...noIndex, ...noStore] : securityHeaders },
+      { source: "/zagraj-sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       { source: "/api/:path*", headers: noStore },
       { source: "/pokoj/:path*", headers: [...noStore, ...noIndex] },
       { source: "/gra/:path*", headers: [...noStore, ...noIndex] },

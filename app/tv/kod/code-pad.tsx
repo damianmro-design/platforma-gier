@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "@/components/tv/tv.module.css";
 import { openTvCode } from "../actions";
+import { typedRoomCodeKey } from "@/lib/tv-navigation.mjs";
 
 // Te same znaki, z których powstają kody pokojów. Bez mylących O, 0, I i 1.
 const KEYS = [..."ABCDEFGHJKLMNPQRSTUVWXYZ23456789"];
@@ -15,9 +16,12 @@ export default function CodePad({ error }: { error: string }) {
   useEffect(() => {
     // Działa też z klawiaturą podłączoną do telewizora lub laptopa.
     const type = (event: KeyboardEvent) => {
-      const key = event.key.toUpperCase();
-      if (KEYS.includes(key)) setCode((current) => (current + key).slice(0, LENGTH));
-      if (event.key === "Backspace") setCode((current) => current.slice(0, -1));
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = typedRoomCodeKey(event.key, event.keyCode);
+      if (!key) return;
+      event.preventDefault();
+      if (key === "Backspace") setCode((current) => current.slice(0, -1));
+      else setCode((current) => (current + key).slice(0, LENGTH));
     };
     window.addEventListener("keydown", type);
     return () => window.removeEventListener("keydown", type);

@@ -1,5 +1,6 @@
 import { TV_FALLBACK_SCRIPT } from "@/lib/tv-fallback";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PwaProvider } from "@/components/pwa-install";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import GameHomeLink from "./game-home-link";
@@ -16,6 +17,7 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  appleWebApp: { capable: true, title: "zaGRAj", statusBarStyle: "default" },
   title: "Gry imprezowe online, quizy i teleturnieje | zaGRAj",
   description: "Gry imprezowe online po polsku. Zagraj ze znajomymi w quizy, teleturnieje i gry towarzyskie na telefonie, komputerze lub telewizorze.",
   openGraph: {
@@ -24,6 +26,8 @@ export const metadata: Metadata = {
     siteName: "zaGRAj", locale: "pl_PL", type: "website",
   },
 };
+
+export const viewport: Viewport = { themeColor: "#050713" };
 
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -48,7 +52,7 @@ export default function RootLayout({
       </head>
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><GrasHelp /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <><PwaProvider>{children}</PwaProvider><GameHomeLink /><GrasHelp /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>
     </html>
   );
 }
