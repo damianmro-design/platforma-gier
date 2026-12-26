@@ -668,6 +668,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[.12em]">
             <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
+            <Link href="/gracz/gras" className="transition hover:text-violet-300">Pomoc</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
             <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>
             <Link href="/contact" className="transition hover:text-violet-300">Kontakt</Link>

@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     {url:SITE_URL+"/"},
+    {url:SITE_URL+"/gracz/gras"},
     ...cards.filter(({card})=>card && card.isVisible && !card.external && card.status!=="soon").map(({slug,card})=>({url:SITE_URL+(card?.href?.startsWith("/") ? card.href : "/gry/"+slug)})),
     ...(articles.length ? [{url:SITE_URL+"/inspiracje"}] : []),
     ...evenings.map(e=>({url:SITE_URL+"/inspiracje/wieczor/"+e.slug})),

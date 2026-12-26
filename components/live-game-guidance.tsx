@@ -707,6 +707,7 @@ export default function LiveGameGuidance() {
             </div>
           ))}
         </dl>
+        <AskGras className="w-full rounded-b-2xl border-t border-orange-100/10 bg-orange-200/10 text-orange-100" />
       </aside>
     );
   }
@@ -761,6 +762,15 @@ export default function LiveGameGuidance() {
           </div>
         ))}
       </div>
+      <AskGras className="w-full border-t border-white/8 bg-violet-500/20 text-violet-100" />
     </aside>
+  );
+}
+
+function AskGras({ className }: { className: string }) {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event("zagraj:gras"))} className={`min-h-12 px-4 py-3 text-sm font-black ${className}`}>
+      Nadal nie wiesz? Zapytaj Grasia
+    </button>
   );
 }
