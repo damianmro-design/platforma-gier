@@ -242,7 +242,7 @@ function Scores({ game }: { game: ZhGameState }) {
   );
 }
 
-function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameState; spinning: boolean; spinner: string; busy: boolean; error: string; send: Send }) {
+function Game({ game, spinning, spinner, busy, error, send, embedded = false }: { game: ZhGameState; spinning: boolean; spinner: string; busy: boolean; error: string; send: Send; embedded?: boolean }) {
   const active = game.players.find((player) => player.id === game.activePlayerId);
   const winner = game.players.find((player) => player.id === game.roundWinnerId);
 
@@ -252,7 +252,9 @@ function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameStat
         <p className="font-bold text-[#ffd23f]">Koniec gry</p>
         <h1 className="mt-1 text-4xl font-black leading-none tracking-tighter">Wyniki</h1>
         <div className="mt-6"><Scores game={game} /></div>
-        <p className="mt-8 rounded-2xl bg-[#2f1a66] p-5 text-lg font-bold leading-7">Gracie jeszcze raz? Zeskanuj nowy kod QR z telewizora. Imiona będą już wpisane. Nie ma kodu? Kliknij na telewizorze „Nowa gra”.</p>
+        <p className="mt-8 rounded-2xl bg-[#2f1a66] p-5 text-lg font-bold leading-7">{embedded
+          ? "Gracie jeszcze raz? Kliknij „Zagraj jeszcze raz” na planszy obok. Imiona będą już wpisane."
+          : "Gracie jeszcze raz? Zeskanuj nowy kod QR z telewizora. Imiona będą już wpisane. Nie ma kodu? Kliknij na telewizorze „Nowa gra”."}</p>
       </Shell>
     );
   }
@@ -261,7 +263,7 @@ function Game({ game, spinning, spinner, busy, error, send }: { game: ZhGameStat
     return (
       <Shell>
         <h1 className="mt-2 text-4xl font-black leading-none tracking-tighter">Przeczytaj zasady na głos</h1>
-        <p className="mt-4 text-lg leading-7 text-[#d9ccff]">Są teraz na telewizorze. Możesz też czytać stąd:</p>
+        <p className="mt-4 text-lg leading-7 text-[#d9ccff]">{embedded ? "Są teraz na planszy obok. Możesz też czytać stąd:" : "Są teraz na telewizorze. Możesz też czytać stąd:"}</p>
         <RulesList />
         <div className="mt-auto pt-6">
           {error && <p role="alert" className="mb-3 font-bold text-[#ff9d9d]">{error}</p>}
@@ -393,6 +395,7 @@ export default function PilotClient({ code, showCode, embedded = false }: { code
       busy={busy}
       error={error || (room.offline ? "Brak połączenia. Próbujemy ponownie…" : "")}
       send={send}
+      embedded={embedded}
     />
   );
 }

@@ -227,8 +227,7 @@ function Results({ code, game, rematch, local = false }: { code: string; game: Z
   }, [code, rematch]);
 
   useEffect(() => {
-    if (next && local) window.location.assign(`/komputer/${next.code}`);
-    else if (next && nextRoom.status === "active") window.location.assign(`/ekran/zakrecone-haslo/${next.code}`);
+    if (next && !local && nextRoom.status === "active") window.location.assign(`/ekran/zakrecone-haslo/${next.code}`);
   }, [next, nextRoom.status, local]);
 
   return (
@@ -250,11 +249,15 @@ function Results({ code, game, rematch, local = false }: { code: string; game: Z
       </div>
       <aside className={styles.again}>
         <h2>Gracie jeszcze raz?</h2>
-        {next ? (
+        {next && local ? (
+          <a className={styles.link} href={`/komputer/${next.code}`} data-autofocus>Zagraj jeszcze raz</a>
+        ) : next ? (
           <>
             <QrCode qr={next.qr} className={styles.qrSmall} />
             <p>Zeskanuj nowy kod. Imiona będą już wpisane.</p>
           </>
+        ) : local ? (
+          <a className={styles.link} href="/gry/zakrecone-haslo">Nowa gra</a>
         ) : (
           <a className={styles.link} href="/tv">Nowa gra</a>
         )}

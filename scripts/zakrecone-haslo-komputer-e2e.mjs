@@ -23,7 +23,7 @@ try {
 
   // Plansza po lewej pokazuje zasady do przeczytania, panel po prawej przycisk kręcenia.
   await page.getByText("Po przeczytaniu zakręćcie kołem w panelu po prawej.").first().waitFor({ timeout: 30000 });
-  const spin = panel.getByRole("button", { name: /Zakręć/ });
+  const spin = panel.getByRole("button", { name: "Przeczytane, kręcimy kołem" });
   await spin.waitFor({ timeout: 20000 });
 
   // Plansza nie może chować się pod panelem: jej prawa krawędź kończy się przed panelem.
@@ -35,6 +35,8 @@ try {
 
   await spin.click();
   await page.waitForTimeout(8000);
+  // Po zakręceniu panel pokazuje litery do wyboru.
+  await panel.getByText("Teraz gra").waitFor({ timeout: 20000 });
   const state = await page.evaluate(async (roomCode) => (await fetch(`/api/pilot/${roomCode}`, { cache: "no-store" })).json(), code);
   const event = state?.game?.lastEvent?.type ?? state?.latest?.lastEvent?.type;
   console.log("Ostatnie zdarzenie:", event ?? JSON.stringify(state).slice(0, 300));
