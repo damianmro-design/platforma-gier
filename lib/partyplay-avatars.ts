@@ -1,3 +1,5 @@
+import { decodeGras, encodeGras, grasRequiredLevel, isGrasAvatar } from "@/lib/gras-avatar";
+
 export type PartyPlayAvatarDefinition = {
   id: string;
   name: string;
@@ -29,12 +31,22 @@ export const PARTYPLAY_AVATARS: PartyPlayAvatarDefinition[] = [
 
 export const PARTYPLAY_STARTER_AVATARS = PARTYPLAY_AVATARS.slice(0, 6);
 
-export function getPartyPlayAvatar(id: string | null | undefined) {
+export function getPartyPlayAvatar(id: string | null | undefined): PartyPlayAvatarDefinition {
+  const gras = decodeGras(id);
+  if (gras) {
+    const need = grasRequiredLevel(gras);
+    return { id: encodeGras(gras), name: "Mój Graś", unlockLevel: need ?? 999 };
+  }
   return PARTYPLAY_AVATARS.find((avatar) => avatar.id === id) ?? PARTYPLAY_AVATARS[0];
 }
 
 export function normalizePartyPlayAvatar(id: string | null | undefined) {
   return getPartyPlayAvatar(id).id;
+}
+
+/** Awatar do pokoju gry: gry znają tylko klasyczne awatary, więc „Mój Graś” zamienia się na pierwszy. */
+export function gameRoomAvatar(id: string | null | undefined) {
+  return isGrasAvatar(id) ? PARTYPLAY_AVATARS[0].id : normalizePartyPlayAvatar(id);
 }
 
 export function isPartyPlayAvatarUnlocked(
