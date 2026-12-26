@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { MenuIcon } from "@/components/nav-icons";
 
 // Rozwijane menu na telefonie: jedna niska belka, linki po dotknięciu ☰.
 export default function MobileMenu({ links, hideFrom = "sm:hidden" }: { links: { href: string; label: string; accent?: boolean }[]; hideFrom?: string }) {
@@ -18,9 +19,9 @@ export default function MobileMenu({ links, hideFrom = "sm:hidden" }: { links: {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Zamknij menu" : "Otwórz menu"}
-        className="grid h-9 w-9 place-items-center rounded-xl border border-white/12 bg-white/[.04] text-lg font-black text-white"
+        className="grid h-9 w-9 place-items-center rounded-xl border border-white/12 bg-white/[.04] text-white"
       >
-        {open ? "✕" : "☰"}
+        <MenuIcon open={open} size={20} />
       </button>
       {open && (
         <>
