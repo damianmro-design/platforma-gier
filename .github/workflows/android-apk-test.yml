@@ -38,8 +38,10 @@ jobs:
           mkdir -p build/policy-test
           javac --release 8 -d build/policy-test app/src/main/java/fun/zagraj/app/NavigationPolicy.java tests/NavigationPolicyTest.java
           java -cp build/policy-test fun.zagraj.app.NavigationPolicyTest
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Compile and lint
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Verify the test package
@@ -47,8 +49,8 @@ jobs:
           mkdir -p build/delivery
           cp app/build/outputs/apk/debug/app-debug.apk build/delivery/zaGRAj-Android-TV-test.apk
           cd build/delivery
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs zaGRAj-Android-TV-test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging zaGRAj-Android-TV-test.apk | tee apk-badging.txt
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose --print-certs zaGRAj-Android-TV-test.apk
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging zaGRAj-Android-TV-test.apk | tee apk-badging.txt
           grep -q "package: name='fun.zagraj.app.debug'" apk-badging.txt
           grep -q "launchable-activity:" apk-badging.txt
           grep -q "leanback-launchable-activity:" apk-badging.txt
