@@ -28,7 +28,7 @@ const CASES = [
   ["Jak grać na telewizorze?", "zakrecone-haslo", /zagraj\.fun\/tv/],
   ["zacięła się gra", null, /Odśwież/],
   ["czy muszę mieć konto", null, /nie jest potrzebne/],
-  ["zapomniałem hasła", null, /Google/],
+  ["zapomniałem hasła", null, /Nie pamiętasz hasła/],
   ["zapomniałam hasła do konta", "zakrecone-haslo", /Google/],
   ["ile to kosztuje?", null, /za darmo/],
   ["do czego są żetony", null, /sklepie/],

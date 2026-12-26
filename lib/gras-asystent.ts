@@ -279,20 +279,20 @@ const GENERAL: Qa[] = [
     keys: ["zapomnial hasl", "nie pamietam hasl", "reset hasl", "zmienic hasl", "zmiana hasl", "odzyskac hasl", "nie moge sie zalog", "nie moge zalog", "logowanie nie dzial", "odzyskac konto"],
     reply: {
       text: "Hasła do konta nie widzę i nie zmienię, na szczęście dla nas obu. Zrób tak:",
-      steps: ["Sprawdź, czy e-mail jest wpisany bez literówki.", "Konto założone przez Google? Kliknij „Zaloguj przez Google”.", "Konto jest nowe? Najpierw potwierdź adres linkiem z e-maila.", "Hasło przepadło? Napisz do zespołu z adresu, na który masz konto. Nigdy nie wysyłaj nam hasła."],
-      links: [{ label: "Logowanie", href: "/login" }, CONTACT],
+      steps: ["Sprawdź, czy e-mail jest wpisany bez literówki.", "Konto założone przez Google? Kliknij „Zaloguj przez Google”.", "Hasło przepadło? Kliknij „Nie pamiętasz hasła?”, a dostaniesz e-mail z linkiem do ustawienia nowego.", "Nie ma wiadomości? Zajrzyj do spamu, a potem napisz do zespołu. Nigdy nie wysyłaj nam hasła."],
+      links: [{ label: "Ustaw nowe hasło", href: "/nie-pamietam-hasla" }, { label: "Logowanie", href: "/login" }, CONTACT],
     },
   },
   {
     keys: ["nie przysz mail", "nie dosta mail", "mail nie przychodz", "potwierdz mail", "potwierdzen e-mail", "link aktywac", "aktywowac konto", "nie doszedl mail"],
     reply: {
-      text: "Po rejestracji wysyłamy link do potwierdzenia adresu. Zajrzyj do spamu i zakładki Oferty. Jeśli nic tam nie ma, sprawdź, czy adres był bez literówki, albo napisz do zespołu.",
+      text: "Zajrzyj do spamu i zakładki Oferty. Jeśli nic tam nie ma, sprawdź, czy adres był bez literówki, i spróbuj jeszcze raz. Nadal cisza? Napisz do zespołu.",
       links: [CONTACT],
     },
   },
   {
     keys: ["zalozyc konto", "rejestrac", "zarejestrowac", "nowe konto"],
-    reply: { text: "Podajesz nazwę, e-mail i hasło (co najmniej 8 znaków), a potem klikasz link w wiadomości. Możesz też wejść przez Google.", links: [{ label: "Załóż konto", href: "/rejestracja" }] },
+    reply: { text: "Podajesz e-mail i hasło (co najmniej 8 znaków). Możesz też wejść przez Google, wtedy hasła nie potrzebujesz.", links: [{ label: "Załóż konto", href: "/rejestracja" }] },
   },
   {
     keys: ["zmienic nazw", "zmienic nick", "zmiana nick", "zmienic imie", "zmian imien", "zmian nazw", "zmian awatar", "zmienic awatar", "zmienic avatar", "edytowac profil", "opis profil", "ustawic nastroj"],

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Gras, type GrasMood } from "@/components/gras";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { DAILY_NAME } from "@/lib/daily-name";
 
 type DailyState = {
   available: boolean;
@@ -69,6 +70,8 @@ export default function ZagadkaClient() {
   const [flash, setFlash] = useState<string | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [remindHour, setRemindHour] = useState(19);
 
   const call = useCallback(async (args: Record<string, unknown>, prev?: DailyState | null) => {
     const client = createPartyPlayAuthClient();
@@ -159,24 +162,38 @@ export default function ZagadkaClient() {
     const hearts = "❤️".repeat(Math.max(0, state.maxMistakes - state.mistakes)) + "🖤".repeat(Math.min(state.maxMistakes, state.mistakes));
     const line = state.solved ? `Rozwiązane · błędy: ${state.mistakes}/${state.maxMistakes}` : "Hasło mnie pokonało 😅";
     const streak = state.member && state.streak > 0 ? `\n🔥 Seria: ${state.streak} ${dniLabel(state.streak)}` : "";
-    return `zaGRAj · Zagadka dnia #${state.number}\n${hearts}\n${line}${streak}\nZagraj: zagraj.fun/zagadka`;
+    return `zaGRAj · ${DAILY_NAME} #${state.number}\n${hearts}\n${line}${streak}\nZagraj: zagraj.fun/zagadka`;
+  }
+
+  function resultImageUrl() {
+    if (!state) return "/zagadka/wynik";
+    const p = new URLSearchParams({ n: String(state.number), s: String(state.member ? state.streak : 0), m: String(state.mistakes), ok: state.solved ? "1" : "0" });
+    return `/zagadka/wynik?${p}`;
   }
 
   async function share() {
     const text = shareText();
+    setSharing(true);
     try {
-      if (navigator.share) {
-        await navigator.share({ text });
+      const blob = await (await fetch(resultImageUrl())).blob();
+      const file = new File([blob], `zagadka-${state?.number ?? ""}-seria.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text });
         return;
       }
-    } catch {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      await navigator.clipboard?.writeText(text).catch(() => {});
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Zamknięte okno udostępniania albo brak obrazka: nic nie robimy.
+    } finally {
+      setSharing(false);
+    }
   }
 
   if (status === "loading") return <div className="py-24 text-center text-zinc-400">Ładuję zagadkę…</div>;
@@ -190,7 +207,7 @@ export default function ZagadkaClient() {
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[.18em] text-violet-300">Zagadka dnia #{state.number}</p>
+          <p className="text-xs font-black uppercase tracking-[.18em] text-violet-300">{DAILY_NAME} #{state.number}</p>
           <h1 className="mt-1 text-3xl font-black sm:text-4xl">Odgadnij hasło</h1>
         </div>
         <div className="flex items-center gap-2">
@@ -329,7 +346,7 @@ export default function ZagadkaClient() {
           )}
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => void share()} className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3 font-black">
-              {copied ? "Skopiowano ✓" : "Pochwal się wynikiem"}
+              {sharing ? "Przygotowuję grafikę…" : copied ? "Grafika pobrana ✓" : "📸 Pochwal się na relacji"}
             </button>
             <Link href="/#gry" className="rounded-xl border border-white/15 px-6 py-3 font-black hover:bg-white/10">Zagraj w gry ze znajomymi</Link>
           </div>
@@ -353,6 +370,48 @@ export default function ZagadkaClient() {
           {friends.length === 1 && <p className="mt-3 text-sm text-zinc-500">Zaproś znajomych, żeby rywalizować codziennie.</p>}
         </section>
       )}
+      <section className="mt-6 rounded-3xl border border-white/8 bg-white/[.03] p-5">
+        <h2 className="text-lg font-black">📅 Codzienne przypomnienie</h2>
+        <p className="mt-1 text-sm text-zinc-400">Dodaj do kalendarza wydarzenie powtarzane codziennie, żeby nie przerwać serii.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <label className="text-sm font-bold text-zinc-300" htmlFor="remind-hour">Godzina</label>
+          <select
+            id="remind-hour"
+            value={remindHour}
+            onChange={(e) => setRemindHour(Number(e.target.value))}
+            className="rounded-xl border border-white/15 bg-[#0b0a1c] px-3 py-2.5 font-bold"
+          >
+            {[7, 8, 9, 12, 15, 18, 19, 20, 21, 22].map((h) => (
+              <option key={h} value={h}>{h}:00</option>
+            ))}
+          </select>
+          <a href={`/zagadka/przypomnienie?h=${remindHour}`} className="rounded-xl bg-white/10 px-4 py-2.5 text-sm font-black hover:bg-white/15">
+            iPhone / Outlook
+          </a>
+          <a
+            href={googleCalendarUrl(remindHour)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-white/10 px-4 py-2.5 text-sm font-black hover:bg-white/15"
+          >
+            Kalendarz Google
+          </a>
+        </div>
+      </section>
     </div>
   );
+}
+
+function googleCalendarUrl(hour: number) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).replaceAll("-", "");
+  const hh = String(hour).padStart(2, "0");
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `🔥 ${DAILY_NAME} na zaGRAj`,
+    dates: `${day}T${hh}0000/${day}T${hh}1000`,
+    ctz: "Europe/Warsaw",
+    recur: "RRULE:FREQ=DAILY",
+    details: "Nowe hasło czeka. Nie przerwij serii! https://www.zagraj.fun/zagadka",
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
 }
