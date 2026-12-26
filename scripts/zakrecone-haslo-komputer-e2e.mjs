@@ -8,16 +8,6 @@ const errors = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, baseURL });
   page.on("pageerror", (error) => errors.push(error.message));
-  for (const [label, url, w, h] of [["HOMEDESK", "/", 1440, 900], ["GAMEDESK", "/gry/zakrecone-haslo", 1440, 900], ["GAMEMOB", "/gry/pod-przykrywka", 390, 844]]) {
-    const shotPage = await browser.newPage({ viewport: { width: w, height: h }, baseURL });
-    await shotPage.goto(url);
-    await shotPage.waitForTimeout(1500);
-    await shotPage.mouse.wheel(0, 1600);
-    await shotPage.waitForTimeout(800);
-    const shot = await shotPage.screenshot({ type: "jpeg", quality: 50 });
-    console.log(label + ":" + shot.toString("base64"));
-    await shotPage.close();
-  }
   await page.goto("/gry/zakrecone-haslo");
   await page.getByRole("button", { name: "💻 Graj na tym komputerze →" }).click();
   await page.waitForURL(/\/komputer\/[A-Z0-9]{4}$/, { timeout: 30000 });
