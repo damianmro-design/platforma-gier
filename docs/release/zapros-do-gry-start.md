@@ -61,4 +61,8 @@ Zostawić tak co najmniej na dzień.
 - Nie usuwać tabel ani wpisów w rejestrach nagród.
 
 ## Pierwsze dni
-Codziennie `/admin/polecenia`: nieudane rozliczenia, ostrzeżenia, liczba oczekujących na e-mail. Harmonogram: `cron.job_run_details`.
+Codziennie `/admin/polecenia`: nieudane rozliczenia, ostrzeżenia, liczba oczekujących na e-mail i sekcja Monitoring programu. Harmonogram: `cron.job_run_details`.
+- W pierwszym dniu bez blokady: sprawdzić, czy nowe, potwierdzone polecenia otrzymują nagrody; przy kolejce ponad 1 h sprawdzić wykonania harmonogramu i przyczyny błędów, nie włączać blokady przed wyjaśnieniem.
+- Obserwować liczbę poleceń i nagród w ostatnich 24 h oraz maksimum nowych poleceń jednego gracza. Wysoka wartość nie jest dowodem oszustwa i nie skutkuje automatyczną blokadą.
+- Porównywać odrzucone aliasy w kolejnych odczytach; liczba jest zbiorcza i obejmuje aktualnie istniejące rekordy, nie pełną historię usuniętych kont.
+- Jeśli rozliczenie nie działa, nie ponawiać w pętli. Skorzystać z istniejącego ręcznego ponowienia z uzasadnieniem po zweryfikowaniu przyczyny.

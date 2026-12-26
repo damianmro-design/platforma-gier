@@ -39,6 +39,8 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Zbiorczą migrację generuje `node scripts/build-referral-sql.mjs`; test pilnuje zgodności.
 
 ## Testy
+- Test poprzedniego zabezpieczenia z prawdziwym Supabase Auth [CI #51984379784](https://github.com/damianmro-design/platforma-gier/actions/runs/51984379784) zaliczony.
+- Monitoring zbiorczy w `/admin/polecenia`: nowe polecenia, aktywni polecający, maksimum na jednego polecającego i nagrody w ostatnich 24 h, odrzucone aliasy oraz potwierdzone polecenia czekające dłużej niż godzinę. Nie oznacza automatycznie nadużycia, nie zapisuje dodatkowych danych i nie blokuje kont. Test SQL [#51985457584](https://github.com/damianmro-design/platforma-gier/actions/runs/51985457584) zaliczony.
 - `npm run test:beta`, `npm run build`: jak w CI.
 - SQL: `bash scripts/referral-sql-check.sh` na pustej lokalnej bazie (PGHOST=127.0.0.1). Obejmuje role, retry i backoff, 8 prób, awarie, legacy, usuwanie kont, bramkę Polowania i równoległe połączenia.
 - Przeglądarka z podstawionym API: panel administratora 375 i 1280 px, panel gracza 375/390/430 px, komunikat TV.
