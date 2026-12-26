@@ -48,7 +48,7 @@ function Notice() {
     <div role="alert" className="fixed inset-x-3 top-3 z-[60] mx-auto flex max-w-xl items-start gap-3 rounded-2xl border border-amber-400/30 bg-[#1a1306]/95 px-4 py-3 text-sm font-bold leading-6 text-amber-100 shadow-2xl backdrop-blur">
       <span className="flex-1">
         {message}
-        {action && <Link href={action.href} className="mt-2 block w-fit rounded-xl bg-amber-300 px-4 py-2 text-zinc-950">{action.label}</Link>}
+        {action && <Link href={action.href} className="mt-2 block w-fit rounded-xl bg-amber-300 px-4 py-2 !text-zinc-950">{action.label}</Link>}
       </span>
       <button
         type="button"
