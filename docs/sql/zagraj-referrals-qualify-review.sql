@@ -16,17 +16,17 @@ declare r public.zagraj_referrals%rowtype; p public.zagraj_game_access_policy%ro
 begin
  select * into p from public.zagraj_game_access_policy where singleton for share;
  if not found or not p.capture_enabled or not p.rewards_enabled then return 'disabled'; end if;
+ -- Wspólna kolejność: policy -> reward batch -> referral row -> keys/tokens. Jedna transakcja może rozliczać wiele poleceń.
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_batch',0));
  select * into r from public.zagraj_referrals where referred_id=p_referred for update;
  if not found then return 'missing'; end if;
  if r.status='rewarded' then return 'already_rewarded'; end if;
  if r.status='rejected' then return 'rejected'; end if;
  if not exists(select 1 from auth.users where id=p_referred and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'not_confirmed'; end if;
  if not exists(select 1 from auth.users where id=r.referrer_id and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then return 'referrer_ineligible'; end if;
- -- Serializacja sprawdzania tej samej skrzynki. Nie zapisujemy adresu ani jego skrótu.
+ -- Wszystkie ścieżki rozliczania mają wspólną blokadę, także dla tej samej skrzynki.
+ -- Nie zapisujemy adresu ani jego skrótu.
  select public.zagraj_mailbox(email) into v_mailbox from auth.users where id=p_referred;
- if v_mailbox is not null then
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_mailbox:'||v_mailbox,0));
- end if;
  -- Gdy dwa aliasy potwierdzono przed uruchomieniem workera, uprawnienie do nagrody
  -- zachowuje pierwsze potwierdzone konto (remisy: czas utworzenia i id).
  -- Konto polecającego oraz skrzynka już nagrodzona zawsze wykluczają nową nagrodę.
