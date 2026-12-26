@@ -131,8 +131,8 @@ export default function PrivacyPage() {
           w ustawieniach czatu. Nie pokazujemy godziny ostatniej aktywności.
         </p>
         <p>
-          Domyślnie nikt nie może napisać do użytkownika, dopóki ten sam nie włączy
-          odbierania wiadomości. Wiadomości widzą wyłącznie uczestnicy rozmowy.
+          Domyślnie mogą do Ciebie pisać tylko znajomi. Możesz to zmienić
+          w ustawieniach czatu. Wiadomości widzą wyłącznie uczestnicy rozmowy.
           Administrator nie czyta prywatnych rozmów, z wyjątkiem treści, które
           użytkownik sam zgłosi jako naruszenie. Wiadomości nie są szyfrowane
           end-to-end.
