@@ -93,6 +93,7 @@ export function Stage({ children, rightInset = 0 }: { children: ReactNode; right
     <main className={styles.screen} style={rightInset ? { right: rightInset } : undefined}>
       <div
         className={styles.stage}
+        data-tv-stage
         style={{
           transform: `translate(-50%, -50%) scale(${scale})`,
           visibility: scale ? "visible" : "hidden",
