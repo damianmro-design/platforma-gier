@@ -62,8 +62,12 @@ export function GrasSection() {
               Ja prowadzę. Wy się bawicie.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-7 text-zinc-400">
-              Graś to gospodarz zaGRAj. W części gier prowadzi rozgrywkę za was, więc nikt nie musi siedzieć z boku, a w pozostałych komentuje każdą rundę. Do każdej gry przebiera się w jej strój.
+              Graś to gospodarz zaGRAj. W części gier prowadzi rozgrywkę za was, więc nikt nie musi siedzieć z boku, a w pozostałych komentuje każdą rundę. Do każdej gry przebiera się w jej strój. Nie znacie zasad albo coś nie działa? Napiszcie do niego.
             </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/wiadomosci/gras" className="inline-flex min-h-12 items-center rounded-2xl bg-violet-600 px-5 text-sm font-black text-white transition hover:bg-violet-500">💬 Zapytaj Grasia</Link>
+              <Link href="/gracz/gras" className="inline-flex min-h-12 items-center rounded-2xl border border-white/15 px-5 text-sm font-black transition hover:bg-white/10">Zobacz profil</Link>
+            </div>
           </div>
           <ul className="grid grid-cols-3 gap-3 sm:gap-4">
             {ROSTER.map((item) => (

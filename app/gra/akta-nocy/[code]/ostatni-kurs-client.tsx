@@ -1277,6 +1277,7 @@ function Header({ code, phase, host = false }: { code: string; phase: string; ho
     <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
       <div><span className="text-[11px] font-black uppercase tracking-[.25em] text-amber-300/85">{host ? "OSTATNI KURS · EKRAN PROWADZĄCEGO" : "AKTA NOCY · OSTATNI KURS"}</span><strong className="mt-1 block text-sm text-slate-300">{phase}</strong></div>
       <div className="rounded-xl border border-white/8 bg-white/[.025] px-4 py-3"><small className="mr-2 text-slate-400">POKÓJ</small><strong className="tracking-[.18em]">{code}</strong></div>
+      <button type="button" onClick={() => window.dispatchEvent(new Event("zagraj:gras"))} aria-label="Zapytaj Grasia o pomoc" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-amber-200/20 bg-amber-200/10 text-xl font-black text-amber-100">?</button>
     </header>
   );
 }
