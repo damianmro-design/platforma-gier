@@ -1,10 +1,10 @@
-// Po `next build` dokleja do plików strony funkcje, których nie znają starsze telewizory
+// Podczas `next build` (compiler.runAfterProductionCompile, przed spakowaniem plików przez Vercel) dokleja do plików strony funkcje, których nie znają starsze telewizory
 // (Samsung do 2022 r.). Bez nich Next pokazuje tam pusty ekran. Zwykły <script> nie wystarcza,
 // bo pliki strony są "async" i potrafią ruszyć przed nim.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
-const DIR = ".next/static/chunks";
 const MARK = "/*starsze-telewizory*/";
 const SHIM = `${MARK}typeof globalThis==="undefined"&&(self.globalThis=self);`;
 // ES5, wykonywane raz, tuż przed startem aplikacji.
@@ -32,14 +32,21 @@ if(!w.AbortController){var S=function(){this.aborted=false;this.l=[]};S.prototyp
 })(window);
 `;
 
-let runtimes = 0;
-for (const file of readdirSync(DIR, { recursive: true })) {
-  if (!String(file).endsWith(".js")) continue;
-  const target = path.join(DIR, String(file));
-  const code = readFileSync(target, "utf8");
-  if (code.startsWith(MARK)) continue;
-  const runtime = path.basename(target).startsWith("turbopack-");
-  if (runtime) runtimes += 1;
-  writeFileSync(target, SHIM + (runtime ? POLYFILLS : "") + code);
+// Nazwy plików zależą od doklejanego kodu, więc po jego zmianie przeglądarki nie użyją starych kopii.
+export const legacyHashSalt = createHash("sha256").update(SHIM + POLYFILLS).digest("hex").slice(0, 12);
+
+export function addLegacySupport(distDir) {
+  // Lokalnie static/chunks, na Vercel static/immutable/chunks.
+  const dir = path.join(distDir, "static");
+  let runtimes = 0;
+  for (const file of readdirSync(dir, { recursive: true })) {
+    if (!/(^|[\\/])chunks[\\/].*\.js$/.test(String(file))) continue;
+    const target = path.join(dir, String(file));
+    const code = readFileSync(target, "utf8");
+    if (code.startsWith(MARK)) continue;
+    const runtime = path.basename(target).startsWith("turbopack-");
+    if (runtime) runtimes += 1;
+    writeFileSync(target, SHIM + (runtime ? POLYFILLS : "") + code);
+  }
+  if (!runtimes) throw new Error("Nie znaleziono pliku startowego turbopack-*.js: starsze telewizory zobaczą pusty ekran.");
 }
-if (!runtimes) throw new Error("Nie znaleziono pliku startowego turbopack-*.js: starsze telewizory zobaczą pusty ekran.");

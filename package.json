@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/legacy-browsers.mjs",
+    "build": "next build",
     "start": "next start",
     "beta:preflight": "node scripts/check-free-beta-readiness.mjs",
     "test:beta": "node --test scripts/tests/*.test.mjs"

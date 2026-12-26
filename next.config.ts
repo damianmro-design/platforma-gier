@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+// @ts-expect-error zwykły skrypt bez opisu typów
+import { addLegacySupport, legacyHashSalt } from "./scripts/legacy-browsers.mjs";
 
 // Low-risk baseline headers. Do not restrict the microphone: Floor Party uses voice input.
 // A full Content-Security-Policy needs a separate asset/third-party inventory.
@@ -19,6 +21,9 @@ if (process.env.VERCEL_GIT_COMMIT_REF === "feature/zagadaj" ||
   throw new Error("zaGADAj deployment suspended pending isolated database review");
 }
 const nextConfig: NextConfig = {
+  // Starsze telewizory: package.json (browserslist) + brakujące funkcje.
+  outputHashSalt: legacyHashSalt,
+  compiler: { runAfterProductionCompile: async ({ distDir }) => addLegacySupport(distDir) },
   // Nowe nazwy gier (stare nazwy są zastrzeżonymi znakami towarowymi innych firm).
   async redirects() {
     return [
