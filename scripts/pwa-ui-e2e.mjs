@@ -191,13 +191,29 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
       const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
       const roomPath = "/pilot/PWTX?kod=1";
       let mutations = 0;
+      let mockReads = 0;
       try {
-        await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { configurable: true, value: true }));
-        // A fake room, no POST, no database, no QR key.
-        await context.route(base + "/api/pilot/PWTX", async route => {
-          if (route.request().method() !== "GET") { mutations++; return route.abort(); }
-          return route.fulfill({ json: { status: "lobby", game: null } });
+        // Mock this one resource at the client's fetch boundary. WebKit may
+        // route requests through a registered service worker without exposing
+        // them to Playwright's network routing, so do not depend on route.fulfill.
+        await context.exposeBinding("__recordPilotRequest", (_source, method) => {
+          if (method === "GET") mockReads++;
+          else mutations++;
         });
+        await context.addInitScript(() => {
+          Object.defineProperty(navigator, "standalone", { configurable: true, value: true });
+          const originalFetch = window.fetch.bind(window);
+          window.fetch = async (input, init) => {
+            const url = new URL(input instanceof Request ? input.url : input, location.href);
+            if (url.origin !== location.origin || url.pathname !== "/api/pilot/PWTX") return originalFetch(input, init);
+            const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+            await window.__recordPilotRequest(method);
+            if (method !== "GET") throw new Error("Fake pilot is read-only");
+            return new Response(JSON.stringify({ status: "lobby", game: null }), { headers: { "Content-Type": "application/json" } });
+          };
+        });
+        // Defense in depth: no real request for this fictitious room.
+        await context.route(base + "/api/pilot/PWTX", route => route.abort());
         const page = await context.newPage();
         const nav = page.getByRole("navigation", { name: "Nawigacja aplikacji" });
         const back = nav.getByRole("button", { name: "Wstecz", exact: true });
@@ -207,7 +223,14 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
         await page.goto(base + "/gry/zakrecone-haslo", { waitUntil: "domcontentloaded" });
         await back.waitFor();
         await page.goto(base + roomPath, { waitUntil: "domcontentloaded" });
-        await page.getByRole("heading", { name: "Kto dziś gra?" }).waitFor();
+        try {
+          await page.getByRole("heading", { name: "Kto dziś gra?" }).waitFor();
+        } catch (error) {
+          console.error("Pilot fixture:", { mockReads, mutations, body: (await page.locator("body").innerText()).slice(0, 400) });
+          await page.screenshot({ path: out + "/" + label + "-pilot-failed.png" });
+          throw error;
+        }
+        assert.ok(mockReads > 0, "Pilot read-only fixture was used");
         await back.waitFor();
         const geometry = await page.evaluate(() => {
           const nav = document.querySelector(".pwa-navigation").getBoundingClientRect();
