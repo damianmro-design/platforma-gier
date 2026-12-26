@@ -9,6 +9,7 @@ const SVG_PROPS = {
   width: "100%",
   height: "100%",
   preserveAspectRatio: "xMidYMid slice",
+  "data-artwork": "true",
   "aria-hidden": true,
   focusable: false,
 } as const;
