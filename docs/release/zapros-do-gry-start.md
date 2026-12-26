@@ -45,8 +45,8 @@ Bazy: **konta** = `ggxfccvrswbnxfuavnht`, **pokoje** = `glcjetxskjnlbeegirln`.
 Zostawić tak co najmniej na dzień.
 
 ## 3. Blokada
-1. Vercel: `SUPABASE_ROOM_CREATE_SECRET_KEY` (klucz bazy pokojów) i `ZAGRAJ_ROOM_CREATION_MODE=server-only`.
-2. Pokoje: `supabase/staged-restrict-room-creation-to-server.sql`, zgodnie z `room-create-gateway.md`. Najpierw pierwsza transakcyjna część (GRANT), wdrożenie, test pokoju, dopiero potem REVOKE.
+1. Vercel: przygotować `SUPABASE_ROOM_CREATE_SECRET_KEY` (klucz bazy pokojów), zweryfikować konfigurację; pozostawić dotychczasowy tryb do wykonania GRANT w kroku 3.2.
+2. Pokoje: **nie wykonywać całego** `supabase/staged-restrict-room-creation-to-server.sql` naraz. Ten starszy plik łączy GRANT i REVOKE w jednej transakcji. Zastosować dopiero po osobnej zgodzie poniższe dwa etapy, zgodnie z [procedurą rozdzieloną](room-create-gateway.md#rozdzielona-aktywacja-dla-programu-poleceń): najpierw GRANT przy dotychczasowym trybie, potem tryb server-only i wdrożenie, test pokoju, dopiero potem REVOKE.
 3. Konta: `docs/sql/zagraj-referrals-external-gate-review.sql` (Polowanie).
 4. Konta: `update public.zagraj_game_access_policy set hosting_gate_enabled=true;`
 5. Vercel: `ZAGRAJ_REFERRAL_HOST_GATE_ENABLED=1`, wdrożyć ponownie.

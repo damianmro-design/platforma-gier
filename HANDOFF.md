@@ -4,7 +4,7 @@ Aktualizacja: 26.12.2026. Gałąź: `feature/referral-program-v1`. Ostatni commi
 Nic nie jest wdrożone: migracja nieuruchomiona, wszystkie flagi wyłączone, `main` nietknięty.
 
 ## Aktualny etap
-A (audyt) i B (panel administratora) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. E: synchronizacja z `main` do fd8d5109, kompilacja i testy izolowane zaliczone. Dalej: decyzje właściciela i etapowe przygotowanie do startu; bez zgody żadnych zmian produkcyjnych.
+A (audyt) i B (panel administratora) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. E: synchronizacja z `main` do fd8d5109, kompilacja i testy izolowane zaliczone. F: właściciel zaliczył 6 testów panelu gracza na fizycznym iPhonie w izolowanym podglądzie. Dalej: decyzje właściciela i etapowe przygotowanie do startu; bez zgody żadnych zmian produkcyjnych.
 
 ## Zasady zatwierdzone przez właściciela (26.12.2026)
 - Gość bez konta: 3 rozgrywki w dowolne gry. Dołączanie do cudzej gry zawsze bez limitu.
@@ -39,6 +39,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Zbiorczą migrację generuje `node scripts/build-referral-sql.mjs`; test pilnuje zgodności.
 
 ## Testy
+- 26.12.2026: właściciel potwierdził 6/6 testów na fizycznym iPhonie: kopiowanie linku, natywne udostępnianie iOS, wyświetlenie QR, wybór i potwierdzenie 3 gier, użycie 1 Klucza oraz oznaczenie nagrody jako przeczytanej. Podgląd statyczny z fikcyjnym stanem, bez API, Auth i bazy; [commit podglądu](https://github.com/damianmro-design/platforma-gier/commit/dd218681c9dd4a6483b26bd1e75280ab99b6a6d8). Nie scalać gałęzi `preview-referral-iphone-20261226`. Nie potwierdzono skanowania QR drugim urządzeniem, logowania Google, prawdziwego panelu administratora ani produkcyjnego rozliczenia.
 - Synchronizacja z `main`: 46 commitów, 87 zmienionych/nowych plików po stronie main, 10 plików wspólnych scalonych bez konfliktów, wszystkie pliki gałęzi zachowane. [Commit integracyjny 4971405](https://github.com/damianmro-design/platforma-gier/commit/4971405e675f5f230023680d0c780686d09261f2). [Build](https://github.com/damianmro-design/platforma-gier/actions/runs/51986170108) i [test UI](https://github.com/damianmro-design/platforma-gier/actions/runs/51986169914) zaliczone po synchronizacji.
 - Test poprzedniego zabezpieczenia z prawdziwym Supabase Auth [CI #51984379784](https://github.com/damianmro-design/platforma-gier/actions/runs/51984379784) zaliczony.
 - Monitoring zbiorczy w `/admin/polecenia`: nowe polecenia, aktywni polecający, maksimum na jednego polecającego i nagrody w ostatnich 24 h, odrzucone aliasy oraz potwierdzone polecenia czekające dłużej niż godzinę. Nie oznacza automatycznie nadużycia, nie zapisuje dodatkowych danych i nie blokuje kont. Test SQL [#51985457584](https://github.com/damianmro-design/platforma-gier/actions/runs/51985457584) zaliczony.
@@ -71,7 +72,7 @@ Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasł
 ## Następne zadania
 - Czekamy na dzień startu od właściciela. Plan: `docs/release/zapros-do-gry-start.md`.
 - Przy backfillu zapisać jedną zatwierdzoną granicę czasu (początek dnia startu w Europe/Warsaw) i jedną listę gier; próba i naliczenie używają tych samych parametrów. Nie zastępować ich `now()`.
-- Panel administratora: scenariusze zmiany konta, wylogowania, spóźnionej odpowiedzi i wyłączenia flagi zaliczone w izolowanym Chromium. Pozostaje test ręczny właściciela na podglądzie przed aktywacją produkcyjną.
+- Panel administratora: scenariusze zmiany konta, wylogowania, spóźnionej odpowiedzi i wyłączenia flagi zaliczone w izolowanym Chromium. Właściciel zaliczył wyłącznie statyczny podgląd gracza; pozostaje ręczny test administratora na izolowanym środowisku z odpowiednią sesją przed aktywacją produkcyjną.
 
 ## Kolejność aktywacji (po zgodzie)
 Zobacz `docs/release/zapros-do-gry-start.md`.

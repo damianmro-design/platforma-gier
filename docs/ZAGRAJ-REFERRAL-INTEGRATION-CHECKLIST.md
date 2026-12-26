@@ -10,10 +10,12 @@ Stan: 26.12.2026. **Brak zgody na wdrożenie produkcyjne.** Gałąź: `feature/r
 - [x] Strony poleceń gracza i administratora na danych syntetycznych, 375/390/430 px, przełączniki, zmiana konta, kopiowanie, podstawione API udostępniania, obraz QR, wybór gry: [CI](https://github.com/damianmro-design/platforma-gier/actions/runs/51986169914).
 - [x] Aktualny `main` (fd8d5109) włączony do gałęzi poleceń bez konfliktów, bez zmian na `main`. Testy `npm ci`, `test:beta`, zabezpieczenia kopii, `next build`, test HTTP: [CI](https://github.com/damianmro-design/platforma-gier/actions/runs/51986170108). Nie twierdzimy, że wykonano osobny lint (brak skryptu lint w package.json).
 
+- [x] Fizyczny iPhone: właściciel potwierdził 6/6 testów (kopiowanie, natywne udostępnianie iOS, wyświetlenie QR, 3 gry, 1 Klucz, przeczytanie powiadomienia), statyczny podgląd bez API i bazy. [Commit podglądu](https://github.com/damianmro-design/platforma-gier/commit/dd218681c9dd4a6483b26bd1e75280ab99b6a6d8).
+
 ## Do potwierdzenia przed jakąkolwiek aktywacją produkcyjną
 - [ ] Właściciel zatwierdza dokładny dzień startu, granicę dostępu historycznego i ostateczne zasady atrybucji; pozostałe decyzje: nagroda dla poleconego i hasło.
 - [ ] Właściciel zatwierdza treści regulaminowe/prywatności oraz wersję podglądową.
-- [ ] Test podglądu: prawdziwy iPhone (skan QR, kopiowanie, rzeczywiste natywne udostępnianie), rzeczywisty ekran logowania Google, sprawdzenie kafla profilu przy wyłączonej/niedostępnej funkcji.
+- [ ] Pozostałe testy: skan QR drugim urządzeniem (wyświetlenie zaliczone), rzeczywisty ekran logowania Google, ręczny panel administratora z izolowaną sesją oraz kafel profilu przy wyłączonej/niedostępnej funkcji.
 - [ ] Zgoda na etapowe scalenie aplikacji i Polowania; obie bazy pozostają bez zmian, flagi wyłączone.
 - [ ] Zatwierdzona kopia obu baz i sprawdzone odtworzenie w izolacji.
 - [ ] Po zatwierdzonej instalacji migracji osobna próba bez nadawania dostępu (legacy dry-run): konkretna data, lista gier, liczba brakujących uprawnień, osobna zgoda na zapis.

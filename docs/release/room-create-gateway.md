@@ -51,3 +51,30 @@ Jeżeli brakuje sekretu na serwerze, dopiero po przywróceniu RPC przełączyć 
 ## Odrębne zagadnienie
 
 Dłuższe kody z PR #22 i ograniczanie ich zgadywania pozostają osobnym zadaniem. Na bazie nadal generowane są stare kody 4-znakowe do czasu spełnienia gate backupu, staging i deploy.
+
+## Rozdzielona aktywacja dla programu poleceń
+
+**Wyłącznie plan; nie wykonywać bez zgody właściciela, zaszyfrowanego backupu obu baz, potwierdzonego odtworzenia i kontroli aktualnych uprawnień.** Dla tego rolloutu niniejsza sekcja zastępuje instrukcję jednorazowego uruchomienia pliku SQL powyżej. Starszy plik zawiera obie operacje w jednej transakcji i nie jest bezpieczną kolejnością dla tego wdrożenia.
+
+1. Zapisać aktualne ACL obu funkcji i schematu `app_private` oraz sprawdzić, czy sekret serwera dotyczy bazy pokojów. Przy wciąż publicznym trybie wykonać sam GRANT:
+
+```sql
+BEGIN;
+GRANT USAGE ON SCHEMA app_private TO service_role;
+GRANT EXECUTE ON FUNCTION app_private.create_platform_room_internal(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.create_platform_room(text) TO service_role;
+COMMIT;
+```
+
+2. Sprawdzić GRANT i brak zmian dotychczasowych uprawnień klientów. Dopiero wtedy przełączyć Vercel na `server-only`, wdrożyć kod i sprawdzić tworzenie pokojów we wszystkich zintegrowanych grach oraz tryb TV, dołączanie i odzyskiwanie. Jeśli test nie przejdzie, zatrzymać rollout i przywrócić poprzedni tryb; nie wykonywać REVOKE.
+3. Po odrębnej zgodzie i zaliczonych testach:
+
+```sql
+BEGIN;
+REVOKE EXECUTE ON FUNCTION public.create_platform_room(text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION app_private.create_platform_room_internal(text) FROM PUBLIC, anon, authenticated;
+-- Przed COMMIT sprawdzić: anon=false, authenticated=false, service_role=true dla obu funkcji.
+-- Jeśli warunek nie jest spełniony, ROLLBACK zamiast COMMIT.
+```
+
+W tej samej sesji zatwierdzić COMMIT dopiero po kontroli; w przeciwnym razie ROLLBACK. Sprawdzić rzeczywiste RPC klienta i testy tworzenia, dołączania i odzyskiwania. W razie problemu odtworzyć dokładne zapisane ACL, następnie ewentualnie przywrócić tryb public; nie resetować uprawnień innych funkcji. Flagi nagród i dostępu to niezależne przełączniki.
