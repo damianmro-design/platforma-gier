@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
+import { createServer, request as httpRequest } from "node:http";
 import { chromium, webkit } from "playwright";
 
 // This suite is deliberately incapable of targeting a remote deployment.
@@ -19,16 +20,53 @@ async function ready() {
 }
 await ready();
 
-async function safeContext(browser, options = {}) {
+async function safeContext(browser, options = {}, origin = base) {
   const context = await browser.newContext(options);
   // No logins, rooms, external game navigation or analytics. This suite is read-only.
   await context.route("**/*", route => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin !== base || !["GET", "HEAD"].includes(request.method())) return route.abort();
+    if (url.origin !== origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
     return route.continue();
   });
   return context;
+}
+
+// Browser offline emulation may not disconnect a service worker's own fetch.
+// Use a loopback-only proxy which can drop real TCP connections instead.
+async function disconnectableProxy() {
+  let disconnected = false;
+  const server = createServer((req, res) => {
+    if (disconnected) { req.socket.destroy(); return; }
+    if (!["GET", "HEAD"].includes(req.method) || !req.url?.startsWith("/") || req.url.startsWith("//")) {
+      res.writeHead(405); res.end(); return;
+    }
+    const target = new URL(req.url, base);
+    if (target.origin !== base) { res.writeHead(403); res.end(); return; }
+    const upstream = httpRequest(target, { method: req.method, headers: { ...req.headers, host: target.host } }, response => {
+      res.writeHead(response.statusCode, response.headers);
+      response.pipe(res);
+    });
+    upstream.on("error", () => res.destroy());
+    req.on("aborted", () => upstream.destroy());
+    res.on("close", () => upstream.destroy());
+    upstream.end();
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  return {
+    origin: "http://127.0.0.1:" + server.address().port,
+    disconnect() { disconnected = true; server.closeAllConnections(); },
+    reconnect() { disconnected = false; },
+    async close() {
+      await new Promise((resolve, reject) => {
+        server.close(error => error ? reject(error) : resolve());
+        server.closeAllConnections();
+      });
+    },
+  };
 }
 
 const failures = [];
@@ -42,8 +80,8 @@ async function scenario(label, run) {
   }
 }
 
-async function guide(page) {
-  const response = await page.goto(base + "/aplikacja", { waitUntil: "domcontentloaded" });
+async function guide(page, origin = base) {
+  const response = await page.goto(origin + "/aplikacja", { waitUntil: "domcontentloaded" });
   assert.equal(response.status(), 200);
   await page.getByRole("heading", { name: "zaGRAj zawsze pod ręką." }).waitFor();
   await page.getByRole("heading", { name: "iPhone i iPad" }).waitFor();
@@ -106,10 +144,12 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
 
     if (label === "chromium") {
       await scenario("Chromium real service worker, simulated install prompt and offline root", async () => {
-        const context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true });
+        const proxy = await disconnectableProxy();
+        let context;
         try {
+          context = await safeContext(browser, { viewport: profiles[1], isMobile: true, hasTouch: true }, proxy.origin);
           const page = await context.newPage();
-          await guide(page);
+          await guide(page, proxy.origin);
           await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration("/"))?.active));
           // Browser installation UI itself is not automatable: exercise the page's actual event handler.
           await page.evaluate(() => {
@@ -127,19 +167,23 @@ for (const [label, engine] of [["chromium", chromium], ["webkit", webkit]]) {
           await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
           await page.getByText("Aplikacja została zainstalowana. Otwórz ją z ekranu głównego.", { exact: true }).waitFor();
 
-          await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+          await page.goto(proxy.origin + "/", { waitUntil: "domcontentloaded" });
           await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
           assert.deepEqual(await page.evaluate(() => caches.keys()), []);
-          await context.setOffline(true);
+          proxy.disconnect();
           try {
             const response = await page.reload({ waitUntil: "domcontentloaded" });
             assert.equal(response.status(), 503);
+            assert.equal(response.fromServiceWorker(), true);
             await page.getByRole("heading", { name: "Brak połączenia z internetem" }).waitFor();
-          } finally { await context.setOffline(false); }
+          } finally { proxy.reconnect(); }
           const recovered = await page.reload({ waitUntil: "domcontentloaded" });
           assert.equal(recovered.status(), 200);
           await page.getByRole("link", { name: "Zainstaluj na telefonie" }).first().waitFor();
-        } finally { await context.close(); }
+        } finally {
+          if (context) await context.close();
+          await proxy.close();
+        }
       });
 
       for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
