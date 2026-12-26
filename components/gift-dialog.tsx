@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { giftIcon, shopErrorMessage, type ShopState } from "@/lib/zagraj-shop";
+import GiftArt from "@/components/gift-art";
+import { shopErrorMessage, type ShopState } from "@/lib/zagraj-shop";
 
 /** Okno wyboru prezentu dla innego gracza. */
 export default function GiftDialog({ recipientId, recipientName, onClose, onSent }: { recipientId: string; recipientName: string; onClose: () => void; onSent: () => void }) {
@@ -55,7 +56,7 @@ export default function GiftDialog({ recipientId, recipientName, onClose, onSent
             return (
               <button key={item.id} type="button" disabled={!affordable} aria-pressed={on} onClick={() => setPicked(item.id)}
                 className={"rounded-2xl border p-2 text-center transition disabled:opacity-40 " + (on ? "border-violet-400 bg-violet-500/25" : "border-white/10 bg-white/[.03] hover:bg-white/[.07]")}>
-                <span className="block text-3xl" aria-hidden="true">{giftIcon(item.id)}</span>
+                <GiftArt id={item.id} size={52} className="mx-auto block" />
                 <span className="block text-xs font-bold">{item.name}</span>
                 <span className="block text-[11px] text-amber-200">{item.price} Ż</span>
               </button>
