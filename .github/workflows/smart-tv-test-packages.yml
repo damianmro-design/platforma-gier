@@ -1,0 +1,72 @@
+name: LG webOS and Samsung Tizen test packages
+on:
+  push:
+    branches: [feature/tizen-webos-test]
+    paths:
+      - 'native/smart-tv/**'
+      - '.github/workflows/smart-tv-test-packages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-tv-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: native/smart-tv
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check both launchers
+        run: |
+          node tests/launcher.test.cjs
+          python3 tests/validate.py
+      - name: Prepare Samsung source (not signed WGT)
+        run: |
+          mkdir -p delivery/samsung
+          zip -r delivery/samsung/zaGRAj-Samsung-Tizen-source.zip tizen README.md
+          cd delivery/samsung
+          sha256sum zaGRAj-Samsung-Tizen-source.zip > SHA256SUMS.txt
+          unzip -t zaGRAj-Samsung-Tizen-source.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zaGRAj-Samsung-Tizen-source
+          path: native/smart-tv/delivery/samsung/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install official webOS CLI
+        run: |
+          npm install -g @webos-tools/cli@3.2.6
+          ares -V
+          ares-config --profile tv
+      - name: Package LG webOS
+        run: |
+          mkdir -p delivery/lg
+          ares-package --no-minify -o delivery/lg webos
+          cd delivery/lg
+          pkg=fun.zagraj.tv.test_0.1.0_all.ipk
+          test -s "$pkg"
+          ares-package --info-detail "$pkg" | tee ipk-info.txt
+          ar t "$pkg" | tee ipk-members.txt
+          ar p "$pkg" data.tar.gz | tar -tzf - > ipk-files.txt
+          grep -q '/appinfo.json$' ipk-files.txt
+          grep -q '/launcher.js$' ipk-files.txt
+          grep -q '/icon.png$' ipk-files.txt
+          sha256sum "$pkg" > SHA256SUMS.txt
+          cp ../../README.md .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zaGRAj-LG-webOS-test
+          path: native/smart-tv/delivery/lg/
+          if-no-files-found: error
+          retention-days: 7

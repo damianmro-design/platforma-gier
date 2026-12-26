@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+    id="https://zagraj.fun/tv-test" version="0.1.0" viewmodes="maximized">
+    <tizen:application id="ZgRjTvTest.ZagrajTV" package="ZgRjTvTest" required_version="5.0"/>
+    <content src="index.html"/>
+    <icon src="icon.png"/>
+    <name>zaGRAj TEST</name>
+    <description>Testowy launcher platformy zaGRAj na telewizorze.</description>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <access origin="https://zagraj.fun" subdomains="false"/>
+    <access origin="https://www.zagraj.fun" subdomains="false"/>
+    <access origin="https://zasieg.zagraj.fun" subdomains="false"/>
+    <tizen:allow-navigation>zagraj.fun www.zagraj.fun zasieg.zagraj.fun</tizen:allow-navigation>
+    <tizen:content-security-policy>default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'</tizen:content-security-policy>
+</widget>

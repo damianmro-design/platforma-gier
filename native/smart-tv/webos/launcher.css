@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; min-height: 100%; background: #0b1020; color: #fff; font-family: Arial, sans-serif; }
+body { text-align: center; }
+main { width: 88%; max-width: 1000px; margin: 0 auto; padding: 8vh 0 6vh; }
+.brand { display: block; width: 18vh; height: 18vh; max-width: 200px; max-height: 200px; margin: 0 auto 2vh; object-fit: contain; }
+h1 { margin: 0; font-size: 8vh; line-height: 1.15; font-weight: 900; }
+.subtitle { margin: 1vh 0 5vh; font-size: 3.2vh; color: #c4b5fd; }
+#status { margin: 0 0 3vh; font-size: 2.8vh; line-height: 1.5; color: #e2e8f0; }
+button { min-width: 28vw; max-width: 90%; padding: 2.5vh 4vw; border: 3px solid transparent; border-radius: 14px; background: #6d28d9; color: #fff; font-family: inherit; font-size: 3.2vh; font-weight: bold; cursor: pointer; }
+button:focus { outline: 5px solid #e9d5ff; outline-offset: 7px; background: #7c3aed; }
+noscript { display: block; margin-top: 3vh; font-size: 2.6vh; }

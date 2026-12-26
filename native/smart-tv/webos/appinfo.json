@@ -1,0 +1,14 @@
+{
+  "id": "fun.zagraj.tv.test",
+  "version": "0.1.0",
+  "vendor": "zaGRAj",
+  "type": "web",
+  "title": "zaGRAj TEST",
+  "main": "index.html",
+  "icon": "icon.png",
+  "largeIcon": "largeicon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#0B1020",
+  "splashColor": "#0B1020",
+  "disableBackHistoryAPI": false
+}
