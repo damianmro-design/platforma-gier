@@ -155,6 +155,23 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="7a. Program „Zaproś do gry”">
+        <p>
+          Gdy program jest włączony, a nowe konto powstaje z linku polecającego,
+          zapisujemy, które konto zaprosiło nowego gracza, datę i stan polecenia
+          oraz przyznane nagrody i odblokowane gry. Aby nie nagradzać ponownej
+          rejestracji tej samej osoby, porównujemy adres e-mail nowego konta
+          z adresami istniejących kont.
+        </p>
+        <p>
+          Osoba zapraszająca widzi tylko liczbę, daty i stan swoich poleceń, bez
+          nazwy i adresu e-mail zaproszonego gracza. Zapis polecenia znika po
+          usunięciu jednego z tych kont. Podstawą jest wykonanie umowy o korzystanie
+          z platformy oraz prawnie uzasadniony interes polegający na zapobieganiu
+          nadużyciom.
+        </p>
+      </LegalSection>
+
       <LegalSection title="8. Odbiorcy i dostawcy infrastruktury">
         <p>
           Dane mogą być przetwarzane przez dostawców niezbędnych do działania
@@ -200,6 +217,12 @@ export default function PrivacyPage() {
           zaGRAj korzysta z mechanizmów technicznych potrzebnych do logowania,
           utrzymania sesji, odzyskania gracza, bezpieczeństwa i działania rozgrywki.
           Obecna wersja nie wykorzystuje cookies reklamowych ani marketingowych.
+        </p>
+        <p>
+          Gdy program „Zaproś do gry” jest włączony, używamy dwóch własnych cookies:
+          zagraj_ref przez 30 dni pamięta kod z linku polecającego, a
+          zagraj_guest_rooms przez rok pamięta kody rozgrywek utworzonych bez konta,
+          aby stosować ich limit. Nie służą do reklam ani śledzenia na innych stronach.
         </p>
         <p>
           Do mierzenia ruchu korzystamy z Vercel Web Analytics. To statystyki

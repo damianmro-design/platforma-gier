@@ -58,18 +58,16 @@ Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagra
 3. Przekształcenie konta anonimowego w stałe nie jest poleceniem (brak INSERT do `auth.users`).
 4. Okres 30 dni wynika tylko z cookie i liczy się od ostatniego dopisanego kodu.
 5. Blokada działa dopiero z `supabase/staged-restrict-room-creation-to-server.sql` i trybem `server-only`.
-6. Polityka prywatności powinna wymienić cookie `zagraj_ref` i `zagraj_guest_rooms` przed ich włączeniem.
-7. Brak cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
+6. Brak cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
 
 ## Decyzje właściciela
 Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu.
 
 ## Następne zadania
-1. Polityka prywatności: cookie `zagraj_ref` i `zagraj_guest_rooms`.
-2. Plan dnia startu: kopia, komendy krok po kroku, wycofanie.
+Czekamy na dzień startu od właściciela. Plan: `docs/release/zapros-do-gry-start.md`.
 
 ## Kolejność aktywacji (po zgodzie)
-Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → scalenie komunikatów Polowania → trigger Polowania → blokada w bazie, potem w aplikacji.
+Zobacz `docs/release/zapros-do-gry-start.md`.
 
 ## Wznowienie pracy
 Przeczytaj ten plik, sprawdź `git fetch && git log -5 origin/feature/referral-program-v1` i CI. SQL zmieniaj w plikach źródłowych, potem uruchom generator i testy.
