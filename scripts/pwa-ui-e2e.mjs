@@ -85,7 +85,7 @@ async function guide(page, origin = base) {
   assert.equal(response.status(), 200);
   await page.getByRole("heading", { name: "zaGRAj zawsze pod ręką." }).waitFor();
   await page.getByRole("heading", { name: "iPhone i iPad" }).waitFor();
-  await page.getByRole("heading", { name: "Android" }).waitFor();
+  await page.getByRole("heading", { name: "Android", exact: true }).waitFor();
   await page.getByRole("link", { name: "Przejdź do zaGRAj TV" }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => {
