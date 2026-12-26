@@ -1,5 +1,6 @@
 "use client";
 
+import BadgeArt, { badgeGameFromCode } from "@/components/badge-art";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
@@ -832,9 +833,7 @@ export default function ProfilePage() {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <span className={`text-3xl ${badge.earned ? "" : "grayscale opacity-35"}`}>
-                          {badge.icon}
-                        </span>
+                        <BadgeArt icon={badge.icon} gameSlug={badgeGameFromCode(badge.code)} earned={badge.earned} size={52} />
                         <div className="min-w-0 flex-1">
                           <strong className="block text-sm font-black">{badge.title}</strong>
                           <p className="mt-1 text-[11px] leading-4 text-zinc-500">
