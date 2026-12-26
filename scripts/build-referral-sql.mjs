@@ -10,7 +10,7 @@ const SOURCES = [
   "zagraj-referrals-schema", "zagraj-starter-games", "zagraj-referrals-code", "zagraj-referrals-signup-trigger", "zagraj-referrals-reward",
   "zagraj-referrals-qualify", "zagraj-referrals-redeem", "zagraj-host-access", "zagraj-legacy-access",
   "zagraj-referrals-dashboard", "zagraj-referrals-worker", "zagraj-referrals-milestones",
-  "zagraj-referrals-notifications", "zagraj-referrals-admin-summary",
+  "zagraj-referrals-notifications", "zagraj-referrals-admin-summary", "zagraj-referrals-admin-retry",
 ].map((name) => `${name}-review.sql`);
 
 export function buildReferralSql() {

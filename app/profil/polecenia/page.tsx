@@ -30,12 +30,12 @@ export default function ReferralsPage(){
  const free=data?.starters_free??0;
  const link=data?.code?"https://zagraj.fun/?ref="+encodeURIComponent(data.code):"";
  const qrImage=showQr&&link?(()=>{const qr=qrcode(0,"M");qr.addData(link);qr.make();return qr.createDataURL(6,24);})():null;
- async function share(){try{if(navigator.share){await navigator.share({title:"Zaproś do gry!",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
+ async function share(){try{if(navigator.share){await navigator.share({title:"Zagraj ze mną na zaGRAj",text:"Zagrajmy razem!",url:link});}else{await navigator.clipboard.writeText(link);setNotice("Link skopiowany.");}}catch(e){if(!(e instanceof DOMException && e.name==="AbortError"))setNotice("Skopiuj link ręcznie.");}}
  async function readNotification(id:string){try{await request(undefined,id);setData(previous=>previous?{...previous,notifications:previous.notifications?.filter(n=>n.id!==id)}:previous);}catch{setError("Nie udało się oznaczyć powiadomienia jako przeczytane.");}}
  async function redeem(){if(!selected||busy)return;setBusy(true);setError("");try{await request(selected,undefined,free>0);setSelected(null);setNotice("Gra jest dostępna w Twojej kolekcji.");try{setData(await request());}catch{setNotice("Gra odblokowana. Odśwież stronę, aby zobaczyć aktualne saldo.");}}catch(e){setError(e instanceof Error?e.message:"Spróbuj ponownie.");}finally{setBusy(false);}}
  return <main className="min-h-screen bg-[#050713] text-white px-4 py-8"><section className="mx-auto max-w-2xl space-y-5">
  <Link href="/profil" className="text-sm text-violet-300">← Wróć do profilu</Link>
- <h1 className="text-3xl font-black">Zaproś do gry!</h1>
+ <h1 className="text-3xl font-black">Zaproś do gry</h1>
  {error&&<p role="alert" className="rounded-xl bg-red-950 p-3">{error}</p>}
  {notice&&<p role="status" className="text-emerald-300">{notice}</p>}
  {!data&&!error&&<p role="status">Wczytywanie poleceń…</p>}

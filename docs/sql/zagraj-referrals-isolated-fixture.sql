@@ -21,7 +21,13 @@ grant usage on schema public to anon,authenticated,service_role;
 alter default privileges for role app_owner in schema public grant all on tables to anon,authenticated,service_role;
 alter default privileges for role app_owner in schema public grant all on sequences to anon,authenticated,service_role;
 alter default privileges for role app_owner in schema public grant execute on functions to anon,authenticated,service_role;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
 set role app_owner;
+create table public.zagraj_admin_members(user_id uuid primary key references auth.users(id) on delete cascade,role text not null,active boolean not null default true);
+create table public.zagraj_admin_audit(id bigint generated always as identity primary key,actor_id uuid references auth.users(id) on delete set null,action text not null,target_type text not null,target_id text,before_state jsonb,after_state jsonb,created_at timestamptz not null default now());
+alter table public.zagraj_admin_members enable row level security;
+alter table public.zagraj_admin_audit enable row level security;
 create table public.zagraj_catalog_games(slug text primary key,published jsonb);
 alter table public.zagraj_catalog_games enable row level security;
 create table public.zagraj_token_ledger(

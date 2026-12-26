@@ -80,7 +80,7 @@ grant execute on all functions in schema pg_temp to public;
 
 -- Uprawnienia: wszystko, co dodaje migracja, jest zamknięte dla klientów mimo domyślnych grantów.
 select pg_temp.ok(not has_table_privilege('service_role','auth.users','SELECT'),'fixture mirrors Supabase auth grants');
-select pg_temp.ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace and p.proname like 'zagraj%'
+select pg_temp.ok(not exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace and p.proname like 'zagraj%' and p.proname<>'zagraj_referral_admin_retry'
  and (has_function_privilege('anon',p.oid,'EXECUTE') or has_function_privilege('authenticated',p.oid,'EXECUTE'))),'client can execute program function');
 select pg_temp.ok(not exists(select 1 from pg_class c cross join unnest(array['anon','authenticated']) r cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) p
  where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relname ~ '^zagraj_(referral|game_)' and has_table_privilege(r,c.oid,p)),'client table privilege');
@@ -97,9 +97,9 @@ reset role;
 insert into auth.users(id,created_at,email_confirmed_at) values(pg_temp.uid(50),now()-interval '90 days',now()-interval '90 days'),(pg_temp.uid(51),now()-interval '90 days',null);
 insert into auth.users(id,created_at,email_confirmed_at,is_anonymous) values(pg_temp.uid(52),now()-interval '90 days',now(),true);
 set local role service_role;
-select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5','game-5'])=2,'legacy dry run counts confirmed accounts only');
+select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5','game-5'])=4,'legacy dry run counts all non-anonymous accounts');
 select pg_temp.ok((select count(*) from public.zagraj_game_entitlements)=0,'legacy dry run writes nothing');
-select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=2,'legacy apply');
+select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=4,'legacy apply');
 select pg_temp.ok(public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-4','game-5'],true)=0,'legacy repeat');
 do $$ begin perform public.zagraj_backfill_legacy_access(now()-interval '1 day',array['game-hidden'],true); raise exception 'FAILED: hidden legacy'; exception when others then if sqlerrm like 'FAILED%' then raise; end if; end $$;
 -- Błędna lista gier poza programem.
@@ -250,4 +250,41 @@ select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(82)
 select pg_temp.ok(not (select public.zagraj_claim_oauth_referral(pg_temp.uid(60),code) from host),'self referral refused');
 select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(80)) in ('key','tokens'),'Google referral rewarded');
 reset role;
+-- Dotychczasowy gracz: cały katalog, od razu Żetony, a przy nowej grze Klucz zamiast darmowego miejsca.
+select pg_temp.ok(public.zagraj_starters_free(pg_temp.uid(50))=0,'legacy has no starter slots');
+insert into public.zagraj_game_entitlements(user_id,game_slug,source) select pg_temp.uid(50),'game-'||n,'legacy' from generate_series(1,5) n on conflict do nothing;
+create temp table old as select public.zagraj_get_or_create_referral_code(pg_temp.uid(50)) as code;
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(90),'n90@example.com',now(),jsonb_build_object('zagraj_referral_candidate',code) from old;
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(90))='tokens','legacy earns tokens');
+insert into public.zagraj_catalog_games values('game-new','{"title":"New","isVisible":true}');
+select pg_temp.ok(public.zagraj_check_host_access(pg_temp.uid(50),'game-new')='locked','new game is locked for legacy');
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(91),'n91@example.com',now(),jsonb_build_object('zagraj_referral_candidate',code) from old;
+select pg_temp.ok(public.zagraj_process_referral(pg_temp.uid(91))='key' and public.zagraj_redeem_game_key(pg_temp.uid(50),'game-new')='unlocked','legacy key opens new game');
+
+-- Ręczne ponowienie: tylko właściciel po weryfikacji dwuetapowej, z powodem i wpisem w dzienniku.
+insert into public.zagraj_admin_members values(pg_temp.uid(60),'owner',true),(pg_temp.uid(50),'admin',true);
+update public.zagraj_game_access_policy set overflow_tokens=0;
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) select pg_temp.uid(92),'n92@example.com',now(),jsonb_build_object('zagraj_referral_candidate',code) from old;
+update public.zagraj_referrals set reward_attempts=8,reward_last_error='overflow_not_configured' where referred_id=pg_temp.uid(92);
+create temp table stuck as select id from public.zagraj_referrals where referred_id=pg_temp.uid(92);
+grant select on stuck to authenticated;
+create function pg_temp.retry(p_user uuid,p_aal text,p_reason text) returns text language plpgsql as $$
+begin
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',p_user,'aal',p_aal)::text,true);
+ return public.zagraj_referral_admin_retry((select id from stuck),p_reason);
+exception when others then return sqlerrm; end $$;
+grant execute on function pg_temp.retry(uuid,text,text) to authenticated;
+set local role authenticated;
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(50),'aal2','Sprawdzone ręcznie')='OWNER_REQUIRED','admin role is not enough');
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal1','Sprawdzone ręcznie')='MFA_REQUIRED','retry needs MFA');
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','  ok ')='REASON_REQUIRED','retry needs a reason');
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','Sprawdzone ręcznie')='overflow_not_configured','failed retry reports cause');
+reset role;
+select pg_temp.ok((select reward_attempts=8 and status in ('pending','qualified') from public.zagraj_referrals where referred_id=pg_temp.uid(92)),'failed retry stays for review');
+update public.zagraj_game_access_policy set overflow_tokens=100;
+set local role authenticated;
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','Uzupełniona konfiguracja')='tokens','retry pays');
+select pg_temp.ok(pg_temp.retry(pg_temp.uid(60),'aal2','Uzupełniona konfiguracja')='already_closed','retry never pays twice');
+reset role;
+select pg_temp.ok((select count(*) from public.zagraj_admin_audit where action='referral.retry' and actor_id=pg_temp.uid(60) and after_state->>'reason' is not null)=2,'every executed retry is audited');
 rollback;

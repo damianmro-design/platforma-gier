@@ -2,9 +2,9 @@
 import { useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { createRoom } from "@/app/room-actions";
-import { startOnePhoneGame, startTvGame } from "@/app/tv/actions";
+import { startComputerGame, startOnePhoneGame, startTvGame } from "@/app/tv/actions";
 
-const ACTIONS = { room: createRoom, phone: startOnePhoneGame, tv: startTvGame };
+const ACTIONS = { room: createRoom, phone: startOnePhoneGame, tv: startTvGame, computer: startComputerGame };
 
 /** Formularz zakładania gry. Przekazuje sesję gracza i pyta, zanim gra zajmie jedno z darmowych miejsc na koncie. */
 export default function ReferralHostForm({ children, className, style, mode = "room" }: { children: ReactNode; className?: string; style?: CSSProperties; mode?: keyof typeof ACTIONS }) {

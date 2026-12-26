@@ -18,6 +18,8 @@ test("functions reading auth.users run as definer and stay closed to clients", (
     const name = body.match(/function public\.(\w+)/)[1];
     if (/auth\.users/.test(body)) assert.match(body, /security definer/, name);
     assert.match(body, /set search_path=''/, name);
+    // Jedyna funkcja dla zalogowanych: sama sprawdza właściciela i weryfikację dwuetapową.
+    if (name === "zagraj_referral_admin_retry") { assert.match(body, /OWNER_REQUIRED[\s\S]*MFA_REQUIRED/); continue; }
     assert.match(buildReferralSql(), new RegExp(`revoke all on function [^;]*public\\.${name}\\([^;]*from public,anon,authenticated;`), name);
   }
 });
@@ -30,7 +32,7 @@ test("every room creation path checks access, only a verified rematch skips it",
   assert.ok(pilot.lastIndexOf("isPlatformRoomHost(code, hostToken)", rematch) > 0);
   assert.ok(pilot.lastIndexOf('game?.mode !== "game_over"', rematch) > 0);
   // Zwykły <form action={createRoom}> nie przekazuje sesji, więc przy włączonej blokadzie odcinałby gospodarza.
-  const direct = spawnSync("grep", ["-rlE", "action=\\{(createRoom|startTvGame|startOnePhoneGame)\\}", "app", "components"], { encoding: "utf8" });
+  const direct = spawnSync("grep", ["-rlE", "action=\\{(createRoom|start[A-Za-z]*Game)\\}", "app", "components"], { encoding: "utf8" });
   assert.equal(direct.stdout, "");
 });
 
@@ -41,10 +43,18 @@ test("Google attribution uses the verified session and the server cookie only", 
   assert.doesNotMatch(route, /request\.json\(|searchParams/);
 });
 
-test("admin endpoint is owner only and read only", () => {
+test("room creation outside the forms always passes the player session", () => {
+  const calls = spawnSync("grep", ["-rhoE", "createPlatformRoomServer\\([^;]*", "app"], { encoding: "utf8" }).stdout.trim().split("\n");
+  assert.ok(calls.length >= 5);
+  for (const call of calls) assert.match(call, /accessToken/, call);
+});
+
+test("admin endpoint is owner only and the retry goes through the audited RPC", () => {
   const route = read("app/api/admin/referrals/route.ts");
   assert.ok(route.indexOf('context.access.role !== "owner"') < route.indexOf(".rpc("));
-  assert.doesNotMatch(route, /export async function (POST|PUT|PATCH|DELETE)/);
+  assert.doesNotMatch(route, /export async function (PUT|PATCH|DELETE)/);
+  // Ponowienie idzie tokenem właściciela, żeby baza sama sprawdziła rolę i weryfikację dwuetapową.
+  assert.match(route, /context\.client\.rpc\("zagraj_referral_admin_retry"/);
   assert.doesNotMatch(read("docs/sql/zagraj-referrals-admin-summary-review.sql"), /email[^_]*\bas\b|referrer_id|raw_user_meta_data/);
 });
 

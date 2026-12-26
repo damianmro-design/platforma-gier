@@ -4,13 +4,15 @@ Aktualizacja: 26.12.2026. Gałąź: `feature/referral-program-v1`. Ostatni commi
 Nic nie jest wdrożone: migracja nieuruchomiona, wszystkie flagi wyłączone, `main` nietknięty.
 
 ## Aktualny etap
-A (audyt) i B (panel administratora, tylko odczyt) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. Dalej: decyzje właściciela i etap F.
+A (audyt) i B (panel administratora) gotowe. C (rozliczanie) gotowe w kodzie i testach, bez harmonogramu. D (zewnętrzne silniki) rozpoznane. Dalej: decyzje właściciela i etap F.
 
 ## Zasady zatwierdzone przez właściciela (26.12.2026)
 - Gość bez konta: 3 rozgrywki w dowolne gry. Dołączanie do cudzej gry zawsze bez limitu.
 - Konto z potwierdzonym e-mailem: gracz sam wybiera 3 dowolne gry i gra w nie bez limitu. Nie ma stałych gier startowych.
 - Dalej 1 skuteczne polecenie (nowe konto z potwierdzonym e-mailem) = 1 Klucz; gdy Klucz nic już nie odblokuje, 100 Żetonów.
 - Zasięg jest zawsze dostępny dla wszystkich i nie zajmuje miejsca (`open_slugs`).
+- Nazwa programu: „Zaproś do gry”.
+- Każde konto założone przed dniem startu zachowuje wszystkie gry z katalogu w dniu startu. Za polecenia dostaje Żetony, a przy nowych grach Klucze (bez 3 darmowych miejsc).
 - Liczby są w `zagraj_game_access_policy` (`guest_plays`, `starter_slots`, `overflow_tokens`), nie w kodzie.
 
 Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia i jest trwały; pokój, który nie wystartował, nie zabiera gościowi rozgrywki; rewanż w tej samej sesji też nie.
@@ -18,6 +20,8 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 ## Zrobione 26.12.2026
 - Powyższe zasady w SQL, przy tworzeniu pokojów, w TV, panelu gracza, na stronie głównej i w panelu administratora.
 - Rejestracja przez Google: `/auth/finish` wywołuje `/api/account/referral-claim`, a baza przypisuje polecenie tylko świeżemu kontu Google (do 10 minut).
+- Ręczne ponowienie rozliczenia w `/admin/polecenia`: właściciel, weryfikacja dwuetapowa, powód, wpis w `zagraj_admin_audit`.
+- „Graj na tym komputerze” w Zakręconym Haśle (nowe w `main`) podlega tym samym zasadom.
 - Drugie konto tej samej skrzynki (wielkość liter, `+dopisek`, kropki w Gmailu) nie daje nagrody.
 - Komunikat o błędzie pokoju pokazuje się też wtedy, gdy akcja wraca na tę samą stronę (wcześniej znikał), i ma przycisk z następnym krokiem.
 - Scalony `main` do gałęzi (22 commity). Nowe formularze Akt Nocy i Co Wy na to? też przekazują sesję gospodarza.
@@ -49,20 +53,18 @@ Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagra
 ## Otwarte problemy
 1. Limit gościa jest w cookie: wyczyszczenie danych przeglądarki go zeruje. Limit Polowania liczy się osobno.
 2. Jedna osoba z kilkoma różnymi skrzynkami nadal może polecić samą siebie. Usunięte ręcznie konto może wrócić i dać drugą nagrodę.
-3. Gracz z pełnym dostępem (legacy) dostaje od razu Żetony, nie Klucze.
-4. Przekształcenie konta anonimowego w stałe nie jest poleceniem (brak INSERT do `auth.users`).
-5. Okres 30 dni wynika tylko z cookie i liczy się od ostatniego dopisanego kodu.
-6. Blokada działa dopiero z `supabase/staged-restrict-room-creation-to-server.sql` i trybem `server-only`.
-7. Polityka prywatności powinna wymienić cookie `zagraj_ref` i `zagraj_guest_rooms` przed ich włączeniem.
-8. Brak ręcznego ponowienia rozliczenia, cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
+3. Przekształcenie konta anonimowego w stałe nie jest poleceniem (brak INSERT do `auth.users`).
+4. Okres 30 dni wynika tylko z cookie i liczy się od ostatniego dopisanego kodu.
+5. Blokada działa dopiero z `supabase/staged-restrict-room-creation-to-server.sql` i trybem `server-only`.
+6. Polityka prywatności powinna wymienić cookie `zagraj_ref` i `zagraj_guest_rooms` przed ich włączeniem.
+7. Brak cofania nagrody, odznak, XP, rankingu i analityki kliknięć.
 
 ## Decyzje właściciela
-Niezatwierdzone: nazwa programu, data graniczna i gry dla dotychczasowych kont, okres atrybucji, nagroda dla poleconego.
+Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu, zgoda na zmiany w repozytorium Polowania.
 
 ## Następne zadania
 1. Obsługa `ZAGRAJ_HOST_*` w repozytorium Polowania.
-2. Ręczne ponowienie rozliczenia z uzasadnieniem i wpisem w `zagraj_admin_audit`.
-3. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
+2. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
 
 ## Kolejność aktywacji (po zgodzie)
 Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → trigger Polowania → blokada w bazie, potem w aplikacji.

@@ -2,7 +2,9 @@
 begin;
 create function public.zagraj_starters_free(p_user uuid)
 returns integer language sql stable security definer set search_path='' as $$
- select greatest(0,p.starter_slots-(select count(*) from public.zagraj_game_entitlements where user_id=p_user and source='starter'))::integer
+ -- Dotychczasowi gracze (legacy) mają cały dzisiejszy katalog, więc nowe gry otwierają Kluczami.
+ select case when exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and source='legacy') then 0
+ else greatest(0,p.starter_slots-(select count(*) from public.zagraj_game_entitlements where user_id=p_user and source='starter'))::integer end
  from public.zagraj_game_access_policy p where p.singleton;
 $$;
 create function public.zagraj_claim_starter_game(p_user uuid,p_slug text)

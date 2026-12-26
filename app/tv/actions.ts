@@ -62,3 +62,19 @@ export async function startOnePhoneGame(formData?: FormData): Promise<StarterCon
   (await cookies()).set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
   redirect(`/pilot/${room.code}?kod=1`);
 }
+
+// Jeden komputer (np. laptop podłączony do telewizora): plansza i sterowanie na tym samym ekranie.
+export async function startComputerGame(formData?: FormData): Promise<StarterConfirm | void> {
+  let room;
+  try {
+    room = await createPlatformRoomServer("zakrecone-haslo", String(formData?.get("accessToken") ?? ""), formData?.get("confirmStarter") === "1");
+  } catch (error) {
+    const confirm = starterConfirmFrom(error);
+    if (confirm) return confirm;
+    redirect(`/gry/zakrecone-haslo?roomError=${error instanceof ReferralHostAccessError ? error.reason : "create-failed"}`);
+  }
+  const cookieStore = await cookies();
+  cookieStore.set(hostCookie(room.code), room.host_token, ROOM_COOKIE_OPTIONS);
+  cookieStore.set(tvCookie(room.code), "1", ROOM_COOKIE_OPTIONS);
+  redirect(`/komputer/${room.code}`);
+}

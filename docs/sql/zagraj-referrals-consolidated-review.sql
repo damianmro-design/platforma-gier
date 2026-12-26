@@ -96,7 +96,9 @@ grant usage,select on sequence public.zagraj_referral_key_ledger_id_seq to servi
 -- REVIEW ONLY. Requires referral schema. 3 dowolne gry wybierane przez gracza po założeniu konta.
 create function public.zagraj_starters_free(p_user uuid)
 returns integer language sql stable security definer set search_path='' as $$
- select greatest(0,p.starter_slots-(select count(*) from public.zagraj_game_entitlements where user_id=p_user and source='starter'))::integer
+ -- Dotychczasowi gracze (legacy) mają cały dzisiejszy katalog, więc nowe gry otwierają Kluczami.
+ select case when exists(select 1 from public.zagraj_game_entitlements where user_id=p_user and source='legacy') then 0
+ else greatest(0,p.starter_slots-(select count(*) from public.zagraj_game_entitlements where user_id=p_user and source='starter'))::integer end
  from public.zagraj_game_access_policy p where p.singleton;
 $$;
 create function public.zagraj_claim_starter_game(p_user uuid,p_slug text)
@@ -377,8 +379,8 @@ grant execute on function public.zagraj_host_access(uuid,text) to service_role;
 
 -- zagraj-legacy-access-review.sql
 -- REVIEW ONLY. No execution on production. Requires referral schema.
--- Proposed policy: confirmed non-anonymous accounts created before approved cutoff
--- retain access to explicitly approved existing game slugs.
+-- Decyzja właściciela z 26.12.2026: każde konto założone przed dniem startu zachowuje
+-- wszystkie gry z katalogu w dniu startu. Niepotwierdzone konto skorzysta po potwierdzeniu e-maila.
 create or replace function public.zagraj_backfill_legacy_access(p_cutoff timestamptz,p_slugs text[],p_apply boolean default false)
 returns bigint language plpgsql security definer set search_path='' as $$
 declare v_count bigint; v_user uuid; p public.zagraj_game_access_policy%rowtype;
@@ -389,12 +391,12 @@ begin
  if exists(select 1 from unnest(p_slugs) s(slug) where s.slug is null or not exists(select 1 from public.zagraj_catalog_games g where g.slug=s.slug and public.zagraj_referral_game_eligible(g.published))) then raise exception 'Invalid catalog selection'; end if;
  if not p_apply then
  select count(*) into v_count from auth.users u cross join (select distinct unnest(p_slugs) as slug) s
- where u.created_at<p_cutoff and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
+ where u.created_at<p_cutoff and not coalesce(u.is_anonymous,false)
  and not exists(select 1 from public.zagraj_game_entitlements e where e.user_id=u.id and e.game_slug=s.slug);
  return v_count;
  end if;
  v_count:=0;
- for v_user in select id from auth.users where created_at<p_cutoff and email_confirmed_at is not null and not coalesce(is_anonymous,false) order by id loop
+ for v_user in select id from auth.users where created_at<p_cutoff and not coalesce(is_anonymous,false) order by id loop
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('zagraj_referral_keys:'||v_user::text,0));
  insert into public.zagraj_game_entitlements(user_id,game_slug,source)
  select v_user,s.slug,'legacy' from (select distinct unnest(p_slugs) as slug) s
@@ -406,9 +408,10 @@ end;
 $$;
 revoke all on function public.zagraj_backfill_legacy_access(timestamptz,text[],boolean) from public,anon,authenticated;
 grant execute on function public.zagraj_backfill_legacy_access(timestamptz,text[],boolean) to service_role;
--- Default is count-only. Explicit owner approval of cutoff, slugs and apply required.
--- Review shared auth account scope, unconfirmed accounts, historical availability,
--- audit/rollback, scale and service_role grants before isolated tests.
+-- W dniu startu, najpierw bez trzeciego argumentu (samo liczenie), potem z true:
+-- select public.zagraj_backfill_legacy_access(now(),
+--  (select array_agg(slug) from public.zagraj_catalog_games where public.zagraj_referral_game_eligible(published)));
+-- Wycofanie: delete from public.zagraj_game_entitlements where source='legacy';
 -- SECURITY DEFINER: in Supabase service_role has no SELECT on auth.users. EXECUTE stays service_role only.
 
 
@@ -554,5 +557,39 @@ revoke all on function public.zagraj_referral_admin_summary() from public,anon,a
 grant execute on function public.zagraj_referral_admin_summary() to service_role;
 -- Read only. Issue rows carry the referral id only: no emails, names or account ids.
 -- SECURITY DEFINER because service_role cannot read auth.users in Supabase.
+
+
+-- zagraj-referrals-admin-retry-review.sql
+-- REVIEW ONLY. Requires worker columns and the existing admin tables.
+-- Wywoływane tokenem właściciela, tak jak pozostałe krytyczne akcje panelu.
+create function public.zagraj_referral_admin_retry(p_referral uuid,p_reason text)
+returns text language plpgsql security definer set search_path='' as $$
+declare r public.zagraj_referrals%rowtype; v_reason text:=trim(coalesce(p_reason,'')); v_result text;
+begin
+ if not exists(select 1 from public.zagraj_admin_members where user_id=auth.uid() and active and role='owner') then
+  raise exception 'OWNER_REQUIRED' using errcode='42501'; end if;
+ if coalesce(auth.jwt()->>'aal','aal1')<>'aal2' then raise exception 'MFA_REQUIRED' using errcode='42501'; end if;
+ if char_length(v_reason) not between 5 and 300 then raise exception 'REASON_REQUIRED' using errcode='22023'; end if;
+ perform 1 from public.zagraj_game_access_policy where singleton for share;
+ select * into r from public.zagraj_referrals where id=p_referral for update;
+ if not found then return 'missing'; end if;
+ if r.status not in ('pending','qualified') then return 'already_closed'; end if;
+ begin
+  v_result:=public.zagraj_process_referral(r.referred_id);
+ exception when others then v_result:='error_'||sqlstate;
+ end;
+ -- Nieudane ponowienie zostaje na liście z aktualnym powodem; licznik prób się nie zmienia.
+ if v_result not in ('key','tokens','already_rewarded','rejected_same_mailbox') then
+  update public.zagraj_referrals set reward_last_error=left(v_result,80) where id=r.id;
+ end if;
+ insert into public.zagraj_admin_audit(actor_id,action,target_type,target_id,before_state,after_state)
+ values(auth.uid(),'referral.retry','referral',r.id::text,
+  jsonb_build_object('status',r.status,'attempts',r.reward_attempts,'lastError',r.reward_last_error),
+  jsonb_build_object('result',v_result,'reason',v_reason));
+ return v_result;
+end;
+$$;
+revoke all on function public.zagraj_referral_admin_retry(uuid,text) from public,anon;
+grant execute on function public.zagraj_referral_admin_retry(uuid,text) to authenticated;
 
 commit;

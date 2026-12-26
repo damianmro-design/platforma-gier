@@ -21,7 +21,7 @@ export default function ReferralProfileCard(){
  },[]);
  if(!summary)return null;
  return <section className="mt-5 rounded-3xl border border-violet-300/25 bg-violet-300/[.07] p-5">
- <h2 className="text-xl font-black">Zaproś znajomych!</h2>
+ <h2 className="text-xl font-black">Zaproś do gry</h2>
  <p className="mt-2 text-sm text-zinc-300">Polecaj zaGRAj i zdobywaj nagrody.</p>
  <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
  <div><strong className="block text-xl">{summary.keys}</strong>Klucze</div>

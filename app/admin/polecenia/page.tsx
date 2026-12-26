@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { referralConfigWarnings, type ReferralAppFlags, type ReferralPolicy } from "@/lib/referral-admin.mjs";
 
@@ -69,8 +69,8 @@ export default function AdminReferralsPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-6">
         <div>
           <Link href="/admin" className="text-xs font-bold text-violet-300 hover:text-white">← Pulpit administratora</Link>
-          <h1 className="mt-6 text-3xl font-black tracking-tight sm:text-4xl">Program poleceń</h1>
-          <p className="mt-3 text-sm leading-6 text-zinc-400">Podgląd bez możliwości zmian. Bez adresów e-mail i nazw graczy.</p>
+          <h1 className="mt-6 text-3xl font-black tracking-tight sm:text-4xl">Zaproś do gry</h1>
+          <p className="mt-3 text-sm leading-6 text-zinc-400">Program poleceń: statystyki i nieudane rozliczenia. Bez adresów e-mail i nazw graczy.</p>
         </div>
         {!disabled && <button type="button" disabled={loading} onClick={() => void load()} className="rounded-xl border border-violet-400/30 px-4 py-3 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{loading ? "Wczytuję…" : "Odśwież"}</button>}
       </header>
@@ -120,6 +120,7 @@ export default function AdminReferralsPage() {
               </div>
               <p className="mt-2 text-xs text-zinc-400">Polecenie z {date(issue.created_at)}{issue.attempts < 8 && issue.retry_at ? `, kolejna próba po ${date(issue.retry_at)}` : ""}</p>
               <p className="mt-1 break-all font-mono text-xs text-zinc-500">{issue.id}</p>
+              <RetryForm id={issue.id} onDone={load} />
             </li>)}
           </ul>}
         </section>
@@ -152,4 +153,50 @@ function Stats({ items }: { items: [string, number][] }) {
 
 function Row({ label, value }: { label: string; value: string }) {
   return <div><dt className="text-xs text-zinc-400">{label}</dt><dd className="mt-1 break-words font-bold">{value}</dd></div>;
+}
+
+const RETRY_RESULTS: Record<string, string> = {
+  key: "Przyznano Klucz.",
+  tokens: "Przyznano Żetony.",
+  already_rewarded: "Nagroda była już przyznana.",
+  already_closed: "To polecenie jest już zamknięte.",
+  rejected_same_mailbox: "Odrzucone: to druga rejestracja tej samej skrzynki.",
+};
+
+function RetryForm({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [needsMfa, setNeedsMfa] = useState(false);
+
+  async function retry(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    setNeedsMfa(false);
+    try {
+      const { data: { session } } = await createPartyPlayAuthClient().auth.getSession();
+      const response = await fetch("/api/admin/referrals", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ id, reason }),
+      });
+      const payload = await response.json();
+      setNeedsMfa(payload.code === "MFA_REQUIRED");
+      if (!response.ok) throw new Error(payload.error ?? "Nie udało się ponowić rozliczenia.");
+      const done = RETRY_RESULTS[payload.result];
+      setMessage(done ?? `Nadal się nie udało: ${ERRORS[payload.result] ?? payload.result}`);
+      if (done) window.setTimeout(() => void onDone(), 1500);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Nie udało się ponowić rozliczenia.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <form onSubmit={(event) => void retry(event)} className="mt-3 flex flex-wrap gap-2">
+    <input value={reason} onChange={(event) => setReason(event.target.value)} required minLength={5} maxLength={300} aria-label="Powód ponowienia" placeholder="Powód ponowienia" className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#090d1d] px-3 py-2 text-sm" />
+    <button type="submit" disabled={busy} className="rounded-xl border border-violet-400/30 px-4 py-2 text-sm font-bold text-violet-200 hover:bg-violet-400/10 disabled:opacity-50">{busy ? "Ponawiam…" : "Ponów rozliczenie"}</button>
+    {message && <p role="status" className="w-full text-sm text-zinc-200">{message} {needsMfa && <Link href="/admin/bezpieczenstwo" className="underline">Potwierdź teraz</Link>}</p>}
+  </form>;
 }
