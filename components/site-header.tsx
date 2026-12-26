@@ -7,10 +7,10 @@ const LINKS = [
   { href: "/#wybierz", label: "Znajdź grę" },
 ];
 
-// Nagłówek podstron, zgodny z nagłówkiem strony głównej.
+// Nagłówek podstron, zgodny z nagłówkiem strony głównej. Zostaje u góry przy przewijaniu.
 export default function SiteHeader({ active }: { active?: "inspiracje" } = {}) {
   return (
-    <header className="relative z-20 border-b border-white/8 bg-[#050713]">
+    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#050713]/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center" aria-label="zaGRAj, strona główna">
           {/* eslint-disable-next-line @next/next/no-img-element */}
