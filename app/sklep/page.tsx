@@ -4,7 +4,9 @@ import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import { useCallback, useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { coverStyle, giftIcon, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
+import CoverScene, { hasCoverScene } from "@/components/cover-scene";
+import GiftArt from "@/components/gift-art";
+import { coverStyle, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
 import { TOKEN_RULES } from "@/components/token-wallet";
 
 const card = "rounded-[28px] border border-white/[.08] bg-[#0d0f1e]";
@@ -124,10 +126,10 @@ export default function ShopPage() {
                 <p className="mt-4 text-sm text-zinc-400">Okładka to tło nad Twoim profilem. Część odblokowujesz za darmo, awansując na kolejne poziomy, a część kupujesz za żetony. Zmieniasz je w dowolnej chwili.</p>
                 <h2 className="mt-6 text-sm font-black uppercase tracking-[0.16em] text-zinc-400">Za poziom · darmowe</h2>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <CoverCard name="Podstawowa" style={coverStyle(null)} note="Dla każdego" active={!state.cover}
+                  <CoverCard name="Podstawowa" coverId={null} note="Dla każdego" active={!state.cover}
                     action={!state.cover ? null : { text: "Ustaw na profilu", onClick: () => void setCover(null) }} busy={Boolean(busy)} />
                   {items.filter((item) => item.unlockLevel).map((item) => (
-                    <CoverCard key={item.id} name={item.name} style={coverStyle(item.id)} active={state.cover === item.id} busy={Boolean(busy)}
+                    <CoverCard key={item.id} name={item.name} coverId={item.id} active={state.cover === item.id} busy={Boolean(busy)}
                       note={item.owned ? "Odblokowana" : `🔒 od poziomu ${item.unlockLevel}`}
                       action={item.owned && state.cover !== item.id ? { text: "Ustaw na profilu", onClick: () => void setCover(item.id) } : null}
                       locked={!item.owned} />
@@ -139,7 +141,7 @@ export default function ShopPage() {
                     const affordable = state.balance >= item.price;
                     const active = state.cover === item.id;
                     return (
-                      <CoverCard key={item.id} name={item.name} style={coverStyle(item.id)} active={active} busy={Boolean(busy)}
+                      <CoverCard key={item.id} name={item.name} coverId={item.id} active={active} busy={Boolean(busy)}
                         note={item.owned ? "Twoja okładka" : `${item.price} żetonów`}
                         action={item.owned
                           ? active ? null : { text: "Ustaw na profilu", onClick: () => void setCover(item.id) }
@@ -159,7 +161,7 @@ export default function ShopPage() {
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {items.map((item) => (
                     <article key={item.id} className={card + " p-4 text-center"}>
-                      <span className="text-4xl" aria-hidden="true">{giftIcon(item.id)}</span>
+                      <GiftArt id={item.id} size={88} className="mx-auto" />
                       <h3 className="mt-2 font-black">{item.name}</h3>
                       <p className="text-sm text-amber-200">{item.price} Ż</p>
                     </article>
@@ -178,13 +180,15 @@ export default function ShopPage() {
   );
 }
 
-function CoverCard({ name, style, note, active, action, busy, locked = false }: {
-  name: string; style: string; note: string; active: boolean; busy: boolean; locked?: boolean;
+function CoverCard({ name, coverId, note, active, action, busy, locked = false }: {
+  name: string; coverId: string | null; note: string; active: boolean; busy: boolean; locked?: boolean;
   action: { text: string; onClick: () => void; primary?: boolean; disabled?: boolean } | null;
 }) {
   return (
     <article className={card + " overflow-hidden" + (active ? " ring-2 ring-violet-400" : "")}>
-      <div className={"relative h-28" + (locked ? " opacity-50 grayscale-[40%]" : "")} style={{ background: style }}>
+      <div className={"relative h-32" + (locked ? " opacity-50 grayscale-[40%]" : "")} style={{ background: coverStyle(coverId) }}>
+        <CoverScene id={coverId} />
+        {hasCoverScene(coverId) && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[10px] font-black tracking-[.08em] backdrop-blur">ANIMOWANE</span>}
         {active && <span className="absolute left-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs font-bold backdrop-blur">✓ Na Twoim profilu</span>}
       </div>
       <div className="p-4">
