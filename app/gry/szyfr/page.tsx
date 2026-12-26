@@ -44,20 +44,6 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(45,212,191,.20),transparent_32%),radial-gradient(circle_at_90%_45%,rgba(34,211,238,.11),transparent_28%),linear-gradient(180deg,#041113,#02090c_60%,#020608)]" />
       <div className="pointer-events-none fixed inset-0 opacity-[.13] [background-image:linear-gradient(rgba(94,234,212,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(94,234,212,.12)_1px,transparent_1px)] [background-size:42px_42px]" />
 
-      <header className="relative z-10 border-b border-cyan-200/8 bg-[#031014]/82 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
-          <Link href="/" className="flex items-center" aria-label="Wróć do zaGRAj">
-            <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-9 w-auto" />
-          </Link>
-          <Link
-            href="/#gry"
-            className="rounded-xl border border-cyan-200/10 bg-cyan-200/[.04] px-4 py-2.5 text-xs font-black text-cyan-50/70 transition hover:bg-cyan-200/[.08]"
-          >
-            ← Wszystkie gry
-          </Link>
-        </div>
-      </header>
-
       <section className="relative z-10 mx-auto grid max-w-7xl gap-11 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pt-20">
         <div>
           <span className="inline-flex rounded-full border border-teal-300/20 bg-teal-300/[.08] px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-teal-200">

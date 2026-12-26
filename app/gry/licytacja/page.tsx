@@ -37,20 +37,6 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(251,191,36,.25),transparent_30%),radial-gradient(circle_at_88%_36%,rgba(234,88,12,.14),transparent_28%),linear-gradient(180deg,#100906,#080403)]" />
       <div className="pointer-events-none fixed inset-0 opacity-[.08] [background-image:linear-gradient(rgba(255,220,160,.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,220,160,.1)_1px,transparent_1px)] [background-size:44px_44px]" />
 
-      <header className="relative z-10 border-b border-amber-200/8 bg-[#0c0705]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
-          <Link href="/" className="flex items-center" aria-label="Wróć do zaGRAj">
-            <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-9 w-auto" />
-          </Link>
-          <Link
-            href="/#gry"
-            className="rounded-xl border border-amber-200/10 bg-amber-200/[.04] px-4 py-2.5 text-xs font-black text-amber-100/70 transition hover:bg-amber-200/[.08]"
-          >
-            ← Wszystkie gry
-          </Link>
-        </div>
-      </header>
-
       <section className="relative z-10 mx-auto grid max-w-7xl gap-11 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pt-20">
         <div>
           <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/[.08] px-3 py-2 text-[11px] font-black uppercase tracking-[.24em] text-amber-200">

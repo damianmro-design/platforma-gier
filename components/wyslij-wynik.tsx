@@ -23,6 +23,8 @@ type Props = {
   /** Ścieżka strony gry, np. „/gry/tylko-my”. */
   path: string;
   background: string;
+  /** Pytanie do kolejnej ekipy na dole obrazka. */
+  challenge: string;
 };
 
 function loadImage(src: string) {
@@ -61,7 +63,7 @@ async function drawCard(props: Props, font: string) {
   line(props.score, 530, 270);
   c.drawImage(gras, W / 2 - 235, 575, 470, 456);
   line(props.headline, 1140, 70);
-  line("A Wy ile macie? zagraj.fun", 1260, 54);
+  line(`${props.challenge} zagraj.fun`, 1260, 54);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Brak obrazka");
   return new File([blob], `wynik-${props.game}.png`, { type: "image/png" });
