@@ -1,5 +1,6 @@
 "use client";
 
+import WyslijWynik from "@/components/wyslij-wynik";
 import { usePoll } from "@/lib/use-poll";
 import type { FormEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1173,7 +1174,27 @@ function PlayerGame({
             </div>
           )}
 
-          <div className="mt-8"><RoleCard role={me.role} /></div>
+          <WyslijWynik
+            game="pod-przykrywka"
+            gameTitle="Pod Przykrywką"
+            label="Nasz Oszust"
+            score={game.result.caught ? "ZŁAPANY" : "WYGRAŁ"}
+            headline={game.result.caught ? "Grupa go rozpracowała." : "Utrzymał przykrywkę do końca."}
+            text={
+              me.role === "saboteur"
+                ? game.result.caught
+                  ? "Złapali mnie w Pod Przykrywką. A Wy złapiecie swojego Oszusta?"
+                  : "Nikt mnie nie złapał w Pod Przykrywką. A jak będzie u Was?"
+                : game.result.caught
+                  ? "Złapaliśmy Oszusta w Pod Przykrywką. A Wy dacie radę?"
+                  : "Oszust ograł nas w Pod Przykrywką. A Wy go złapiecie?"
+            }
+            path="/gry/pod-przykrywka"
+            background="#ff9db0"
+            challenge="A Wy go złapiecie?"
+          />
+
+          <div className="mt-4"><RoleCard role={me.role} /></div>
         </section>
       </Shell>
     );

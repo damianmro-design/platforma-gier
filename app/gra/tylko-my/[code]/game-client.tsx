@@ -317,6 +317,7 @@ function FinalScreen({ game }: { game: Game }) {
         text={`Mamy ${final.percent}% synchronizacji w Tylko My. A Wy?`}
         path="/gry/tylko-my"
         background="#ffd23f"
+        challenge="A Wy ile macie?"
       />
 
       <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">

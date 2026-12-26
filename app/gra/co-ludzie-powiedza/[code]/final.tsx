@@ -1,6 +1,7 @@
 "use client";
 
 import type { ClpFinalState } from "@/lib/platform-db";
+import WyslijWynik from "@/components/wyslij-wynik";
 
 type Player = {
   id: string;
@@ -429,6 +430,17 @@ function PlayerWinner({ player, final }: { player: Player; final: ClpFinalState 
         <small>{won ? "WYGRALIŚCIE!" : "KONIEC GRY"}</small>
         <h1>{won ? "Wasza drużyna wygrywa." : "Tym razem wygrała druga drużyna."}</h1>
         <div className="clp-final-phone-score large"><b>{final.scoreA}</b><span>:</span><b>{final.scoreB}</b></div>
+        <WyslijWynik
+          game="co-ludzie-powiedza"
+          gameTitle="Co Wy na to?"
+          label="Wynik finału"
+          score={`${final.scoreA} : ${final.scoreB}`}
+          headline={final.winner ? `Drużyna ${final.winner} wygrywa!` : "Co za finał!"}
+          text={won ? "Wygraliśmy w Co Wy na to? Kto nas pokona?" : "Przegraliśmy w Co Wy na to? Szukamy rewanżu!"}
+          path="/gry/co-wy-na-to"
+          background="#2fc4b2"
+          challenge="A Wy co na to?"
+        />
         <PhoneFooter player={player} />
       </section>
     </main>
