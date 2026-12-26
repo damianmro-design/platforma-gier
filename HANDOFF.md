@@ -42,7 +42,8 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - SQL: `bash scripts/referral-sql-check.sh` na pustej lokalnej bazie (PGHOST=127.0.0.1). Obejmuje role, retry i backoff, 8 prób, awarie, legacy, usuwanie kont, bramkę Polowania i równoległe połączenia.
 - Przeglądarka z podstawionym API: panel administratora 375 i 1280 px, panel gracza 375/390/430 px, komunikat TV.
 - Przeglądarka z włączoną blokadą i funkcjami SQL na lokalnej bazie (podstawione logowanie i pokoje): 3 rozgrywki gościa, limit, wybór 3 gier, gra bez limitu, blokada czwartej, telewizor.
-- Niesprawdzone: prawdziwa rejestracja z e-mailem i przez Google, prawdziwy Supabase Auth i baza pokojów, fizyczny telewizor.
+- Prawdziwy Supabase Auth w jednorazowym środowisku CI (`referral-local-stack.yml`): rejestracja z e-mailem, Klucz, odblokowanie, konto Google (bez ekranu Google), Polowanie z RLS, brak dostępu klientów.
+- Niesprawdzone: prawdziwy ekran logowania Google, produkcyjna baza pokojów z włączoną blokadą, fizyczny telewizor.
 
 ## Zewnętrzne silniki
 - Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik obsługuje błędy `ZAGRAJ_HOST_*` na gałęzi `zapros-do-gry-komunikaty` (niescalona). Można ją scalić przed triggerem: bez niego niczego nie zmienia.
@@ -64,7 +65,8 @@ Rekomendacja: `pg_cron`, który już działa w centralnej bazie (`docs/sql/zagra
 Otwarte: dokładny dzień startu, okres atrybucji, nagroda dla poleconego, hasło programu.
 
 ## Następne zadania
-1. Odizolowane środowisko Supabase i pełna ścieżka: link, rejestracja, e-mail, Klucz, odblokowanie.
+1. Polityka prywatności: cookie `zagraj_ref` i `zagraj_guest_rooms`.
+2. Plan dnia startu: kopia, komendy krok po kroku, wycofanie.
 
 ## Kolejność aktywacji (po zgodzie)
 Kopia → migracja → `open_slugs` → dry run i nadanie uprawnień legacy (wymaga wyłączonych nagród i blokady) → przyjmowanie poleceń → panel → nagrody i harmonogram → tryb `server-only` → scalenie komunikatów Polowania → trigger Polowania → blokada w bazie, potem w aplikacji.
