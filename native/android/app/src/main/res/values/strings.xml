@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">zaGRAj TEST</string>
+    <string name="no_connection">Nie udało się połączyć z zaGRAj.</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="open_browser">Otwórz zaGRAj w przeglądarce</string>
+    <string name="no_browser">Na tym urządzeniu nie ma dostępnej przeglądarki.</string>
+    <string name="external_blocked">Ten adres nie jest obsługiwany w aplikacji testowej.</string>
+    <string name="external_auth">Logowanie zewnętrzne nie jest jeszcze obsługiwane w aplikacji. Użyj e-maila i hasła lub zwykłej przeglądarki.</string>
+</resources>
