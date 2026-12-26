@@ -45,7 +45,7 @@ Przyjęte szczegóły, do zmiany jednym słowem: wybór gry wymaga potwierdzenia
 - Niesprawdzone: prawdziwa rejestracja z e-mailem i przez Google, prawdziwy Supabase Auth i baza pokojów, fizyczny telewizor.
 
 ## Zewnętrzne silniki
-- Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik obsługuje błędy `ZAGRAJ_HOST_*` na gałęzi `zapros-do-gry-komunikaty` (niescalona). Można ją scalić przed triggerem: bez niego niczego nie zmienia. 
+- Polowanie na Milionera: gry powstają insertem do `public.games` w tej samej centralnej bazie. Gotowy, niewdrożony trigger: `docs/sql/zagraj-referrals-external-gate-review.sql`. Gość ma tam osobny limit 3 gier, liczony po koncie anonimowym. Silnik obsługuje błędy `ZAGRAJ_HOST_*` na gałęzi `zapros-do-gry-komunikaty` (niescalona). Można ją scalić przed triggerem: bez niego niczego nie zmienia.
 - Zasięg: cała gra działa w przeglądarce, serwer nie bierze udziału w starcie. Blokady nie da się egzekwować bez przebudowy. Decyzja właściciela: poza programem (`open_slugs = {floor-party}`, ustawia to migracja).
 
 ## Harmonogram
