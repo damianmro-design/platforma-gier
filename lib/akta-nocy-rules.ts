@@ -11,9 +11,9 @@ export type AktaNocyRules = {
 
 export const APARTAMENT_214_RULES: AktaNocyRules = {
   title: "Apartament 214",
-  who: "5–12 graczy i 1 prowadzący, który nie gra",
+  who: "5–12 graczy, z prowadzącym albo bez",
   time: "75–105 min",
-  need: "Telefon dla każdego gracza. Dla prowadzącego laptop lub telewizor, na który patrzą wszyscy",
+  need: "Telefon dla każdego gracza. Wspólny ekran przydaje się tylko w trybie z prowadzącym",
   steps: [
     "Każdy dostaje na telefon swoją postać i jej sekret. Nie pokazuj nikomu ekranu.",
     "Jedna osoba jest sprawcą. Każdy może przemilczeć swój sekret albo skłamać, żeby go ukryć. Nikt nie wymyśla faktów, których nie ma w jego aktach.",

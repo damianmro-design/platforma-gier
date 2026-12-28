@@ -25,7 +25,7 @@ export default async function CoLudziePowiedzaPage() {
 
       <section className="survey-hero container">
         <div className="survey-copy">
-          <span className="survey-kicker">GRYWALNA BETA · TELETURNIEJ DRUŻYNOWY</span>
+          <span className="survey-kicker">TELETURNIEJ DRUŻYNOWY</span>
           <h1>
             CO WY{" "}
             <span>NA TO?</span>{" "}
@@ -94,8 +94,8 @@ export default async function CoLudziePowiedzaPage() {
           <span>PRZYKŁAD</span>
           <h2>„Na co Polak narzeka najchętniej?”</h2>
           <p>
-            Odpowiedzi są odsłaniane wraz z punktami. W rundach tajnych wybór
-            jednej drużyny pozostaje ukryty aż do zatwierdzenia przez rywali.
+            Odpowiedzi są odsłaniane wraz z punktami. Procenty to szacunki zaGRAj,
+            a nie wyniki prawdziwej ankiety, więc śmiało się z nimi kłóćcie.
           </p>
         </div>
         <div className="example-board">
@@ -108,11 +108,10 @@ export default async function CoLudziePowiedzaPage() {
 
       <GamePageCmsSections slug="co-ludzie-powiedza" />
       <section className="survey-end container">
-        <span>WERSJA BETA</span>
-        <h2>Gra działa od założenia pokoju do wyłonienia zwycięzców.</h2>
+        <span>150 PYTAŃ</span>
+        <h2>7 paczek pytań albo miks wszystkiego.</h2>
         <p>
-          Macie 150 pytań w 7 paczkach albo miks wszystkiego. Zagrajcie i
-          dajcie znać, co Wam się podobało, przez stronę kontaktu.
+          Zagrajcie i dajcie znać, co Wam się podobało, przez stronę kontaktu.
         </p>
         <Link href="/">Wróć do katalogu</Link>
       </section>

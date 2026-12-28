@@ -85,7 +85,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               <span className="text-[11px] font-black uppercase tracking-[.18em] text-orange-200">MASZ KOD?</span>
               <h2 className="mt-1 text-base font-black">Dołącz do gry</h2>
               <p className="mt-1 text-xs leading-5 text-amber-50/60">
-                Wpisz kod wyświetlony osobie, która utworzyła pokój.
+                Wpisz kod z telefonu osoby, która utworzyła pokój.
               </p>
               <label htmlFor="vb-room-code" className="sr-only">Kod pokoju</label>
               <input
