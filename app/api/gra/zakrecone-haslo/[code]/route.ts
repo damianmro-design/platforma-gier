@@ -10,6 +10,7 @@ import {
   getZhState,
   lookupPlatformRoom,
   nextZhRound,
+  skipZhTurn,
   spinZh,
   submitZhLetter,
   submitZhSolve,
@@ -148,6 +149,15 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (action === "spin") {
       const event = await spinZh(code, playerToken);
+      return NextResponse.json({ ok: true, event });
+    }
+
+    if (action === "skip") {
+      const activePlayerId = String(body.activePlayerId ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(activePlayerId)) {
+        return NextResponse.json({ error: "Nie wiadomo, kogo pominąć." }, { status: 400 });
+      }
+      const event = await skipZhTurn(code, playerToken, activePlayerId);
       return NextResponse.json({ ok: true, event });
     }
 

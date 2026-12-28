@@ -1,3 +1,4 @@
+import PlayRemotely from "@/components/play-remotely";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -110,6 +111,7 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
               )}
             </form>
           </div>
+          <PlayRemotely slug="va-banque" who="Od 2 do 8 osób, każda na swoim telefonie." className="mt-3" />
         </div>
 
         <div className="relative mx-auto w-full max-w-xl">

@@ -3,7 +3,7 @@ import test from "node:test";
 import { gameInviteText, inviteIsFresh, parseGameInvite } from "../../lib/game-invite.mjs";
 
 test("zaproszenie każdej obsługiwanej gry da się odczytać", () => {
-  for (const [slug, game] of [["va-banque", "Licytacja"], ["tylko-my", "Tylko My"], ["szyfr", "Szyfr"]]) {
+  for (const [slug, game] of [["va-banque", "Licytacja"], ["tylko-my", "Tylko My"], ["szyfr", "Szyfr"], ["zakrecone-haslo", "Zakręcone Hasło"]]) {
     assert.deepEqual(parseGameInvite(gameInviteText(slug, "ABC234", "https://www.zagraj.fun")), { game, code: "ABC234" });
   }
   assert.throws(() => gameInviteText("akta-nocy", "ABC234", "https://www.zagraj.fun"));

@@ -6,6 +6,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
 import {
   ZH_ALPHABET,
+  ZH_IDLE_AGAIN_SECONDS,
+  ZH_IDLE_SECONDS,
   ZH_VOWELS,
   ZH_WHEEL_SEGMENTS,
   type ZhGameState,
@@ -234,6 +236,10 @@ function EventBanner({ event, compact = false }: { event: ZhLastEvent; compact?:
   } else if (event.type === "pass") {
     icon = "↪";
     title = "PAS";
+    copy = "Kolejka przechodzi do następnej osoby.";
+  } else if (event.type === "skip") {
+    icon = "⏭";
+    title = `${event.playerName ?? "Gracz"}: brak ruchu`;
     copy = "Kolejka przechodzi do następnej osoby.";
   } else if (event.type === "letter") {
     icon = event.correct ? "✓" : "✕";
@@ -799,6 +805,20 @@ function PlayerGame({
     }
   }, [isMyTurn, game.mode, game.roundNumber]);
 
+  // Czas liczymy od ostatniego ruchu zauważonego na tym telefonie, więc zegar urządzenia nie ma znaczenia.
+  const [idle, setIdle] = useState(false);
+  const skipped = useRef(new Set<string>());
+  useEffect(() => {
+    setIdle(false);
+    const event = game.lastEvent;
+    if (event?.type === "skip" && event.playerId) skipped.current.add(event.playerId);
+    if (isMyTurn || (game.mode !== "await_spin" && game.mode !== "choose_letter")) return;
+    const seconds = skipped.current.has(game.activePlayerId) ? ZH_IDLE_AGAIN_SECONDS : ZH_IDLE_SECONDS;
+    const timer = window.setTimeout(() => setIdle(true), (seconds + 2) * 1000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.lastEvent?.at, game.activePlayerId, game.mode, isMyTurn]);
+
   async function solve(guess: string) {
     const ok = await send({ action: "solve", guess });
     if (ok) setPanel("main");
@@ -942,7 +962,21 @@ function PlayerGame({
               <strong className="mt-2 block text-lg font-black">
                 {active ? `Teraz gra ${active.displayName}` : "Czekamy na ruch"}
               </strong>
-              <p className="mt-1 text-xs text-zinc-500">Obserwuj planszę, zaraz może być Twoja kolej.</p>
+              {idle ? (
+                <>
+                  <p className="mt-1 text-sm text-zinc-300">Od dłuższej chwili nie ma ruchu.</p>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void send({ action: "skip", activePlayerId: game.activePlayerId })}
+                    className="mt-3 min-h-12 w-full rounded-xl border border-violet-300/30 bg-violet-400/15 px-4 text-sm font-black text-white disabled:opacity-50"
+                  >
+                    Oddaj kolejkę następnej osobie
+                  </button>
+                </>
+              ) : (
+                <p className="mt-1 text-xs text-zinc-500">Obserwuj planszę, zaraz może być Twoja kolej.</p>
+              )}
             </div>
           ) : panel === "vowel" ? (
             <div className="mt-4 rounded-2xl border border-cyan-300/15 bg-cyan-400/[.045] p-4">

@@ -1,3 +1,4 @@
+import PlayRemotely from "@/components/play-remotely";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -76,6 +77,7 @@ export default async function ZakreconeHasloPage() {
               Jak gramy?
             </a>
           </div>
+          <PlayRemotely slug="zakrecone-haslo" who="Od 3 do 12 osób, każda na swoim telefonie." className="mt-5" />
           <TestGameButton gameSlug="zakrecone-haslo" className="mt-4" />
         </div>
 

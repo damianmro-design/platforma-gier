@@ -1251,6 +1251,19 @@ export async function spinZh(code: string, playerToken: string) {
   return data;
 }
 
+/** Oddaje kolejkę dalej, gdy osoba w swojej turze długo nic nie robi. Czas sprawdza baza. */
+export async function skipZhTurn(code: string, playerToken: string, activePlayerId: string) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("skip_zh_turn", {
+    p_code: code,
+    p_player_token: playerToken,
+    p_active_player_id: activePlayerId,
+  });
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function submitZhLetter(
   code: string,
   playerToken: string,

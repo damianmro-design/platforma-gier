@@ -3,6 +3,8 @@ export function zhMessageFor(error: unknown) {
   const raw = error instanceof Error ? error.message : "";
 
   if (raw.includes("Not your turn")) return "Teraz gra inna osoba.";
+  if (raw.includes("Too early to skip")) return "Daj tej osobie jeszcze chwilę.";
+  if (raw.includes("Turn already changed")) return "Kolejka już przeszła dalej.";
   if (raw.includes("Letter already used")) return "Ta litera była już użyta.";
   if (raw.includes("Choose a consonant")) return "Wybierz spółgłoskę.";
   if (raw.includes("Choose a vowel")) return "Wybierz samogłoskę.";

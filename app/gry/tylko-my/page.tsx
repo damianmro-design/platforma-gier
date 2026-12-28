@@ -1,3 +1,4 @@
+import PlayRemotely from "@/components/play-remotely";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -129,6 +130,7 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
               )}
             </form>
           </div>
+          <PlayRemotely slug="tylko-my" who="Dwa telefony, dwa różne miejsca." className="mt-3" />
 
           <a
             href="#zasady"

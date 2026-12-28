@@ -26,7 +26,7 @@ export type ZhWheelState = {
 } | null;
 
 export type ZhLastEvent = {
-  type?: "round_start" | "spin" | "bankrupt" | "pass" | "letter" | "vowel" | "solve" | "game_over";
+  type?: "round_start" | "spin" | "bankrupt" | "pass" | "letter" | "vowel" | "solve" | "skip" | "game_over";
   playerId?: string;
   playerName?: string;
   label?: string;
@@ -57,3 +57,8 @@ export type ZhGameState = {
   lastEvent: ZhLastEvent;
   players: ZhPlayerScore[];
 };
+
+/** Po tylu sekundach bez ruchu pozostali mogą oddać kolejkę dalej. Te same wartości sprawdza baza. */
+export const ZH_IDLE_SECONDS = 60;
+/** Krótszy czas dla kogoś, kogo już raz pominięto w tej grze. */
+export const ZH_IDLE_AGAIN_SECONDS = 20;

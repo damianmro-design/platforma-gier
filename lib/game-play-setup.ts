@@ -59,7 +59,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     players: "3–12 graczy",
     time: "20–35 min",
     host: "Niepotrzebny. W trybie z jednym telefonem prowadzący steruje i też gra",
-    screen: "Wymagany „ekran główny”: TV, laptop lub projektor, na którym wszyscy widzą koło i hasło",
+    screen: "Gdy gracie razem: TV, laptop lub projektor z kołem i hasłem. Na odległość: niepotrzebny, planszę widać na telefonach",
     phones: "Do wyboru: każdy ma własny telefon albo wystarczy jeden telefon prowadzącego",
     privacy: "Nie, kluczowe informacje są wspólne",
     control: "Gra prowadzi rundy automatycznie, aktywny gracz steruje ruchem",
@@ -69,6 +69,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
       "Otwórzcie osobny „Ekran główny” na TV, laptopie lub projektorze.",
       "Każdy gracz dołącza telefonem i klika „Gotowy”.",
       "Podczas rozgrywki patrzcie na ekran główny, a osoba w swojej turze wykonuje akcje na telefonie.",
+      "Na odległość: wybierzcie „Gramy na odległość”. Planszę każdy widzi na swoim telefonie.",
     ],
   },
   "tylko-my": {
@@ -84,6 +85,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
       "Osoba 2 dołącza kodem, linkiem lub QR.",
       "Oboje klikacie „Gotowy”, gra rozpocznie się automatycznie.",
       "Odpowiadajcie osobno i nie pokazujcie sobie ekranów przed odkryciem wyniku.",
+      "Na odległość: wyślij link do pokoju, a każde z Was gra na swoim telefonie.",
     ],
   },
   "szyfr": {
@@ -114,6 +116,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
       "Pozostali wpisują kod na swoich telefonach.",
       "Gdy wszyscy są gotowi, twórca pokoju uruchamia grę.",
       "Licytujcie i odpowiadajcie na własnych ekranach, nie pokazujcie prywatnych stawek innym.",
+      "Na odległość: wyślij link do pokoju, a każdy gra na swoim telefonie.",
     ],
   },
 };
