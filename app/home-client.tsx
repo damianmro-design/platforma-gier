@@ -1,6 +1,8 @@
 "use client";
 
 import { DAILY_NAME } from "@/lib/daily-name";
+import SiteFooter from "@/components/site-footer";
+import { TOPIC_LINKS } from "@/lib/game-links";
 import MobileMenu from "@/components/mobile-menu";
 import GameArt from "@/components/game-art";
 import { GrasGreeter, GrasSection } from "@/components/gras-greeter";
@@ -330,7 +332,7 @@ function FilteredGameCard({
   return <GameCard {...props} />;
 }
 
-export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: CatalogGame[] }) {
+export default function HomeClient({ initialCatalog = [], articles = [] }: { initialCatalog?: CatalogGame[]; articles?: { slug: string; title: string }[] }) {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [playerCount, setPlayerCount] = useState("");
   const [maxTime, setMaxTime] = useState("");
@@ -587,20 +589,16 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <div className="rounded-[2rem] border border-violet-400/20 bg-violet-400/[.06] p-7 sm:p-10">
             <h2 id="inspiracje-heading" className="text-3xl font-black tracking-[-.045em]">Pomysły na wspólny wieczór</h2>
             <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-300">Gry na domówkę, quizy, teleturnieje i inspiracje na spotkania ze znajomymi.</p>
+            <ul className="mt-6 grid gap-3 md:grid-cols-2">
+              {[...TOPIC_LINKS, ...articles.map((article) => ({ href: `/inspiracje/artykul/${article.slug}`, label: article.title }))].map((link) => (
+                <li key={link.href}><Link href={link.href} className="block h-full rounded-2xl border border-white/10 bg-white/[.04] p-4 text-base font-bold transition hover:border-violet-300/60 hover:bg-white/[.08]">{link.label}</Link></li>
+              ))}
+            </ul>
             <Link href="/inspiracje" className="mt-5 inline-flex rounded-xl border border-white/15 px-5 py-3 text-sm font-black transition hover:bg-white/10">Zobacz inspiracje <span aria-hidden="true" className="ml-2">→</span></Link>
           </div>
         </section>
 
-        <footer className="border-t border-white/7 px-5 py-8 text-center text-sm text-zinc-400">
-          <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-[.12em] text-zinc-300">
-            <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
-            <Link href="/gracz/gras" className="transition hover:text-violet-300">Pomoc</Link>
-            <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
-            <Link href="/terms" className="transition hover:text-violet-300">Regulamin</Link>
-            <Link href="/contact" className="transition hover:text-violet-300">Kontakt</Link>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );

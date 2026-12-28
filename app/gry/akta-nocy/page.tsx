@@ -49,9 +49,10 @@ export default async function AktaNocyPage() {
             </p>
             <h1 className="mt-2 font-serif text-6xl font-black leading-[.9] tracking-[-.055em] text-orange-50 sm:text-7xl lg:text-8xl">
               AKTA
-              <br />
-              NOCY
-            </h1>
+              {" "}<br />
+              NOCY{" "}
+            <span className="mt-5 block text-2xl font-bold leading-tight tracking-tight text-orange-200 sm:text-3xl">gra detektywistyczna na wieczór ze znajomymi</span>
+          </h1>
             <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-orange-50/62">
             <GamePageCmsIntro slug="akta-nocy" />
           </p>

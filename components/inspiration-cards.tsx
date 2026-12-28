@@ -26,7 +26,7 @@ export function GuideCard({a}:{a:ArticleSummary}){
  </article>
 }
 
-export function PlayCard({game:g}:{game:Game}){
+export function PlayCard({game:g,heading=true}:{game:Game;heading?:boolean}){
  const cover=gameMediaUrl(g.coverPath);
  return <Link href={g.href} className="group my-6 grid overflow-hidden rounded-3xl border border-violet-400/30 bg-[#141528] transition hover:border-cyan-300 sm:grid-cols-[42%_1fr]">
   <div aria-hidden="true" className="relative h-44 overflow-hidden sm:h-full sm:min-h-56">
@@ -34,7 +34,7 @@ export function PlayCard({game:g}:{game:Game}){
     <div className="absolute inset-x-0 top-1/2 -translate-y-1/2"><GameArt type={g.art}/></div>}
   </div>
   <div className="self-center p-5">
-   <h3 className="text-xl font-black">{g.title}</h3>
+   {heading?<h3 className="text-xl font-black">{g.title}</h3>:<p className="text-xl font-black">{g.title}</p>}
    <p className="mt-2 text-sm text-slate-200">{g.players} · {g.slug==="akta-nocy"?"75–115 min zależnie od sprawy":g.time}</p>
    <span className="mt-4 inline-block rounded-full bg-cyan-300 px-5 py-3 font-black text-slate-950">Zagraj teraz →</span>
   </div>

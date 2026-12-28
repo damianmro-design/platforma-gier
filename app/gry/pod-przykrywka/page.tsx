@@ -27,9 +27,10 @@ export default async function PodPrzykrywkaPage() {
             DEDUKCJA I BLEF
           </span>
 
-          <h1 className="mt-6 text-6xl font-black leading-[.84] tracking-[-.075em] sm:text-7xl">
-            POD
-            <span className="block bg-gradient-to-r from-cyan-200 via-sky-300 to-blue-400 bg-clip-text text-transparent">PRZYKRYWKĄ</span>
+          <h1 className="mt-6 text-5xl font-black leading-[.84] tracking-[-.075em] sm:text-7xl">
+            POD{" "}
+            <span className="block bg-gradient-to-r from-cyan-200 via-sky-300 to-blue-400 bg-clip-text text-transparent">PRZYKRYWKĄ</span>{" "}
+            <span className="mt-5 block text-2xl font-bold leading-tight tracking-tight text-cyan-200 sm:text-3xl">gra w blef na telefony</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-zinc-400">
