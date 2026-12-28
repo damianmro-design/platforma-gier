@@ -176,7 +176,7 @@ async function openFloorWithAccount(href: string) {
 
 // Czego potrzeba poza telefonami. Pokazujemy to na karcie, żeby nikt nie zaczynał gry bez telewizora.
 const SCREEN_NEEDS: Record<string, { text: string; strong: boolean }> = {
-  "zakrecone-haslo": { text: "📺 potrzebny TV lub laptop", strong: true },
+  "zakrecone-haslo": { text: "📺 najlepiej z TV lub laptopem", strong: true },
   "floor-party": { text: "📺 potrzebny TV lub laptop", strong: true },
   "co-ludzie-powiedza": { text: "📺 przyda się TV lub laptop", strong: false },
   "pod-przykrywka": { text: "📺 przyda się TV lub laptop", strong: false },
@@ -417,11 +417,11 @@ export default function HomeClient({ initialCatalog = [], articles = [] }: { ini
       <div className="relative z-10">
         <header className="sticky top-0 z-30 border-b border-white/8 bg-[#050713]/76 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-4 sm:px-8 sm:py-4">
-            <a href="#top" className="flex items-center" aria-label="zaGRAj">
+            <a href="#top" className="flex shrink-0 items-center" aria-label="zaGRAj">
               <img
                 src="/zagraj-logo.webp"
                 alt="zaGRAj"
-                className="h-7 w-auto sm:h-11"
+                className="h-7 w-auto shrink-0 sm:h-11"
               />
             </a>
 
@@ -433,11 +433,11 @@ export default function HomeClient({ initialCatalog = [], articles = [] }: { ini
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <a href="#dolacz" className="whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-2.5 py-2 text-xs font-black sm:px-4 sm:py-2.5 text-zinc-200 transition hover:bg-white/[.08]">
+              <a href="#dolacz" className="hidden whitespace-nowrap rounded-xl border border-white/12 bg-white/[.04] px-2.5 py-2 text-xs font-black sm:inline-block sm:px-4 sm:py-2.5 text-zinc-200 transition hover:bg-white/[.08]">
                 <span className="sm:hidden">Kod</span><span className="hidden sm:inline">Mam kod</span>
               </a>
               <AccountMenu />
-              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} hideFrom="xl:hidden" />
+              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }, { href: "#dolacz", label: "🔑 Mam kod pokoju" }]} hideFrom="xl:hidden" />
             </div>
           </div>
         </header>

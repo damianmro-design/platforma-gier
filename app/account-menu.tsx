@@ -79,8 +79,8 @@ export default function AccountMenu() {
   if (signedIn) {
     return (
       <div className="flex flex-nowrap items-center gap-1.5 sm:flex-wrap sm:gap-2">
-        <Link href="/wiadomosci" aria-label="zaGADAj, wiadomości" className="whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-2.5 py-2 text-xs font-black text-violet-100 transition hover:bg-violet-400/15 sm:px-4 sm:py-2.5"><ChatIcon /><span className="hidden sm:inline"> zaGADAj</span> {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-white">{unread > 99 ? "99+" : unread}</span>}</Link>
-        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+totalNotifications} className="whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-xs font-black text-white sm:px-3 sm:py-2.5"><BellIcon /> {totalNotifications>0&&<span className="rounded-full bg-violet-600 px-2 py-0.5">{totalNotifications>99?"99+":totalNotifications}</span>}</Link>
+        <Link href="/wiadomosci" aria-label="zaGADAj, wiadomości" className="relative whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-2.5 py-2 text-xs font-black text-violet-100 transition hover:bg-violet-400/15 sm:px-4 sm:py-2.5"><ChatIcon /><span className="hidden sm:inline"> zaGADAj</span> {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-fuchsia-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-[#050713] sm:static sm:ml-1 sm:inline-grid sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs sm:ring-0">{unread > 99 ? "99+" : unread}</span>}</Link>
+        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+totalNotifications} className="relative whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-xs font-black text-white sm:px-3 sm:py-2.5"><BellIcon /> {totalNotifications>0&&<span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-fuchsia-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-[#050713] sm:static sm:ml-1 sm:inline-grid sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs sm:ring-0">{totalNotifications>99?"99+":totalNotifications}</span>}</Link>
         <Link
           href="/ranking"
           aria-label="Ranking"
@@ -91,9 +91,9 @@ export default function AccountMenu() {
         <Link
           href="/profil"
           aria-label="Mój profil"
-          className="whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-2.5 py-2 text-xs font-black sm:px-4 sm:py-2.5 text-violet-100 transition hover:bg-violet-400/15"
+          className="relative whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-2.5 py-2 text-xs font-black sm:px-4 sm:py-2.5 text-violet-100 transition hover:bg-violet-400/15"
         >
-          <UserIcon /><span className="hidden sm:inline"> Mój profil</span> {rewardUnread>0&&<span className="ml-1 rounded-full bg-violet-600 px-2 py-0.5 text-white" aria-label={rewardUnread+" nowych powiadomień o nagrodach"}>🎁 {rewardUnread}</span>}
+          <UserIcon /><span className="hidden sm:inline"> Mój profil</span> {rewardUnread>0&&<span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-fuchsia-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-[#050713] sm:static sm:ml-1 sm:inline-grid sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs sm:ring-0" aria-label={rewardUnread+" nowych powiadomień o nagrodach"}><span className="hidden sm:inline">🎁 </span>{rewardUnread}</span>}
         </Link>
       </div>
     );

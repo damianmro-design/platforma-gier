@@ -59,14 +59,14 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     players: "3–12 graczy",
     time: "20–35 min",
     host: "Nie trzeba. Przy grze na jednym telefonie lub laptopie jedna osoba wpisuje litery i też gra",
-    screen: "Potrzebny TV, laptop albo projektor: tam wszyscy widzą koło i hasło",
+    screen: "Przy grze na jednym telefonie albo laptopie potrzebny jest TV lub laptop, na którym wszyscy widzą koło i hasło. Gdy każdy gra na swoim telefonie, hasło i koło widać też na telefonach, więc telewizor się przyda, ale nie jest konieczny",
     phones: "Wystarczy jeden telefon albo sam laptop. Można też grać każdy na swoim telefonie",
     privacy: "Nie, kluczowe informacje są wspólne",
     control: "Gra prowadzi rundy automatycznie, aktywny gracz steruje ruchem",
     steps: [
       "📱 Jeden telefon: otwórzcie zagraj.fun/tv na telewizorze i zeskanujcie kod QR. Osoba z telefonem wpisuje litery, a reszta mówi je na głos.",
       "💻 Sam laptop: podłączcie laptop do telewizora i kliknijcie „Graj na tym komputerze”. Litery i hasła wpisujecie na laptopie.",
-      "👥 Każdy na swoim telefonie: jedna osoba tworzy pokój i też gra, na telewizorze otwieracie „Ekran główny”, a reszta dołącza kodem. W swojej turze grasz na telefonie.",
+      "👥 Każdy na swoim telefonie: jedna osoba tworzy pokój i też gra, a reszta dołącza kodem. Jeśli macie telewizor, otwórzcie na nim „Ekran główny”. W swojej turze grasz na telefonie.",
     ],
   },
   "tylko-my": {
