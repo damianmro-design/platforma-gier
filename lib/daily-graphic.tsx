@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { DAILY_NAME } from "@/lib/daily-name";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { grasSvg } from "@/components/gras";
@@ -46,7 +47,7 @@ export async function renderDailyGraphic(t: DailyTeaser | null, format: "story" 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} width={story ? 330 : 210} height={story ? 110 : 70} alt="" />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
-          <div style={{ display: "flex", fontSize: story ? 40 : 26, fontWeight: 900, letterSpacing: 8, color: "#c4b5fd" }}>ZAGADKA DNIA{t ? ` #${t.number}` : ""}</div>
+          <div style={{ display: "flex", fontSize: story ? 40 : 26, fontWeight: 900, letterSpacing: 8, color: "#c4b5fd" }}>{DAILY_NAME.toUpperCase()}{t ? ` #${t.number}` : ""}</div>
           <div style={{ display: "flex", marginTop: story ? 18 : 6, fontSize: story ? 72 : 46, fontWeight: 900, color: "#67e8f9" }}>{t?.category ?? "Odgadnij hasło"}</div>
           <div style={{ display: "flex", marginTop: story ? 60 : 24, width: "100%" }}>{board}</div>
           <div style={{ display: "flex", gap: story ? 16 : 10, marginTop: story ? 40 : 16 }}>

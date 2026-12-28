@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import { RESET_EMAIL_KEY } from "@/lib/password-reset";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -135,6 +136,16 @@ export default function LoginPage() {
                 className="w-full rounded-2xl border border-white/10 bg-black/25 px-4 py-4 text-sm font-bold outline-none transition focus:border-violet-300/50"
               />
             </div>
+
+            <p className="text-right">
+              <Link
+                href="/nie-pamietam-hasla"
+                onClick={() => { try { window.sessionStorage.setItem(RESET_EMAIL_KEY, email.trim()); } catch { /* tryb prywatny */ } }}
+                className="inline-flex min-h-11 items-center text-sm font-bold text-violet-300 hover:text-white"
+              >
+                Nie pamiętasz hasła?
+              </Link>
+            </p>
 
             {error && (
               <div className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs font-bold text-red-200">

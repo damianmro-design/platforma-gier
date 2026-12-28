@@ -3,8 +3,8 @@ import SiteHeader from "@/components/site-header";
 import ZagadkaClient from "./zagadka-client";
 
 export const metadata: Metadata = {
-  title: "Zagadka dnia – odgadnij hasło | zaGRAj",
-  description: "Codziennie nowe hasło do odgadnięcia. 5 serduszek, kategoria i litery. Zbieraj serię dni, zdobywaj żetony i porównaj wynik ze znajomymi.",
+  title: "Hasełko – codzienne hasło do odgadnięcia | zaGRAj",
+  description: "Hasełko: codziennie nowe hasło do odgadnięcia. 5 serduszek, kategoria i litery. Zbieraj serię dni, zdobywaj żetony i porównaj wynik ze znajomymi.",
   alternates: { canonical: "/zagadka" },
 };
 

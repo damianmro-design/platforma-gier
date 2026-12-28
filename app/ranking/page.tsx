@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import FramedAvatar from "@/components/framed-avatar";
+import WeeklyRanking from "@/components/weekly-ranking";
+import FriendsActivity from "@/components/friends-activity";
 
 type RankingEntry = {
   rankPosition: number;
@@ -52,6 +54,7 @@ export default function ZagrajRankingPage() {
   const [data, setData] = useState<RankingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"week" | "all">("week");
 
   useEffect(() => {
     let cancelled = false;
@@ -111,27 +114,38 @@ export default function ZagrajRankingPage() {
       <section className="relative z-10 mx-auto max-w-5xl">
         <header className="mt-8 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 shadow-2xl sm:p-8">
           <span className="text-[10px] font-black uppercase tracking-[.24em] text-amber-300">
-            GLOBALNY RANKING
+            RANKING
           </span>
           <h1 className="mt-3 text-4xl font-black tracking-[-.055em] sm:text-6xl">
             zaGRAj
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">
-            Ranking obejmuje wszystkie podłączone gry i korzysta ze wspólnego XP.
-            Punkty z konkretnych gier nie są porównywane bezpośrednio między tytułami.
+            {tab === "week"
+              ? "Co tydzień nowa rywalizacja: kto od poniedziałku zbierze najwięcej żetonów, staje na podium i dostaje nagrodę."
+              : "Ranking obejmuje wszystkie podłączone gry i korzysta ze wspólnego XP. Punkty z konkretnych gier nie są porównywane bezpośrednio między tytułami."}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[.13em] text-zinc-500">
+          {tab === "all" && <div className="mt-6 flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[.13em] text-zinc-500">
             <span className="rounded-full border border-white/8 bg-white/[.025] px-3 py-2">
               {data?.totalRanked ?? 0} sklasyfikowanych
             </span>
             <span className="rounded-full border border-white/8 bg-white/[.025] px-3 py-2">
               Remis: XP → wygrane → różne gry → ukończone gry
             </span>
-          </div>
+          </div>}
         </header>
 
-        {loading ? (
+        <div className="mt-5 inline-flex rounded-2xl border border-white/10 bg-white/[.03] p-1 text-sm font-black">
+          <button type="button" onClick={() => setTab("week")} aria-pressed={tab === "week"} className={`rounded-xl px-5 py-2.5 ${tab === "week" ? "bg-amber-400 text-[#1c1202]" : "text-zinc-400 hover:text-white"}`}>🏆 Ten tydzień</button>
+          <button type="button" onClick={() => setTab("all")} aria-pressed={tab === "all"} className={`rounded-xl px-5 py-2.5 ${tab === "all" ? "bg-violet-600 text-white" : "text-zinc-400 hover:text-white"}`}>Wszech czasów</button>
+        </div>
+
+        {tab === "week" ? (
+          <>
+            <WeeklyRanking />
+            <div className="mt-6"><FriendsActivity /></div>
+          </>
+        ) : loading ? (
           <div className="mt-6 rounded-3xl border border-white/8 bg-white/[.025] p-6 text-sm font-black text-violet-200">
             Ładujemy ranking…
           </div>
