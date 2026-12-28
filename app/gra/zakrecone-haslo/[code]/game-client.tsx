@@ -1,4 +1,5 @@
 "use client";
+import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
@@ -1074,13 +1075,15 @@ export default function GameClient({ code, displayMode = false }: { code: string
       }
 
       if (!response.ok) return;
-      setData((await response.json()) as GameState);
+      const next = (await response.json()) as GameState;
+      setData(next);
+      announceGameState("zakrecone-haslo", next);
     } catch {
       // Kolejna próba pollingu spróbuje ponownie.
     }
   }, [code, displayMode]);
 
-  usePoll(load, 1100);
+  usePoll(load, 1500);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);

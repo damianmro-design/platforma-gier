@@ -15,4 +15,6 @@ export function proxy(request: NextRequest) {
   return new NextResponse("Niedostępne w trybie demonstracyjnym.", {status:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
 }
 
-export const config = { matcher: "/:path*" };
+// Zapytania gier i pliki strony omijają proxy: każde przejście liczy się na Vercelu jako
+// osobne uruchomienie, a telefony pytają o stan gry co chwilę.
+export const config = { matcher: "/((?!api/gra/|api/pokoj/|_next/static/|_next/image).*)" };

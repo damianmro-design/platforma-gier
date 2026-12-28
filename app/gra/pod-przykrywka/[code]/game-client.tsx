@@ -1,5 +1,6 @@
 "use client";
 
+import { announceGameState } from "@/lib/game-state-event";
 import { useStandInDelay } from "@/lib/auto-step";
 import WyslijWynik from "@/components/wyslij-wynik";
 import { usePoll } from "@/lib/use-poll";
@@ -1586,12 +1587,13 @@ export default function GameClient({ code }: { code: string }) {
         return;
       }
       setData(payload as ResponseState);
+      announceGameState("pod-przykrywka", payload);
     } catch {
       setError("Nie udało się połączyć z grą.");
     }
   }, [code]);
 
-  usePoll(load, 1300);
+  usePoll(load, 2000);
 
   const phaseRef = useRef("");
   useEffect(() => {

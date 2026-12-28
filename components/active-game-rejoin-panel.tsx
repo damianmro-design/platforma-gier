@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 type RejoinRequest = {
@@ -32,6 +32,7 @@ export default function ActiveGameRejoinPanel() {
   const [requests, setRequests] = useState<RejoinRequest[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const ownerRef = useRef<boolean | null>(null);
 
   const load = useCallback(async () => {
     if (!route || route.slug === "zakrecone-haslo" || document.hidden) return;
@@ -44,6 +45,8 @@ export default function ActiveGameRejoinPanel() {
       const active = data.room?.status === "active";
       setIsRoomOwner(Boolean(active && data.isHost));
       setRequests(active && data.isHost && Array.isArray(data.rejoinRequests) ? data.rejoinRequests : []);
+      // Prośby o powrót widzi tylko twórca pokoju. Pozostałe telefony pytają raz.
+      ownerRef.current = Boolean(data.isHost);
     } catch {
       // Kolejny polling ponowi próbę. Nie zasłaniamy gry błędem sieci.
     }
@@ -52,13 +55,17 @@ export default function ActiveGameRejoinPanel() {
   useEffect(() => {
     if (!route || route.slug === "zakrecone-haslo") return;
 
-    void load();
-    const timer = window.setInterval(() => void load(), 1800);
-    document.addEventListener("visibilitychange", load);
+    ownerRef.current = null;
+    const refresh = () => {
+      if (ownerRef.current !== false) void load();
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener("visibilitychange", refresh);
 
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", load);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [load, route]);
 

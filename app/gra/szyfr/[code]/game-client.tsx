@@ -1,4 +1,5 @@
 "use client";
+import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
 
@@ -71,6 +72,7 @@ export default function GameClient({ code }: { code: string }) {
       const next = (await response.json()) as ApiState;
       clockOffset.current = new Date(next.game.serverNow).getTime() - Date.now();
       setData(next);
+      announceGameState("szyfr", next);
       setConnectionIssue(false);
     } catch {
       setConnectionIssue(true);
@@ -82,7 +84,7 @@ export default function GameClient({ code }: { code: string }) {
     if (saved === "off") setSoundOn(false);
   }, []);
 
-  usePoll(load, 1200);
+  usePoll(load, 1500);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

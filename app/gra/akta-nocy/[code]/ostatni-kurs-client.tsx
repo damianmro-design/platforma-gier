@@ -225,7 +225,7 @@ export default function OstatniKursClient({ code }: { code: string }) {
     }
   }, [code]);
 
-  usePoll(load, 1400);
+  usePoll(load, 2000);
 
   useScrollTopOnChange(data?.room.phase);
 
