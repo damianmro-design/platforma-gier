@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   DEFAULT_GRAS,
   GRAS_CATEGORIES,
@@ -61,7 +62,8 @@ export default function GrasCreator({
     setConfig(next);
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Mój Graś">
       <div className="flex max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[2rem] border border-white/10 bg-[#080a19] text-white shadow-2xl sm:max-h-[92vh] sm:rounded-[2rem]">
         <div className="flex items-center justify-between gap-3 border-b border-white/8 px-5 py-3">
@@ -135,6 +137,7 @@ export default function GrasCreator({
           <button type="button" onClick={() => onApply(config)} className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-5 py-2.5 text-sm font-black">Ustaw jako mój awatar</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
