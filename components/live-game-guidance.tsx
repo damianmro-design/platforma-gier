@@ -357,7 +357,7 @@ function podPrzykrywkaGuidance(root: JsonObject): Guidance | null {
       where: "Na własnych telefonach. Nie pokazujcie prywatnych informacji.",
       next: "Gdy wszyscy odpowiedzą, prowadzący pokaże odpowiedzi i rozpocznie dyskusję.",
     },
-    discussion: {
+    evidence: {
       now: "Odłóżcie telefony i rozmawiajcie o odpowiedziach oraz podejrzeniach.",
       who: "Cała grupa, prowadzący moderuje rozmowę.",
       where: "Rozmowa na głos. Możecie patrzeć na wspólny ekran.",
@@ -432,7 +432,23 @@ function podPrzykrywkaGuidance(root: JsonObject): Guidance | null {
   };
 
   const guidance = map[phase];
-  return guidance ? { key: phase, ...guidance } : null;
+  if (!guidance) return null;
+  if (text(root.playMode) !== "auto") return { key: phase, ...guidance };
+
+  // Bez prowadzącego grę prowadzi Graś, a wszystko widać na telefonach.
+  const auto = (value: string) =>
+    value
+      .replaceAll("Prowadzący", "Graś")
+      .replaceAll("prowadzący", "Graś")
+      .replaceAll("na wspólny ekran", "na swoje telefony")
+      .replaceAll("Wspólny ekran i rozmowa", "Telefony i rozmowa");
+  return {
+    key: phase,
+    now: auto(guidance.now),
+    who: auto(guidance.who),
+    where: auto(guidance.where),
+    next: auto(guidance.next),
+  };
 }
 
 function aktaNocyGuidance(root: JsonObject): Guidance | null {
@@ -552,7 +568,7 @@ function coLudzieGuidance(root: JsonObject): Guidance | null {
       now: role === "host" ? "Poczekaj, aż wszyscy wypełnią rozgrzewkę na telefonach." : "Odpowiedz na pytania rozgrzewkowe na swoim telefonie.",
       who: role === "host" ? "Wszyscy gracze odpowiadają samodzielnie." : "Ty odpowiadasz samodzielnie.",
       where: "Tylko na własnych telefonach. Nie konsultujcie odpowiedzi.",
-      next: "Po zebraniu odpowiedzi prowadzący rozpocznie pierwszą rundę teleturnieju.",
+      next: "Gdy wszyscy odpowiedzą, ruszy pierwsza runda teleturnieju.",
     };
   }
 
@@ -566,7 +582,7 @@ function coLudzieGuidance(root: JsonObject): Guidance | null {
     now: role === "host" ? `Runda ${roundLabel}. Prowadź ją zgodnie z tym, co widzisz na ekranie.` : `Runda ${roundLabel}. Zrób to, o co prosi Twój telefon.`,
     who: role === "host" ? "Prowadzący steruje przejściami, gracze wykonują swoje akcje." : "Ty lub wskazany reprezentant, zależnie od rundy.",
     where: role === "host" ? "Ten ekran prowadzącego. Prywatne wybory pozostają na telefonach graczy." : "Na swoim telefonie. Jeśli wybór jest tajny, nie pokazuj go innym.",
-    next: role === "host" ? "Gdy warunek bieżącego etapu będzie spełniony, użyj konkretnego przycisku przejścia dalej." : "Po zatwierdzeniu poczekaj na prowadzącego albo pozostałych graczy.",
+    next: role === "host" ? "Gdy warunek bieżącego etapu będzie spełniony, użyj konkretnego przycisku przejścia dalej." : "Po zatwierdzeniu poczekaj na pozostałych graczy.",
   };
 }
 
@@ -624,9 +640,10 @@ export default function LiveGameGuidance() {
       if (next && next.key !== lastKey.current) {
         lastKey.current = next.key;
         setManuallyOpened(false);
-        // Ekran prowadzącego Akt Nocy sam mówi, co robić. Pasek zasłaniałby
-        // przycisk następnego kroku.
-        setOpen(!(route.slug === "akta-nocy" && text(asObject(payload).role) === "host"));
+        // Tylko Akta Nocy pokazują wąski pasek przy zmianie etapu. W innych grach pomoc
+        // otwiera się dotknięciem „?”, bo zasłaniała hasło, pytanie i przyciski.
+        // Ekran prowadzącego Akt Nocy sam mówi, co robić.
+        setOpen(route.slug === "akta-nocy" && text(asObject(payload).role) !== "host");
       }
     } catch {
       // Warstwa pomocy jest dodatkiem, więc nie może blokować samej gry.
@@ -649,6 +666,13 @@ export default function LiveGameGuidance() {
     const timer = window.setTimeout(() => setOpen(false), 7000);
     return () => window.clearTimeout(timer);
   }, [guidance?.key, manuallyOpened, open]);
+
+  // Miejsce na dole strony, żeby „?” nie leżał na ostatnim przycisku gry.
+  const roomForButton = Boolean(route && route.slug !== "akta-nocy" && guidance);
+  useEffect(() => {
+    document.body.classList.toggle("gra-z-pomoca", roomForButton);
+    return () => document.body.classList.remove("gra-z-pomoca");
+  }, [roomForButton]);
 
   // W Aktach Nocy pomoc otwiera znak zapytania w górnej belce gry.
   useEffect(() => {
@@ -720,49 +744,43 @@ export default function LiveGameGuidance() {
           setManuallyOpened(true);
           setOpen(true);
         }}
-        className="fixed right-3 top-[68px] z-[115] rounded-full border border-cyan-300/25 bg-[#07131a]/95 px-4 py-2.5 text-[11px] font-black uppercase tracking-[.16em] text-cyan-100 shadow-[0_12px_40px_rgba(0,0,0,.38)] backdrop-blur-xl sm:right-5"
-        aria-label="Pokaż instrukcję co robić teraz"
+        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] right-3 z-[115] grid h-12 w-12 place-items-center rounded-full border border-cyan-300/30 bg-[#07131a]/95 text-xl font-black text-cyan-100 shadow-[0_12px_40px_rgba(0,0,0,.38)] sm:right-5"
+        aria-label="Co teraz? Pokaż instrukcję"
+        title="Co teraz?"
       >
-        ? CO TERAZ
+        ?
       </button>
     );
   }
 
   return (
     <aside
-      className="fixed right-3 top-[68px] z-[115] w-[min(92vw,430px)] overflow-hidden rounded-2xl border border-cyan-300/20 bg-[#07131a]/96 text-white shadow-[0_20px_70px_rgba(0,0,0,.5)] backdrop-blur-xl sm:right-5"
-      aria-live="polite"
+      className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[115] mx-auto max-h-[80vh] max-w-xl overflow-y-auto rounded-2xl border border-cyan-300/20 bg-[#07131a] text-left text-white shadow-[0_20px_70px_rgba(0,0,0,.6)]"
       aria-label="Aktualna instrukcja gry"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
-        <div>
-          <span className="block text-[11px] font-black uppercase tracking-[.2em] text-cyan-300/60">zaGRAj · pomoc w grze</span>
-          <strong className="mt-0.5 block text-sm font-black">Co robimy teraz?</strong>
-        </div>
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 py-2 pl-5 pr-2">
+        <strong className="text-lg font-black">Co robimy teraz?</strong>
         <button
           type="button"
           onClick={() => {
             setManuallyOpened(false);
             setOpen(false);
           }}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-sm text-white/60"
-          aria-label="Zwiń instrukcję"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl text-white/70"
+          aria-label="Zamknij instrukcję"
         >
           ×
         </button>
       </div>
-
-      <div className="grid gap-px bg-white/8 sm:grid-cols-2">
-        {labels.map(([label, key], index) => (
-          <div key={key} className="bg-[#08151c]/98 px-4 py-3">
-            <span className={`block text-[11px] font-black uppercase tracking-[.17em] ${index === 0 ? "text-emerald-300" : index === 3 ? "text-violet-300" : "text-cyan-300/55"}`}>
-              {label}
-            </span>
-            <p className="mt-1 text-xs font-bold leading-5 text-zinc-200">{guidance[key]}</p>
+      <dl className="space-y-3 px-5 py-4">
+        {labels.map(([label, key]) => (
+          <div key={key}>
+            <dt className="text-[11px] font-black uppercase tracking-[.16em] text-cyan-300/85">{label}</dt>
+            <dd className="mt-0.5 text-sm font-bold leading-5 text-zinc-100">{guidance[key]}</dd>
           </div>
         ))}
-      </div>
-      <AskGras className="w-full border-t border-white/8 bg-violet-500/20 text-violet-100" />
+      </dl>
+      <AskGras className="w-full border-t border-white/10 bg-violet-500/20 text-violet-100" />
     </aside>
   );
 }

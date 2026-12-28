@@ -29,6 +29,7 @@ import {
   useDraft,
   useScrollTopOnChange,
 } from "@/components/akta-nocy-shared";
+import { useStandInDelay } from "@/lib/auto-step";
 import { AKTA_NOCY_AUDIO, AKTA_NOCY_EVIDENCE_AUDIO } from "@/lib/akta-nocy-audio";
 import { APARTAMENT_214_BRIEFING } from "@/lib/akta-nocy-briefing";
 
@@ -231,6 +232,7 @@ type PlayerState = {
   /** Apartament 214 bez prowadzącego: Graś prowadzi, twórca pokoju ma sterowanie. */
   playMode?: "host" | "auto";
   controls?: boolean;
+  groupVerdict?: { detectives: number; correct: number; groupWins: boolean } | null;
   autoInterrogations?: AutoInterrogation[];
   room: {
     code: string;
@@ -402,7 +404,7 @@ function aktaGrasLine(phase: string): { title: string; text: string; mood: GrasM
   if (phase === "rekonstrukcja")
     return { title: "Rekonstrukcja nocy.", text: "Każdy na swoim telefonie układa przebieg zdarzeń. Idziemy dalej, gdy wszyscy wyślą.", mood: "idle" };
   if (phase === "rekonstrukcja_wynik")
-    return { title: "Wasze rekonstrukcje.", text: "Porównajcie wersje. Gdzie się różnicie?", mood: "tense" };
+    return { title: "Wasze rekonstrukcje.", text: "Opowiedzcie na głos, jaką kolejność ułożyliście i kogo podejrzewacie.", mood: "tense" };
   if (phase === "akt_oskarzenia")
     return { title: "Akt oskarżenia!", text: "Wskaż sprawcę, motyw i dowód. Idziemy dalej, gdy wszyscy oddadzą oskarżenie.", mood: "tense" };
   if (phase.startsWith("ujawnienie_"))
@@ -547,7 +549,10 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
   }
 
   // Graś (tryb bez prowadzącego): telefon twórcy pokoju przełącza etapy.
-  const autoPlayer = data && data.role === "player" && data.playMode === "auto" && data.controls ? data : null;
+  // Gdy zgaśnie, po chwili robi to telefon innego gracza.
+  const standInDelay = useStandInDelay();
+  const autoPlayer = data && data.role === "player" && data.playMode === "auto" ? data : null;
+  const autoLeader = Boolean(autoPlayer?.controls);
   const autoPhase = autoPlayer?.room.phase ?? null;
   const autoStep = autoPhase ? aktaAutoStep(autoPhase, autoPlayer?.cast.length ?? 5) : null;
   const phaseSeenAt = useRef<{ phase: string | null; at: number }>({ phase: null, at: 0 });
@@ -559,6 +564,23 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
   useEffect(() => {
     if (!autoPhase || !autoStep?.action) return;
     const action = autoStep.action;
+    if (!autoLeader) {
+      const step = () =>
+        void fetch(`/api/gra/akta-nocy/${code}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, expectedPhase: autoPhase }),
+        }).then((r) => (r.ok ? load() : undefined)).catch(() => undefined);
+      let repeat: number | undefined;
+      const first = window.setTimeout(() => {
+        step();
+        repeat = window.setInterval(step, standInDelay);
+      }, (autoDueAt ? Math.max(0, autoDueAt - Date.now()) : 0) + standInDelay);
+      return () => {
+        window.clearTimeout(first);
+        window.clearInterval(repeat);
+      };
+    }
     if (autoStep.gate) {
       const timer = window.setInterval(() => {
         void fetch(`/api/gra/akta-nocy/${code}`, {
@@ -573,7 +595,7 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
     const timer = window.setTimeout(() => void send(action), Math.max(0, autoDueAt - Date.now()));
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoPhase, autoDueAt]);
+  }, [autoPhase, autoDueAt, autoLeader]);
 
   async function openDossier() {
     const ok = await send("openDossier");
@@ -1907,9 +1929,13 @@ function PlayerRevealView({
           )}
         </section>
 
+        {reveal.step >= 3 && data.groupVerdict && reveal.culprit && (
+          <GroupVerdict verdict={data.groupVerdict} culpritName={reveal.culprit.displayName} />
+        )}
+
         {reveal.step >= 3 && verdict && reveal.culprit?.playerId === data.player.id && (
           <section className="mt-5 rounded-[1.5rem] border border-red-400/25 bg-red-950/30 p-5 text-sm leading-6 text-orange-50/80">
-            To była Twoja rola. Wygrywasz, jeśli sprawcę wskazała najwyżej połowa pozostałych graczy. Wynik widać na wspólnym ekranie.
+            To była Twoja rola. Wygrywasz, jeśli sprawcę wskazała najwyżej połowa pozostałych graczy.{data.playMode === "auto" ? "" : " Wynik widać na wspólnym ekranie."}
           </section>
         )}
 

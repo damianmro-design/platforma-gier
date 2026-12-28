@@ -2229,3 +2229,32 @@ export async function getPartyPlayPublicStats(accessToken: string, userId: strin
     },
   };
 }
+
+// Gra bez prowadzącego: etap przesuwa telefon gracza, gdy twórca pokoju zniknął.
+// Baza sprawdza gracza, tryb gry i to, czy etap się w międzyczasie nie zmienił.
+export async function autoStepAsPlayer(
+  code: string,
+  playerToken: string,
+  action: string,
+  expectedPhase: string,
+) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("auto_step_as_player", {
+    p_code: code,
+    p_player_token: playerToken,
+    p_action: action,
+    p_expected_phase: expectedPhase,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? null) as string | null;
+}
+
+export async function getAktaNocyAccusedAsPlayer(code: string, playerToken: string) {
+  const supabase = getClient();
+  const { data, error } = await supabase.rpc("get_akta_nocy_accused_as_player", {
+    p_code: code,
+    p_player_token: playerToken,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Array<{ player_id: string; suspect_player_id: string }>;
+}

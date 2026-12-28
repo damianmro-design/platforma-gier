@@ -1233,6 +1233,8 @@ function TestSwitcher({ code }: { code: string }) {
     void fetch(`/api/test-room/${code}`,{cache:"no-store"}).then(async r=>{
       if(!mounted || !r.ok) return;
       const j=await r.json();
+      // Zwykły pokój odpowiada 200 z ok:false, więc samo r.ok nie wystarcza.
+      if(!mounted || !j.ok) return;
       setState({view:j.view,players:j.players});
     }).catch(()=>{});
     return ()=>{mounted=false;};

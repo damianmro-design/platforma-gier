@@ -30,6 +30,18 @@ type LobbyState = {
   isHost: boolean;
 };
 
+// W tych grach osoba, która założyła pokój, gra jak wszyscy.
+const HOSTLESS_GAMES = ["zakrecone-haslo", "tylko-my", "va-banque", "szyfr"];
+
+function isHostlessRoom(room: LobbyState["room"]) {
+  return (
+    HOSTLESS_GAMES.includes(room.gameSlug) ||
+    (room.gameSlug === "pod-przykrywka" && room.ppMode === "auto") ||
+    (room.gameSlug === "co-ludzie-powiedza" && room.clpPlayMode === "auto") ||
+    (room.gameSlug === "akta-nocy" && room.aktaMode === "auto")
+  );
+}
+
 export default function LobbyClient({ code }: { code: string }) {
   const [data, setData] = useState<LobbyState | null>(null);
   const [name, setName] = useState("");
@@ -165,7 +177,7 @@ export default function LobbyClient({ code }: { code: string }) {
       !data ||
       data.currentPlayerId ||
       data.room.status !== "lobby" ||
-      (data.isHost && (data.room.isTest || !(["zakrecone-haslo", "tylko-my", "va-banque", "szyfr"].includes(data.room.gameSlug) || (data.room.gameSlug === "pod-przykrywka" && data.room.ppMode === "auto") || (data.room.gameSlug === "co-ludzie-powiedza" && data.room.clpPlayMode === "auto")))) ||
+      (data.isHost && (data.room.isTest || !(HOSTLESS_GAMES.includes(data.room.gameSlug) || (data.room.gameSlug === "pod-przykrywka" && data.room.ppMode === "auto") || (data.room.gameSlug === "co-ludzie-powiedza" && data.room.clpPlayMode === "auto")))) ||
       autoJoinAttempted.current
     ) {
       return;
@@ -344,6 +356,10 @@ export default function LobbyClient({ code }: { code: string }) {
     allAssigned,
   );
 
+  // Prowadzący z dołączonym graczem blokował start (rozgrzewka czekała na jego odpowiedzi),
+  // a w Pod Przykrywką i Aktach Nocy widziałby tajne informacje.
+  const isHostOnly = Boolean(data?.isHost && !isHostlessRoom(data.room));
+
   const readyCount = useMemo(
     () => data?.players.filter((player) => player.ready).length ?? 0,
     [data?.players],
@@ -460,6 +476,16 @@ export default function LobbyClient({ code }: { code: string }) {
                 </div>
               </div>
             )}
+          </section>
+        ) : isHostOnly ? (
+          <section className="player-join-panel">
+            <span className="lobby-label">PROWADZISZ GRĘ</span>
+            <h2>Nie dołączasz jako gracz</h2>
+            <p>
+              Ten telefon lub ekran steruje grą. Gracze dołączają ze swoich telefonów kodem
+              {" "}<strong>{data.room.code}</strong> albo kodem QR. Chcesz też grać? Załóż nowy pokój
+              w trybie bez prowadzącego.
+            </p>
           </section>
         ) : (
         <form className="player-join-panel" onSubmit={join}>

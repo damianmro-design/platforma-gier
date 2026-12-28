@@ -64,7 +64,7 @@ export function GrasCommentator({
   useEffect(() => {
     if (!line) return;
     setOpen(true);
-    const timer = window.setTimeout(() => setOpen(false), 7000);
+    const timer = window.setTimeout(() => setOpen(false), 4000);
     return () => window.clearTimeout(timer);
   }, [phase, line]);
 
@@ -75,7 +75,7 @@ export function GrasCommentator({
   return (
     <div
       className="pointer-events-none fixed z-40 flex items-end gap-2"
-      style={{ left: "max(12px, env(safe-area-inset-left))", bottom: "max(12px, env(safe-area-inset-bottom))" }}
+      style={{ left: large ? "max(12px, env(safe-area-inset-left))" : "72px", bottom: "max(12px, env(safe-area-inset-bottom))" }}
     >
       <button
         type="button"
@@ -89,7 +89,7 @@ export function GrasCommentator({
       {open && (
         <div
           role="status"
-          className={`pointer-events-auto mb-3 max-w-[min(18rem,calc(100vw-6rem))] rounded-2xl bg-white px-4 py-3 font-bold leading-snug text-slate-900 shadow-[0_12px_30px_rgba(0,0,0,.35)] ${large ? "text-lg" : "text-sm"}`}
+          className={`pointer-events-auto mb-3 max-w-[min(18rem,calc(100vw-13rem))] rounded-2xl bg-white px-4 py-3 font-bold leading-snug text-slate-900 shadow-[0_12px_30px_rgba(0,0,0,.35)] ${large ? "text-lg" : "text-sm"}`}
         >
           {line.text}
         </div>

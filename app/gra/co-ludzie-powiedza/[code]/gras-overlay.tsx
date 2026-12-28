@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GrasSays, type GrasMood } from "@/components/gras";
+import { useStandInDelay } from "@/lib/auto-step";
 
 // „Co Wy na to?” bez prowadzącego: Graś mówi, co się dzieje, a telefon twórcy pokoju
 // przechodzi dalej za prowadzącego (te same akcje, bez wglądu w odpowiedzi przed odsłonięciem).
@@ -54,6 +55,8 @@ function grasLine(phase: string, mode: string | undefined): { title: string; tex
 
 export default function ClpGrasOverlay({ code }: { code: string }) {
   const [controls, setControls] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const standInDelay = useStandInDelay();
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -64,7 +67,9 @@ export default function ClpGrasOverlay({ code }: { code: string }) {
     void fetch(`/api/gra/co-ludzie-powiedza/${code}/gras`, { cache: "no-store" })
       .then((r) => r.json())
       .then((meta) => {
-        if (alive) setControls(Boolean(meta?.controls));
+        if (!alive) return;
+        setControls(Boolean(meta?.controls));
+        setAuto(meta?.playMode === "auto");
       })
       .catch(() => undefined);
     const poll = async () => {
@@ -108,22 +113,44 @@ export default function ClpGrasOverlay({ code }: { code: string }) {
     }
   }
 
+  // Zastępstwo za telefon twórcy pokoju: po cichu, z etapem, który ten telefon widzi.
+  const standIn = (action: string) =>
+    void fetch(`/api/gra/co-ludzie-powiedza/${code}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, expectedPhase: phase }),
+    }).catch(() => undefined);
+
   // Rozgrzewka: baza sama pilnuje, czy wszyscy skończyli, więc twórca próbuje co kilka sekund.
   useEffect(() => {
-    if (!controls || (phase !== "poznajmy_tlum" && phase !== "")) return;
+    if (!auto || (phase !== "poznajmy_tlum" && phase !== "")) return;
     if (!snapshot) return;
-    const timer = window.setInterval(() => void next("advance"), 5000);
+    const timer = controls
+      ? window.setInterval(() => void next("advance"), 5000)
+      : window.setInterval(() => standIn("advance"), standInDelay);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controls, phase, Boolean(snapshot)]);
+  }, [auto, controls, phase, Boolean(snapshot)]);
 
   // Po odsłonięciu wyników: krótka pauza i następne pytanie / runda.
   useEffect(() => {
-    if (!controls || !step || !dueAt) return;
+    if (!auto || !step || !dueAt) return;
+    if (!controls) {
+      // Ponawiamy, bo pojedyncza próba mogła trafić na zerwane połączenie.
+      let repeat: number | undefined;
+      const first = window.setTimeout(() => {
+        standIn(step.action);
+        repeat = window.setInterval(() => standIn(step.action), standInDelay);
+      }, Math.max(0, dueAt - Date.now()) + standInDelay);
+      return () => {
+        window.clearTimeout(first);
+        window.clearInterval(repeat);
+      };
+    }
     const timer = window.setTimeout(() => void next(step.action), Math.max(0, dueAt - Date.now()));
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controls, doneKey]);
+  }, [auto, controls, doneKey]);
 
   if (!snapshot) return null;
   const line = grasLine(phase, mode);

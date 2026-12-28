@@ -839,6 +839,19 @@ function PlayerGame({
     );
   }
 
+  // W swojej kolejce najpierw przyciski, potem koło: przycisk nie ucieka pod ekran.
+  const actionFirst = isMyTurn && !wheelSpinning && game.mode !== "round_over";
+  const wheelBlock = (
+      <div className="mt-4 rounded-2xl border border-violet-300/15 bg-black/20 p-3">
+        <span className="block text-center text-[8px] font-black uppercase tracking-[.18em] text-violet-300">
+          KOŁO RYZYKA
+        </span>
+        <div className="mx-auto mt-2 max-w-[310px]">
+          <Wheel game={game} spinning={wheelSpinning} />
+        </div>
+      </div>
+  );
+
   return (
     <main className="min-h-screen bg-[#080512] p-3 text-white sm:p-4">
       <section className="mx-auto max-w-xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,#100a1d,#090711)] shadow-2xl">
@@ -857,21 +870,6 @@ function PlayerGame({
         </header>
 
         <div className="p-4">
-          {data.recoveryCode && (
-            <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-violet-300/15 bg-violet-300/[.06] px-3 py-3">
-              <div>
-                <span className="block text-[8px] font-black uppercase tracking-[.16em] text-violet-300">
-                  KOD POWROTU
-                </span>
-                <span className="mt-0.5 block text-[10px] text-zinc-500">
-                  Zachowaj go, jeśli zamkniesz kartę lub zmienisz urządzenie.
-                </span>
-              </div>
-              <strong className="shrink-0 rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-sm font-black tracking-[.18em] text-violet-100">
-                {data.recoveryCode}
-              </strong>
-            </div>
-          )}
           {data.isHost && (data.rejoinRequests?.length ?? 0) > 0 && (
             <div className="mb-4">
               <RejoinRequestsPanel
@@ -880,16 +878,6 @@ function PlayerGame({
                 onApprove={(requestId) => void send({ action: "approveRejoin", requestId })}
               />
             </div>
-          )}
-          {data.canAutoAdvance && (
-            <a
-              href={`/ekran/zakrecone-haslo/${data.room.code}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mb-4 flex min-h-11 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-300/[.07] px-3 text-[10px] font-black text-cyan-100"
-            >
-              🖥 OTWÓRZ EKRAN GŁÓWNY NA TV / LAPTOPIE
-            </a>
           )}
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -907,14 +895,7 @@ function PlayerGame({
             <div className="scale-[.82] sm:scale-90">{formatPhrase(game.phrase)}</div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-violet-300/15 bg-black/20 p-3">
-            <span className="block text-center text-[8px] font-black uppercase tracking-[.18em] text-violet-300">
-              KOŁO RYZYKA
-            </span>
-            <div className="mx-auto mt-2 max-w-[310px]">
-              <Wheel game={game} spinning={wheelSpinning} />
-            </div>
-          </div>
+          {!actionFirst && wheelBlock}
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             {game.usedLetters.map((letter) => (
@@ -1027,12 +1008,48 @@ function PlayerGame({
           )}
           {error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs font-bold text-red-200">{error}</div>}
 
+          {actionFirst && wheelBlock}
+
           <div className="mt-5 border-t border-white/8 pt-4">
             <div className="flex items-center justify-between">
               <span className="text-[8px] font-black uppercase tracking-[.15em] text-zinc-600">PUNKTY W TEJ RUNDZIE</span>
               <b className="text-lg font-black text-white">{me?.roundScore ?? 0}</b>
             </div>
           </div>
+
+          {(data.recoveryCode || data.canAutoAdvance) && (
+            <details className="mt-4 rounded-xl border border-white/10 bg-white/[.03]">
+              <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs font-black text-zinc-300">
+                {data.recoveryCode && data.canAutoAdvance
+                  ? "Kod powrotu i ekran na TV"
+                  : data.recoveryCode
+                    ? "Kod powrotu do gry"
+                    : "Ekran na TV lub laptopie"}
+              </summary>
+              <div className="space-y-3 border-t border-white/8 p-3">
+                {data.recoveryCode && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs leading-5 text-zinc-400">
+                      Przyda się, gdy zamkniesz kartę lub zmienisz telefon.
+                    </span>
+                    <strong className="shrink-0 rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-sm font-black tracking-[.18em] text-violet-100">
+                      {data.recoveryCode}
+                    </strong>
+                  </div>
+                )}
+                {data.canAutoAdvance && (
+                  <a
+                    href={`/ekran/zakrecone-haslo/${data.room.code}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-300/[.07] px-3 text-xs font-black text-cyan-100"
+                  >
+                    🖥 Otwórz ekran główny
+                  </a>
+                )}
+              </div>
+            </details>
+          )}
         </div>
       </section>
     </main>
