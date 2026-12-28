@@ -95,7 +95,7 @@ export default async function CoLudziePowiedzaPage() {
           <h2>„Na co Polak narzeka najchętniej?”</h2>
           <p>
             Odpowiedzi są odsłaniane wraz z punktami. Procenty to szacunki zaGRAj,
-            a nie wyniki prawdziwej ankiety, więc śmiało się z nimi kłóćcie.
+            a nie wyniki prawdziwego badania, więc śmiało się z nimi kłóćcie.
           </p>
         </div>
         <div className="example-board">

@@ -2,6 +2,7 @@ import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
 import { getPublishedGamePageMetadata } from "@/lib/zagraj-public-page-seo";
+import { getPublishedPageRules } from "@/lib/zagraj-public-page-rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createRoom, joinRoom } from "../../room-actions";
@@ -25,6 +26,7 @@ const missions = [
 export const dynamic = "force-dynamic";
 
 export default async function SzyfrPage({ searchParams }: PageProps) {
+  const howRules = await getPublishedPageRules("szyfr");
   const params = (await searchParams) ?? {};
   const joinError =
     params.roomError === "invalid-code"
@@ -155,6 +157,22 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
       </section>
 
       <GamePlaySetup slug="szyfr" />
+
+      <section className="relative z-10 border-y border-cyan-200/7 bg-white/[.015]">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+          <span className="text-[11px] font-black uppercase tracking-[.25em] text-teal-300">JAK TO DZIAŁA</span>
+          <h2 className="mt-3 text-3xl font-black tracking-[-.045em] sm:text-4xl">Informacja jest rozproszona celowo.</h2>
+          <div className="mt-7 grid gap-3 md:grid-cols-3">
+            {howRules.map(([n, title, copy]) => (
+              <div key={n} className="rounded-2xl border border-cyan-200/8 bg-[#061519]/70 p-5">
+                <p className="text-[11px] font-black tracking-[.24em] text-teal-300">{n}</p>
+                <h3 className="mt-2 text-base font-black">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-cyan-50/50">{copy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
