@@ -18,7 +18,7 @@ import { InlineRoomError } from "@/components/room-error-notice";
 
 type Accent = "gold" | "pink" | "yellow" | "cyan" | "red" | "violet";
 type Art = "millionaire" | "floor" | "people" | "agent" | "crime" | "word" | "duo" | "cipher" | "auction";
-type CategoryFilter = "all" | "funny" | "strategic" | "team" | "long";
+type CategoryFilter = "all" | "funny" | "strategic" | "team" | "long" | "duo" | "big" | "short" | "notv";
 type MoodFilter = "laugh" | "think" | "compete" | "cooperate";
 type GameFilterState = {
   category: CategoryFilter;
@@ -185,10 +185,28 @@ const SCREEN_NEEDS: Record<string, { text: string; strong: boolean }> = {
   "akta-nocy": { text: "📱 wystarczą telefony", strong: false },
 };
 
+// Kto prowadzi: jedno, spójne określenie na wszystkich kartach.
+const HOST_INFO: Record<string, string> = {
+  "zakrecone-haslo": "🙌 bez prowadzącego",
+  "tylko-my": "🙌 bez prowadzącego",
+  "szyfr": "🙌 bez prowadzącego",
+  "va-banque": "🙌 bez prowadzącego",
+  "floor-party": "🎤 prowadzący albo Graś",
+  "co-ludzie-powiedza": "🎤 prowadzący albo Graś",
+  "pod-przykrywka": "🎤 prowadzący albo Graś",
+  "akta-nocy": "🎤 prowadzący albo Graś",
+};
+
+// Na start lekkie gry, które łatwo odpalić od razu; duże wieczorne na końcu.
+const HOME_ORDER = ["zakrecone-haslo", "floor-party", "tylko-my", "co-ludzie-powiedza", "pod-przykrywka", "szyfr", "va-banque", "akta-nocy", "polowanie-na-milionera"];
+
+// Etykiety, które powtarzają informację o ekranie albo prowadzącym, pomijamy na karcie.
+const REPEATED_TAG = /(ekran|tv|telewizor|telefon|prowadz|automat|bez wspólnego)/i;
+
 function GameCard(props: GameCardProps) {
   const accent = accentMap[props.accent];
-  const statusLabel =
-    props.status === "hit" ? "Dostępna" : props.status === "new" ? "Nowość" : "Wkrótce";
+  const statusLabel = props.status === "soon" ? "Wkrótce" : null;
+  const tags = props.tags.filter((tag) => !REPEATED_TAG.test(tag)).slice(0, 2);
 
   const content = (
     <>
@@ -201,17 +219,19 @@ function GameCard(props: GameCardProps) {
           </div>
         ) : <GameArt type={props.art} />}
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${accent.glow}`} />
-        <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-black uppercase tracking-[.16em] text-white backdrop-blur-md">
-          {statusLabel}
-        </span>
+        {statusLabel && (
+          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-black uppercase tracking-[.16em] text-white backdrop-blur-md">
+            {statusLabel}
+          </span>
+        )}
       </div>
 
       <div className="p-5">
         <p className={`text-[11px] font-black uppercase tracking-[.24em] ${accent.label}`}>{props.eyebrow}</p>
         <h3 className="mt-2 text-2xl font-black tracking-[-.04em] text-white">{props.title}</h3>
-        <p className="mt-2 min-h-12 text-sm leading-6 text-zinc-400">{props.description}</p>
+        <p className="mt-2 min-h-12 text-[15px] leading-6 text-zinc-300">{props.description}</p>
 
-        <div className="mt-4 flex flex-wrap gap-4 text-xs font-bold text-zinc-300">
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-bold text-zinc-200">
           <span className="inline-flex items-center gap-1.5"><UsersIcon />{props.players}</span>
           <span className="inline-flex items-center gap-1.5"><ClockIcon />{props.time}</span>
           {SCREEN_NEEDS[props.slug] && (
@@ -219,11 +239,12 @@ function GameCard(props: GameCardProps) {
               {SCREEN_NEEDS[props.slug].text}
             </span>
           )}
+          {HOST_INFO[props.slug] && <span className="inline-flex items-center gap-1.5">{HOST_INFO[props.slug]}</span>}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {props.tags.map((tag) => (
-            <span key={tag} className="rounded-full border border-white/10 bg-white/[.035] px-2.5 py-1 text-[11px] font-bold text-zinc-400">
+          {tags.map((tag) => (
+            <span key={tag} className="rounded-full border border-white/10 bg-white/[.035] px-2.5 py-1 text-xs font-bold text-zinc-300">
               {tag}
             </span>
           ))}
@@ -231,7 +252,7 @@ function GameCard(props: GameCardProps) {
 
         {props.href ? (
           <span className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 text-sm font-black transition group-hover:brightness-110 ${accent.button}`}>
-            {props.external ? "Uruchom grę" : "Zobacz grę"} <Arrow />
+            Graj <Arrow />
           </span>
         ) : (
           <span className="mt-5 flex w-full items-center justify-center rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm font-black text-zinc-500">
@@ -288,9 +309,11 @@ function matchesGame(game: GameCardProps, filters: GameFilterState) {
     return false;
   }
 
-  if (filters.category === "long") {
-    return game.minTime >= 60;
-  }
+  if (filters.category === "long") return game.minTime >= 60;
+  if (filters.category === "duo") return game.minPlayers <= 2;
+  if (filters.category === "big") return game.maxPlayers >= 10;
+  if (filters.category === "short") return game.minTime <= 30;
+  if (filters.category === "notv") return SCREEN_NEEDS[game.slug]?.text.startsWith("📱") ?? false;
 
   if (filters.category !== "all" && !game.categories.includes(filters.category)) {
     return false;
@@ -378,9 +401,11 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
     mood: mood || null,
   };
 
-  const goToGames = () => {
-    document.getElementById("gry")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const sortedCatalog = [...catalog].sort((a, b) => {
+    const ia = HOME_ORDER.indexOf(a.slug), ib = HOME_ORDER.indexOf(b.slug);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[#050713] text-white">
@@ -401,8 +426,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
             <nav className="hidden items-center gap-7 whitespace-nowrap text-sm font-bold text-zinc-400 xl:flex">
               <a href="#gry" className="transition hover:text-white">Gry</a>
               <a href="#jak-to-dziala" className="transition hover:text-white">Jak to działa</a>
-              <a href="#wybierz" className="transition hover:text-white">Znajdź grę</a>
-              <Link href="/inspiracje" className="transition hover:text-white">Inspiracje</Link>
+                            <Link href="/inspiracje" className="transition hover:text-white">Inspiracje</Link>
               <Link href="/zagadka" className="text-orange-200 transition hover:text-white">🔥 {DAILY_NAME}</Link>
             </nav>
 
@@ -411,7 +435,7 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 <span className="sm:hidden">Kod</span><span className="hidden sm:inline">Mam kod</span>
               </a>
               <AccountMenu />
-              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "#wybierz", label: "Znajdź grę" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} hideFrom="xl:hidden" />
+              <MobileMenu links={[{ href: "#gry", label: "Gry" }, { href: "#jak-to-dziala", label: "Jak to działa" }, { href: "/inspiracje", label: "Inspiracje" }, { href: "/zagadka", label: `🔥 ${DAILY_NAME}`, accent: true }]} hideFrom="xl:hidden" />
             </div>
           </div>
         </header>
@@ -426,70 +450,37 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
           <FloorOwnerTestButton />
         </div>
 
-        <section id="top" className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-14 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:pb-20 lg:pt-20">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/8 px-3 py-2 text-[11px] font-black uppercase tracking-[.22em] text-violet-200">
-              <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_14px_#67e8f9]" />
-              Gry na wspólny wieczór
-            </div>
-
-            <GrasGreeter className="mt-6 flex lg:hidden" size={88} />
-            <h1 className="mt-4 lg:mt-6 max-w-3xl text-5xl font-black leading-[.93] tracking-[-.065em] text-white sm:text-6xl lg:text-7xl">
-              Gry imprezowe, które <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">odpalasz</span> w przeglądarce.
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-zinc-400 sm:text-xl">
-              Każda gra podpowiada, czego potrzebujecie, czasem wystarczą telefony, czasem przyda się wspólny ekran albo prowadzący. Bez instalowania aplikacji.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="#gry" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-6 py-4 text-sm font-black shadow-[0_18px_55px_rgba(139,92,246,.28)] transition hover:brightness-110">
-                Wybierz grę <Arrow />
-              </a>
-              <a href="#dolacz" className="inline-flex items-center justify-center rounded-2xl border border-white/14 bg-white/[.045] px-6 py-4 text-sm font-black text-zinc-200 backdrop-blur-md transition hover:bg-white/[.08]">
-                Dołącz kodem
-              </a>
-            </div>
-
-            <div id="jak-to-dziala" className="mt-10 grid gap-3 sm:grid-cols-3">
-              {[
-                ["01", "Wybierz grę", "Dopasuj ją do ekipy i czasu."],
-                ["02", "Znajomi dołączają", "Telefonem, bez instalowania aplikacji."],
-                ["03", "Wiecie, jak grać", "Przed startem zobaczycie role, urządzenia i zasady."],
-              ].map(([step, title, copy]) => (
-                <div key={step} className="rounded-2xl border border-white/8 bg-white/[.025] p-4">
-                  <p className="text-[11px] font-black tracking-[.24em] text-violet-300">{step}</p>
-                  <p className="mt-2 text-sm font-black text-white">{title}</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">{copy}</p>
-                </div>
+        <section id="top" className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:gap-12 lg:pb-14 lg:pt-14">
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-2 text-[13px] font-black text-zinc-100">
+              {["🎉 Za darmo", "📱 Bez instalowania", "👥 2–20 osób"].map((chip) => (
+                <span key={chip} className="rounded-full border border-white/12 bg-white/[.05] px-3 py-1.5">{chip}</span>
               ))}
             </div>
-            <dl className="mt-4 grid gap-2 text-xs leading-5 text-zinc-400 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
-                <dt className="font-black text-zinc-200">🎤 Prowadzący</dt>
-                <dd>Osoba, która nie gra, tylko steruje teleturniejem ze swojego telefonu lub laptopa. W części gier zamiast niej prowadzi Graś.</dd>
-              </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[.02] p-3">
-                <dt className="font-black text-zinc-200">📺 Ekran główny</dt>
-                <dd>TV albo laptop, na którym wszyscy widzą pytania i wyniki. Wystarczy otworzyć na nim link z gry.</dd>
-              </div>
-            </dl>
+
+            <h1 className="mt-5 max-w-3xl text-[2.6rem] font-black leading-[.98] tracking-[-.055em] text-white sm:text-6xl xl:text-7xl">
+              Gry na domówkę, które <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">odpalasz w minutę.</span>
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-zinc-300 sm:text-xl">
+              Telefony są pilotami, telewizor albo laptop planszą. Mniej patrzenia w ekran, więcej grania ze sobą. Nie macie prowadzącego? Poprowadzi Graś.
+            </p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a href="#gry" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-7 py-4 text-base font-black shadow-[0_18px_55px_rgba(139,92,246,.28)] transition hover:brightness-110">
+                Wybierz grę <Arrow />
+              </a>
+
+            </div>
           </div>
 
-          <div id="dolacz" className="relative">
+          <div id="dolacz" className="relative min-w-0 scroll-mt-20">
             <div className="absolute -inset-10 rounded-full bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-cyan-400/20 blur-3xl" />
             <GrasGreeter className="hidden lg:flex" />
             <div className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#0a0d1c]/92 p-5 shadow-[0_30px_100px_rgba(0,0,0,.55)] backdrop-blur-xl sm:p-7">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[.25em] text-cyan-300">Dołącz do ekipy</p>
-                  <h2 className="mt-2 text-3xl font-black tracking-[-.05em]">Masz kod pokoju?</h2>
-                  <p className="mt-2 text-sm leading-6 text-zinc-500">Wpisz kod z zaproszenia, platforma sama odnajdzie właściwą grę.</p>
-                </div>
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-fuchsia-400/20 bg-fuchsia-400/10 text-2xl">✦</span>
-              </div>
-
-              <form action={joinRoom} className="mt-6">
+              <p className="text-xs font-black uppercase tracking-[.22em] text-cyan-300">Dołącz do ekipy</p>
+              <h2 className="mt-1.5 text-2xl font-black tracking-[-.04em] sm:text-3xl">Masz kod pokoju?</h2>
+              <form action={joinRoom} className="mt-4 flex gap-2">
                 <label htmlFor="roomCode" className="sr-only">Kod pokoju</label>
                 <input
                   id="roomCode"
@@ -498,139 +489,62 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                   required
                   autoComplete="off"
                   placeholder="KOD"
-                  className="w-full rounded-2xl border border-white/12 bg-black/30 px-5 py-5 text-center text-3xl font-black uppercase tracking-[.38em] text-white outline-none transition placeholder:text-zinc-700 focus:border-violet-400/70 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-w-0 flex-1 rounded-2xl border border-white/12 bg-black/30 px-4 py-4 text-center text-2xl font-black uppercase tracking-[.3em] text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/70 focus:ring-4 focus:ring-violet-500/10"
                 />
-                <button type="submit" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-4 text-sm font-black transition hover:brightness-110">
-                  Dołącz do gry <Arrow />
+                <button type="submit" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-4 text-base font-black transition hover:brightness-110">
+                  Dołącz <Arrow />
                 </button>
-                <InlineRoomError />
               </form>
-
-              <div className="mt-6 border-t border-white/8 pt-5">
-                <p className="text-xs font-bold text-zinc-500">Nie masz kodu? Wybierz grę poniżej i utwórz własny pokój.</p>
-              </div>
+              <InlineRoomError />
+              <p className="mt-3 text-sm text-zinc-400">Kod dostaniesz od osoby, która założyła grę. Nie masz? Wybierz grę poniżej.</p>
             </div>
           </div>
         </section>
 
-        <section id="wybierz" className="border-y border-white/7 bg-white/[.018]">
-          <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
-            <div className="grid gap-4 lg:grid-cols-[.55fr_1fr_1fr_1.35fr_auto] lg:items-center">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[.22em] text-fuchsia-300">Nie wiesz?</p>
-                <p className="mt-1 text-sm font-black">Znajdź klimat</p>
-              </div>
-
-              <select
-                aria-label="Liczba graczy"
-                value={playerCount}
-                onChange={(event) => setPlayerCount(event.target.value)}
-                className="rounded-xl border border-white/10 bg-[#080a14] px-4 py-3 text-xs font-bold text-zinc-300 outline-none transition focus:border-violet-400/50"
-              >
-                <option value="">Ile Was jest?</option>
-                <option value="2">2 osoby</option>
-                <option value="3">3 osoby</option>
-                <option value="4">4 osoby</option>
-                <option value="5">5 osób</option>
-                <option value="6">6 osób</option>
-                <option value="7">7 osób</option>
-                <option value="8">8 osób</option>
-                <option value="9">9 osób</option>
-                <option value="10">10 osób</option>
-                <option value="11">11 osób</option>
-                <option value="12">12 osób</option>
-                <option value="13">13 osób</option>
-                <option value="14">14 osób</option>
-                <option value="15">15 osób</option>
-                <option value="16">16 osób</option>
-                <option value="17">17 osób</option>
-                <option value="18">18 osób</option>
-                <option value="19">19 osób</option>
-                <option value="20">20 osób</option>
-              </select>
-
-              <select
-                aria-label="Dostępny czas"
-                value={maxTime}
-                onChange={(event) => setMaxTime(event.target.value)}
-                className="rounded-xl border border-white/10 bg-[#080a14] px-4 py-3 text-xs font-bold text-zinc-300 outline-none transition focus:border-violet-400/50"
-              >
-                <option value="">Ile macie czasu?</option>
-                <option value="30">Do 30 min</option>
-                <option value="45">Do 45 min</option>
-                <option value="60">Do 60 min</option>
-                <option value="90">Do 90 min</option>
-              </select>
-
-              <select
-                aria-label="Klimat gry"
-                value={mood}
-                onChange={(event) => setMood(event.target.value as MoodFilter | "")}
-                className="rounded-xl border border-white/10 bg-[#080a14] px-4 py-3 text-xs font-bold text-zinc-300 outline-none transition focus:border-violet-400/50"
-              >
-                <option value="">Jaki klimat?</option>
-                <option value="laugh">Chcemy się pośmiać</option>
-                <option value="think">Chcemy pogłówkować</option>
-                <option value="compete">Chcemy rywalizacji</option>
-                <option value="cooperate">Chcemy współpracować</option>
-              </select>
-
+        <section id="gry" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-10 sm:px-8 lg:py-14">
+          <div>
+            <h2 className="text-4xl font-black tracking-[-.055em] sm:text-5xl">W co dzisiaj gramy?</h2>
+            <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-300">Każda gra ma swój klimat. Na karcie widzisz, ilu was trzeba, ile trwa i czy potrzebny jest telewizor.</p>
+          </div>
+          <div className="-mx-5 mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto px-5 pb-1 text-sm font-black text-zinc-300 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {([
+              ["all", "Wszystkie"],
+              ["duo", "💑 Na 2 osoby"],
+              ["big", "🎉 Duża ekipa"],
+              ["short", "⚡ Krótkie"],
+              ["notv", "📱 Bez telewizora"],
+              ["funny", "😂 Śmieszne"],
+            ] as const).map(([value, label]) => (
               <button
+                key={value}
                 type="button"
-                onClick={goToGames}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-5 py-3 text-xs font-black transition hover:brightness-110"
+                onClick={() => setCategory(value)}
+                aria-pressed={category === value}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2.5 transition ${
+                  category === value
+                    ? "border-violet-400/50 bg-violet-500/20 text-white"
+                    : "border-white/10 bg-white/[.035] hover:bg-white/[.07]"
+                }`}
               >
-                Pokaż gry <Arrow />
+                {label}
               </button>
-            </div>
-
-            {(playerCount || maxTime || mood) && (
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPlayerCount("");
-                    setMaxTime("");
-                    setMood("");
-                  }}
-                  className="text-[11px] font-black uppercase tracking-[.14em] text-zinc-500 transition hover:text-white"
-                >
-                  Wyczyść dobór
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section id="gry" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[.28em] text-violet-300">Biblioteka</p>
-              <h2 className="mt-2 text-4xl font-black tracking-[-.055em] sm:text-5xl">W co dzisiaj gramy?</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-500">Każdy tytuł ma własny świat, tempo i rodzaj emocji.</p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-[11px] font-black text-zinc-400">
-              {([
-                ["all", "Wszystkie"],
-                ["funny", "Śmieszne"],
-                ["strategic", "Strategiczne"],
-                ["team", "Drużynowe"],
-                ["long", "60+ min"],
-              ] as const).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setCategory(value)}
-                  className={`rounded-full border px-3 py-2 transition ${
-                    category === value
-                      ? "border-violet-400/35 bg-violet-400/10 text-violet-200"
-                      : "border-white/10 bg-white/[.025] hover:bg-white/[.06]"
-                  }`}
-                >
-                  {label}
-                </button>
+            ))}
+            <select
+              aria-label="Ile was jest?"
+              value={playerCount}
+              onChange={(event) => setPlayerCount(event.target.value)}
+              className="shrink-0 rounded-full border border-white/10 bg-[#0b0d17] px-4 py-2.5 text-sm font-black text-zinc-300 outline-none focus:border-violet-400/50"
+            >
+              <option value="">👥 Ile was jest?</option>
+              {Array.from({ length: 19 }, (_, i) => i + 2).map((n) => (
+                <option key={n} value={n}>{n} {n < 5 ? "osoby" : "osób"}</option>
               ))}
-            </div>
+            </select>
+            {(category !== "all" || playerCount) && (
+              <button type="button" onClick={() => { setCategory("all"); setPlayerCount(""); }} className="px-2 text-sm font-bold text-zinc-400 underline hover:text-white">
+                Wyczyść
+              </button>
+            )}
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -642,41 +556,44 @@ export default function HomeClient({ initialCatalog = [] }: { initialCatalog?: C
                 <button type="button" onClick={() => window.location.reload()} className="mt-3 text-sm font-black text-white underline">Spróbuj ponownie</button>
               </div>
             ) : (
-              catalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} />)
+              sortedCatalog.map((game) => <FilteredGameCard key={game.slug} filters={filters} {...game} />)
+            )}
+            {!catalogLoading && catalog.length > 0 && sortedCatalog.every((g) => !matchesGame(g, filters)) && (
+              <p className="col-span-full rounded-2xl border border-white/10 bg-white/[.03] p-6 text-base text-zinc-300">Żadna gra nie pasuje do tych filtrów. <button type="button" className="font-black text-violet-300 underline" onClick={() => { setCategory("all"); setPlayerCount(""); }}>Pokaż wszystkie</button></p>
             )}
           </div>
         </section>
 
-        <GrasSection />
-
-        <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
-          <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(110deg,rgba(124,58,237,.18),rgba(236,72,153,.12),rgba(14,165,233,.14))] p-7 sm:p-10">
-            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[.25em] text-cyan-200">Zasada platformy</p>
-                <h2 className="mt-3 text-3xl font-black tracking-[-.045em] sm:text-4xl">Mniej patrzenia w telefon. Więcej grania ze sobą.</h2>
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">
-                  Telefon jest kontrolerem, sekretną kartą i miejscem odpowiedzi. Najważniejsze rzeczy dzieją się między ludźmi.
-                </p>
-              </div>
-              <a href="#gry" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[.07] px-6 py-4 text-sm font-black backdrop-blur-md transition hover:bg-white/[.12]">
-                Wybierz grę <Arrow />
-              </a>
-            </div>
-          </div>
+        <section id="jak-to-dziala" className="mx-auto max-w-7xl scroll-mt-20 px-5 pb-14 sm:px-8">
+          <h2 className="text-3xl font-black tracking-[-.045em] sm:text-4xl">Jak to działa?</h2>
+          <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              ["1", "Wybierz grę i załóż pokój", "Dostajesz kod pokoju. Jeśli gra potrzebuje wspólnej planszy, otwórz ją na telewizorze albo laptopie."],
+              ["2", "Znajomi dołączają telefonem", "Wpisują kod na zagraj.fun albo skanują kod QR. Bez instalowania aplikacji i bez zakładania konta."],
+              ["3", "Gracie razem", "Zasady pojawiają się przed startem. Prowadzić może jedna osoba albo Graś."],
+            ].map(([step, title, copy]) => (
+              <li key={step} className="rounded-2xl border border-white/8 bg-white/[.03] p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-violet-500/25 text-base font-black text-violet-100">{step}</span>
+                <p className="mt-3 text-lg font-black text-white">{title}</p>
+                <p className="mt-1.5 text-[15px] leading-6 text-zinc-300">{copy}</p>
+              </li>
+            ))}
+          </ol>
         </section>
+
+        <GrasSection />
 
         <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8" aria-labelledby="inspiracje-heading">
           <div className="rounded-[2rem] border border-violet-400/20 bg-violet-400/[.06] p-7 sm:p-10">
             <h2 id="inspiracje-heading" className="text-3xl font-black tracking-[-.045em]">Pomysły na wspólny wieczór</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-400">Gry na domówkę, quizy, teleturnieje i inspiracje na spotkania ze znajomymi.</p>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-300">Gry na domówkę, quizy, teleturnieje i inspiracje na spotkania ze znajomymi.</p>
             <Link href="/inspiracje" className="mt-5 inline-flex rounded-xl border border-white/15 px-5 py-3 text-sm font-black transition hover:bg-white/10">Zobacz inspiracje <span aria-hidden="true" className="ml-2">→</span></Link>
           </div>
         </section>
 
-        <footer className="border-t border-white/7 px-5 py-8 text-center text-xs text-zinc-600">
+        <footer className="border-t border-white/7 px-5 py-8 text-center text-sm text-zinc-400">
           <p><span className="font-black text-zinc-400">zaGRAj</span> · gry imprezowe · 2026</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[.12em]">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-[.12em] text-zinc-300">
             <Link href="/inspiracje" className="transition hover:text-violet-300">Inspiracje</Link>
             <Link href="/gracz/gras" className="transition hover:text-violet-300">Pomoc</Link>
             <Link href="/privacy" className="transition hover:text-violet-300">Polityka prywatności</Link>
