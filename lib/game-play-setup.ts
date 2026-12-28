@@ -16,7 +16,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Do wyboru: bez prowadzącego (grają wszyscy, rundy prowadzi Graś) albo z prowadzącym (+1 osoba, która nie gra)",
     screen: "Bez prowadzącego wystarczą telefony. Z prowadzącym przyda się TV lub laptop z tablicą wyników",
     phones: "Każdy gracz potrzebuje swojego telefonu",
-    privacy: "Tak, część odpowiedzi i głosowań jest prywatna",
+    privacy: "Nie pokazujcie sobie telefonów, gdy odpowiadacie i głosujecie",
     control: "Z prowadzącym etapy uruchamia prowadzący. Bez prowadzącego Graś przechodzi dalej po odsłonięciu wyników",
     steps: [
       "Wybierzcie tryb, paczkę pytań i to, kto prowadzi. Z prowadzącym twórca pokoju nie gra; bez prowadzącego twórca też dołącza jako gracz.",
@@ -31,7 +31,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Do wyboru: z prowadzącym (+1 osoba, która nie gra i nie wie, kto jest Oszustem) albo bez prowadzącego, gdy misje prowadzi Graś",
     screen: "Bez prowadzącego telewizor niepotrzebny, wszystko widać na telefonach. Z prowadzącym przyda się TV lub laptop",
     phones: "Każdy gracz potrzebuje swojego telefonu",
-    privacy: "Tak, role, hasła i głosy są prywatne",
+    privacy: "Nie pokazujcie nikomu swojego telefonu: widać na nim rolę, hasło i głosy",
     control: "Z prowadzącym tempo ustala prowadzący. Bez prowadzącego Graś sam przechodzi do kolejnych faz, a twórca pokoju może przyspieszyć lub dodać czas",
     steps: [
       "Wybierz tryb: „Gra z prowadzącym” albo „Gra bez prowadzącego”.",
@@ -46,7 +46,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "W obu sprawach do wyboru: bez prowadzącego (grają wszyscy, a gra sama prowadzi śledztwo) albo z prowadzącym (+1 osoba, która nie gra)",
     screen: "Bez prowadzącego telewizor niepotrzebny. Z prowadzącym przyda się TV lub laptop jako wspólny ekran",
     phones: "Każdy gracz potrzebuje swojego telefonu",
-    privacy: "Tak. Postać, sekret i swoje odpowiedzi każdy widzi tylko na własnym telefonie",
+    privacy: "Nie pokazujcie nikomu swojego telefonu: jest na nim Wasza postać i sekret",
     control: "Z prowadzącym tempo ustala prowadzący. Bez prowadzącego: w Apartamencie 214 prowadzi Graś (twórca pokoju może przyspieszyć), w Ostatnim Kursie system po gotowości graczy",
     steps: [
       "Wybierzcie sprawę i tryb: z prowadzącym albo bez prowadzącego.",
@@ -61,7 +61,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Nie trzeba. Przy grze na jednym telefonie lub laptopie jedna osoba wpisuje litery i też gra",
     screen: "Przy grze na jednym telefonie albo laptopie potrzebny jest TV lub laptop, na którym wszyscy widzą koło i hasło. Gdy każdy gra na swoim telefonie, hasło i koło widać też na telefonach, więc telewizor się przyda, ale nie jest konieczny",
     phones: "Wystarczy jeden telefon albo sam laptop. Można też grać każdy na swoim telefonie",
-    privacy: "Nie, kluczowe informacje są wspólne",
+    privacy: "Nic nie trzeba ukrywać. Hasło i koło widzą wszyscy",
     control: "Gra prowadzi rundy automatycznie, aktywny gracz steruje ruchem",
     steps: [
       "📱 Jeden telefon: otwórzcie zagraj.fun/tv na telewizorze i zeskanujcie kod QR. Osoba z telefonem wpisuje litery, a reszta mówi je na głos.",
@@ -75,7 +75,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Nie trzeba",
     screen: "Telewizor niepotrzebny",
     phones: "Wystarczą 2 telefony, po jednym dla każdej osoby",
-    privacy: "Tak, odpowiedzi pozostają ukryte do wspólnego odkrycia",
+    privacy: "Nie pokazujcie sobie odpowiedzi, dopóki gra ich nie odkryje",
     control: "Gra przechodzi dalej automatycznie",
     steps: [
       "Osoba 1 tworzy pokój na swoim telefonie.",
@@ -90,7 +90,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Nie trzeba",
     screen: "Telewizor niepotrzebny",
     phones: "Każdy gracz potrzebuje swojego telefonu, a każdy widzi na nim inne informacje",
-    privacy: "Tak, każdy widzi inne fragmenty informacji",
+    privacy: "Nie pokazujcie sobie ekranów. Każdy widzi co innego i opowiada o tym na głos",
     control: "Dowolny gracz może zatwierdzić wspólną odpowiedź",
     steps: [
       "Jedna osoba tworzy operację, pozostali dołączają telefonami.",
@@ -105,7 +105,7 @@ export const GAME_PLAY_SETUP: Record<string, GamePlaySetup> = {
     host: "Nie trzeba, osoba, która tworzy pokój, też gra",
     screen: "Telewizor niepotrzebny",
     phones: "Każdy gracz potrzebuje własnego telefonu",
-    privacy: "Tak, stawki i część odpowiedzi są prywatne",
+    privacy: "Nie pokazujcie sobie stawek ani odpowiedzi",
     control: "Twórca pokoju uruchamia start, dalej rundy prowadzi system",
     steps: [
       "Jedna osoba tworzy pokój i również dołącza jako gracz.",

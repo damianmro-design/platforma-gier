@@ -8,7 +8,7 @@ export const CLP_WARMUP_QUESTIONS = [
   {
     key: "dziesiec_tysiecy",
     eyebrow: "10 000 ZŁ",
-    question: "Gdybyś dostał dziś 10 000 zł, co zrobiłbyś najpierw?",
+    question: "Masz dziś dodatkowe 10 000 zł. Co robisz najpierw?",
     options: ["Wakacje", "Oszczędności", "Zakupy", "Spłata zobowiązań", "Coś dla bliskich"],
   },
   {

@@ -1,3 +1,4 @@
+import { beatClpPlayer } from "@/lib/clp-heartbeat";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -82,6 +83,8 @@ export async function GET(
   // Bez prowadzącego twórca pokoju jest graczem: zawsze dostaje widok gracza.
   const autoMode = (await getClpPlayMode(code).catch(() => "host")) === "auto";
   const hostToken = autoMode || testView === "player" || !(await isPlatformRoomHost(code, rawHostToken)) ? null : rawHostToken;
+
+  if (playerToken && !hostToken) await beatClpPlayer(code, playerToken);
 
   if (room.game_phase === "final" || room.game_phase === "finished") {
     const final = await getClpFinalState(code);
@@ -527,6 +530,12 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       const phase = await advanceClpPhase(code, hostToken);
+      if (phase !== "round_1") {
+        return NextResponse.json(
+          { error: "Ktoś jeszcze odpowiada na telefonie. Spróbuj za chwilę." },
+          { status: 409 },
+        );
+      }
       return NextResponse.json({ ok: phase === "round_1", phase });
     }
 

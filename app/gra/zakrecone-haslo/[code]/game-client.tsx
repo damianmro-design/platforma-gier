@@ -226,7 +226,7 @@ function EventBanner({ event, compact = false }: { event: ZhLastEvent; compact?:
 
   if (event.type === "spin") {
     icon = "🎡";
-    title = `${event.playerName ?? "Gracz"} zakręcił kołem`;
+    title = `Kręci: ${event.playerName ?? "Gracz"}`;
     copy = `Wynik: ${event.label ?? event.value ?? ""}`;
   } else if (event.type === "bankrupt") {
     icon = "💥";

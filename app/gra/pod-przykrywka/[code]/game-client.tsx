@@ -1168,7 +1168,7 @@ function PlayerGame({
           <p className="mt-5 text-[10px] font-black uppercase tracking-[.26em] text-cyan-300">KONIEC GRY</p>
           <h1 className="mt-3 text-4xl font-black tracking-[-.055em]">{won ? "WYGRYWASZ" : "TYM RAZEM NIE"}</h1>
           <p className="mt-4 text-base leading-7 text-zinc-400">
-            Oszustem był <strong className="text-white">{game.result.saboteurName}</strong>. {game.result.caught ? "Grupa go rozpracowała." : "Utrzymał przykrywkę do końca."}
+            Oszust: <strong className="text-white">{game.result.saboteurName}</strong>. {game.result.caught ? "Grupa ma rację!" : "Przykrywka wytrzymała do końca."}
           </p>
 
           {game.result.secretOrder && (
@@ -1197,6 +1197,10 @@ function PlayerGame({
             background="#ff9db0"
             challenge="A Wy go złapiecie?"
           />
+
+          <a href="/gry/pod-przykrywka" style={{ color: "#fff", fontWeight: 900 }} className="mt-3 block rounded-xl border border-white/25 bg-white/10 px-5 py-4 text-sm">
+            Zagrajcie jeszcze raz
+          </a>
 
           <div className="mt-4"><RoleCard role={me.role} /></div>
         </section>

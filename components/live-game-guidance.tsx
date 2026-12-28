@@ -261,7 +261,7 @@ function tylkoMyGuidance(root: JsonObject): Guidance | null {
   if (viewerAnswer) {
     return {
       key: `answered:${number(game.questionIndex)}:${answerCount}`,
-      now: `Twoja odpowiedź jest ukryta. Czekaj na ${waitingFor}.`,
+      now: `Twoja odpowiedź jest ukryta. Czekamy na: ${waitingFor}.`,
       who: "Druga osoba kończy swój wybór.",
       where: "Nie pokazuj swojego telefonu i nie zdradzaj odpowiedzi.",
       next: "Gdy będą 2 odpowiedzi, system odsłoni je jednocześnie.",
