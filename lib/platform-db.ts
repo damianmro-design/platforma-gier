@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { gameRoomAvatar } from "@/lib/partyplay-avatars";
 import type { ZhGameState } from "@/lib/zakrecone-haslo";
 
 const DEFAULT_SUPABASE_URL = "https://glcjetxskjnlbeegirln.supabase.co";
@@ -98,7 +99,7 @@ export async function joinPlatformRoom(code: string, displayName: string, avatar
   const { data, error } = await supabase.rpc("join_platform_room", {
     p_code: code,
     p_display_name: displayName,
-    p_avatar: avatar,
+    p_avatar: gameRoomAvatar(avatar),
   });
 
   if (error) throw new Error(error.message);
@@ -133,7 +134,7 @@ export async function joinPlatformRoomAccount(
   const { data, error } = await supabase.rpc("join_platform_room_account", {
     p_code: code,
     p_display_name: displayName,
-    p_avatar: avatar,
+    p_avatar: gameRoomAvatar(avatar),
   });
 
   if (error) throw new Error(error.message);

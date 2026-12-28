@@ -1,5 +1,7 @@
 "use client";
 
+import GrasCreator from "@/components/gras-creator";
+import { DEFAULT_GRAS, decodeGras, encodeGras, isGrasAvatar } from "@/lib/gras-avatar";
 import BadgeArt, { badgeGameFromCode } from "@/components/badge-art";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
@@ -195,6 +197,8 @@ export default function ProfilePage() {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [avatar, setAvatar] = useState("avatar-01");
+  const [creatorOpen, setCreatorOpen] = useState(false);
+  const [grasNotice, setGrasNotice] = useState(false);
   const [frameId,setFrameId]=useState("classic");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -364,6 +368,7 @@ export default function ProfilePage() {
     }
 
     setMessage("Profil zaGRAj został zapisany.");
+    setGrasNotice(false);
     setSaving(false);
   }
 
@@ -578,7 +583,40 @@ export default function ProfilePage() {
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+            <div className="mt-4 flex flex-wrap items-center gap-4 rounded-3xl border border-violet-300/25 bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-cyan-500/10 p-4">
+              <span className="inline-block h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-violet-300/50">
+                <PartyPlayAvatar id={isGrasAvatar(avatar) ? avatar : encodeGras(DEFAULT_GRAS)} size={80} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-base font-black">Mój Graś <span className="ml-1 rounded-full bg-cyan-400/20 px-2 py-0.5 text-[10px] font-black text-cyan-200">NOWOŚĆ</span></p>
+                <p className="mt-0.5 text-xs text-zinc-400">Stwórz własnego Grasia: włosy, oczy, czapki, okulary, stroje i dodatki. W grach na razie zostaje klasyczny awatar.</p>
+              </div>
+              <button type="button" onClick={() => setCreatorOpen(true)} className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-black">
+                {isGrasAvatar(avatar) ? "✏️ Edytuj Grasia" : "✨ Stwórz Grasia"}
+              </button>
+            </div>
+            {creatorOpen && (
+              <GrasCreator
+                initial={decodeGras(avatar)}
+                level={currentLevel}
+                onClose={() => setCreatorOpen(false)}
+                onApply={(config) => {
+                  setAvatar(encodeGras(config));
+                  setCreatorOpen(false);
+                  setMessage("");
+                  setError("");
+                  setGrasNotice(true);
+                }}
+              />
+            )}
+            {grasNotice && (
+              <div className="mt-3 rounded-xl border border-cyan-300/25 bg-cyan-400/10 p-3 text-xs font-bold text-cyan-100">
+                Graś gotowy! Kliknij „Zapisz profil” poniżej, żeby go ustawić.
+              </div>
+            )}
+            <p className="mt-5 text-[11px] font-black uppercase tracking-[.16em] text-zinc-500">albo klasyczny awatar</p>
+
+            <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
               {PARTYPLAY_AVATARS.map((item, index) => {
                 const unlocked = isPartyPlayAvatarUnlocked(item.id, currentLevel);
                 const selected = avatar === item.id;
@@ -588,7 +626,7 @@ export default function ProfilePage() {
                     key={item.id}
                     type="button"
                     disabled={!unlocked}
-                    onClick={() => unlocked && setAvatar(item.id)}
+                    onClick={() => { if (unlocked) { setAvatar(item.id); setGrasNotice(false); } }}
                     aria-label={
                       unlocked
                         ? `Wybierz avatar ${item.name}`

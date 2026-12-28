@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { decodeGras, grasAvatarSvg } from "@/lib/gras-avatar";
 
 import {
   PARTYPLAY_AVATARS,
@@ -55,9 +56,25 @@ export function PartyPlayAvatar({
   locked?: boolean;
   className?: string;
 }) {
+  const reactId = useId().replace(/:/g, "");
+  const gras = decodeGras(id);
+  if (gras) {
+    return (
+      <svg
+        viewBox="20 22 190 190"
+        data-artwork="true"
+        width={size}
+        height={size}
+        style={{ width: size, height: size, display: "block", opacity: locked ? 0.45 : 1 }}
+        className={className}
+        role="img"
+        aria-label="Mój Graś"
+        dangerouslySetInnerHTML={{ __html: grasAvatarSvg(gras, { uid: reactId }) }}
+      />
+    );
+  }
   const avatar = getPartyPlayAvatar(id);
   const index = PARTYPLAY_AVATARS.findIndex((item) => item.id === avatar.id) + 1;
-  const reactId = useId().replace(/:/g, "");
   const g1 = `pp-a-${index}-${reactId}`;
   const g2 = `pp-b-${index}-${reactId}`;
   const glow = `pp-glow-${index}-${reactId}`;
