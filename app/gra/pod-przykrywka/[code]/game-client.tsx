@@ -1600,8 +1600,10 @@ export default function GameClient({ code }: { code: string }) {
   usePoll(load, 2000);
 
   const phaseRef = useRef("");
+  const autoRef = useRef(false);
   useEffect(() => {
     phaseRef.current = data?.game.phase ?? "";
+    autoRef.current = data?.role === "player" && data.playMode === "auto";
   }, [data]);
 
   async function send(body: Record<string, unknown>) {
@@ -1629,7 +1631,9 @@ export default function GameClient({ code }: { code: string }) {
   }
 
   const handlers = useMemo(() => ({
-    advance: () => void send({ action: "advance" }),
+    // Z nazwą etapu: przycisk i licznik naraz nie przeskoczą dwóch etapów.
+    advance: () =>
+      void send(autoRef.current ? { action: "advance", expectedPhase: phaseRef.current } : { action: "advance" }),
     extend: () => void send({ action: "extend_timer", seconds: 60 }),
     skip: (playerId: string) => void send({ action: "skip_player", playerId, expectedPhase: phaseRef.current }),
     answer: (answer: string) => void send({ action: "answer", answer }),
@@ -1676,7 +1680,8 @@ export default function GameClient({ code }: { code: string }) {
         window.clearInterval(repeat);
       };
     }
-    const timer = window.setTimeout(() => void send({ action: "advance" }), wait);
+    const expectedPhase = data?.game.phase ?? "";
+    const timer = window.setTimeout(() => void send({ action: "advance", expectedPhase }), wait);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoKey, autoBucket, autoLeader]);

@@ -427,7 +427,7 @@ try {
 
   await host.getByText("TO BYŁA OSOBA POD PRZYKRYWKĄ", { exact: true }).waitFor({ timeout: 12000 });
   await host.getByRole("heading", { name: saboteurName, exact: true }).waitFor({ timeout: 12000 });
-  await players[saboteurIndex].getByText(/Oszustem był/i).waitFor({ timeout: 12000 });
+  await players[saboteurIndex].getByText(/Oszust: /i).waitFor({ timeout: 12000 });
   await host.screenshot({ path: `${artifacts}/06-host-result.png`, fullPage: true });
   await players[saboteurIndex].screenshot({ path: `${artifacts}/07-saboteur-result.png`, fullPage: true });
   check("final result UI renders role-appropriate result for host and players");
