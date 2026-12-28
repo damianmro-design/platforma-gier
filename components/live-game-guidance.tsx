@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { onGameState } from "@/lib/game-state-event";
 
 type Guidance = {
   key: string;
@@ -628,12 +629,10 @@ export default function LiveGameGuidance() {
   const [manuallyOpened, setManuallyOpened] = useState(false);
   const lastKey = useRef("");
 
-  const load = useCallback(async () => {
-    if (!route || document.hidden) return;
-    try {
-      const response = await fetch(`/api/gra/${route.slug}/${route.code}`, { cache: "no-store" });
-      if (!response.ok) return;
-      const payload = await response.json();
+  // Bez własnych zapytań do serwera: słuchamy stanu, który pobiera sama gra.
+  useEffect(() => {
+    if (!route) return;
+    return onGameState(route.slug, (payload) => {
       const next = guidanceFor(route.slug, payload);
       setGuidance(next);
 
@@ -645,21 +644,8 @@ export default function LiveGameGuidance() {
         // Ekran prowadzącego Akt Nocy sam mówi, co robić.
         setOpen(route.slug === "akta-nocy" && text(asObject(payload).role) !== "host");
       }
-    } catch {
-      // Warstwa pomocy jest dodatkiem, więc nie może blokować samej gry.
-    }
+    });
   }, [route]);
-
-  useEffect(() => {
-    if (!route) return;
-    void load();
-    const timer = window.setInterval(() => void load(), 2500);
-    document.addEventListener("visibilitychange", load);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", load);
-    };
-  }, [load, route]);
 
   useEffect(() => {
     if (!open || manuallyOpened) return;

@@ -1,4 +1,5 @@
 "use client";
+import { announceGameState } from "@/lib/game-state-event";
 import { GrasCommentator } from "@/components/gras-commentator";
 
 import Link from "next/link";
@@ -74,6 +75,7 @@ export default function GameClient({ code }: { code: string }) {
       const next = (await response.json()) as ApiState;
       clockOffset.current = new Date(next.game.serverNow).getTime() - Date.now();
       setData(next);
+      announceGameState("va-banque", next);
       setConnectionIssue(false);
     } catch {
       setConnectionIssue(true);

@@ -1,4 +1,5 @@
 "use client";
+import { announceGameState } from "@/lib/game-state-event";
 import WyslijWynik from "@/components/wyslij-wynik";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
@@ -386,6 +387,7 @@ export default function GameClient({ code }: { code: string }) {
       if (!response.ok) return;
       const next = (await response.json()) as GameState;
       setData(next);
+      announceGameState("tylko-my", next);
     } catch {
       // Następne odświeżenie spróbuje ponownie.
     }
@@ -421,7 +423,7 @@ export default function GameClient({ code }: { code: string }) {
     [code, load],
   );
 
-  usePoll(load, 1500);
+  usePoll(load, 2000);
 
   const game = data?.game;
   const question = game?.question ?? null;

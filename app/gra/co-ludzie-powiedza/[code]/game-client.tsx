@@ -1,5 +1,6 @@
 "use client";
 
+import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import {
   FormEvent,
@@ -203,13 +204,15 @@ export default function GameClient({ code }: { code: string }) {
       }
 
       if (!response.ok) return;
-      setData((await response.json()) as GameState);
+      const next = (await response.json()) as GameState;
+      setData(next);
+      announceGameState("co-ludzie-powiedza", next);
     } catch {
       // Kolejna próba odświeży dane.
     }
   }, [code]);
 
-  usePoll(load, 1200);
+  usePoll(load, 2000);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);

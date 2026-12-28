@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GrasSays, type GrasMood } from "@/components/gras";
+import { onGameState } from "@/lib/game-state-event";
 import { useStandInDelay } from "@/lib/auto-step";
 
 // „Co Wy na to?” bez prowadzącego: Graś mówi, co się dzieje, a telefon twórcy pokoju
@@ -72,20 +73,12 @@ export default function ClpGrasOverlay({ code }: { code: string }) {
         setAuto(meta?.playMode === "auto");
       })
       .catch(() => undefined);
-    const poll = async () => {
-      try {
-        const response = await fetch(`/api/gra/co-ludzie-powiedza/${code}`, { cache: "no-store" });
-        if (response.ok && alive) setSnapshot((await response.json()) as GameSnapshot);
-      } catch {
-        // kolejna próba za chwilę
-      }
-    };
-    void poll();
-    const pollTimer = window.setInterval(poll, 2500);
+    // Ten sam stan, który właśnie pobrała gra, więc Graś się nie spóźnia.
+    const stopListening = onGameState("co-ludzie-powiedza", (state) => setSnapshot(state as GameSnapshot));
     const clock = window.setInterval(() => setNow(Date.now()), 1000);
     return () => {
       alive = false;
-      window.clearInterval(pollTimer);
+      stopListening();
       window.clearInterval(clock);
     };
   }, [code]);

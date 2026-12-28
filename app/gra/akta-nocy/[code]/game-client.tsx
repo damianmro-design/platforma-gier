@@ -1,5 +1,6 @@
 "use client";
 
+import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import {
   useCallback,
@@ -507,12 +508,13 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
       }
 
       setData(result as GameState);
+      announceGameState("akta-nocy", result);
     } catch {
       setError("Nie udało się połączyć z rozgrywką.");
     }
   }, [code]);
 
-  usePoll(load, 1500);
+  usePoll(load, 2500);
 
   useScrollTopOnChange(
     data ? `${data.room.phase}:${dossierVisible ? "akta" : "gra"}` : undefined,
