@@ -1,9 +1,10 @@
 "use client";
 
+import { useStandInDelay } from "@/lib/auto-step";
 import WyslijWynik from "@/components/wyslij-wynik";
 import { usePoll } from "@/lib/use-poll";
 import type { FormEvent, ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
 import { GrasSays, type GrasMood } from "@/components/gras";
 import type {
@@ -273,7 +274,7 @@ function PlayerMissionPrompt({
         >
           TAJNE HASŁO
         </p>
-        <strong className="mt-2 block text-3xl font-black tracking-[-.04em]">
+        <strong className="mt-2 block break-words text-[clamp(1.35rem,7vw,1.875rem)] font-black leading-tight tracking-[-.04em]">
           {saboteur ? "???" : secret}
         </strong>
         {saboteur && category && (
@@ -1075,6 +1076,11 @@ function GrasPanel({
       ? game.players.filter((p) => !p.skipped && !(flow.waitAll === "answers" ? p.submitted : p.voted))
       : [];
   const offline = waitingFor.filter((p) => !p.online);
+  const skipButtons = offline.map((p) => (
+    <button key={p.id} type="button" disabled={busy} onClick={() => onSkip(p.id)} className="min-h-11 rounded-xl border border-amber-300/25 bg-amber-300/[.06] px-4 text-xs font-black text-amber-100 disabled:opacity-50">
+      Pomiń: {p.displayName} (offline)
+    </button>
+  ));
 
   return (
     <div className="mb-6 rounded-[1.75rem] border border-cyan-300/15 bg-[#06151e] p-4 sm:p-5">
@@ -1108,14 +1114,11 @@ function GrasPanel({
                 +60 s
               </button>
             )}
-            {offline.map((p) => (
-              <button key={p.id} type="button" disabled={busy} onClick={() => onSkip(p.id)} className="min-h-11 rounded-xl border border-amber-300/25 bg-amber-300/[.06] px-4 text-xs font-black text-amber-100 disabled:opacity-50">
-                Pomiń: {p.displayName} (offline)
-              </button>
-            ))}
+            {skipButtons}
           </div>
         </div>
       )}
+      {!controls && offline.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{skipButtons}</div>}
     </div>
   );
 }
@@ -1380,7 +1383,7 @@ function PlayerGame({
           game.phase !== "final_locked" &&
           game.phase !== "final_accused" &&
           game.mission && (
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             <section className="rounded-[1.75rem] border border-white/10 bg-black/25 p-6">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[9px] font-black uppercase tracking-[.22em] text-cyan-300">{game.mission.category}</span>
@@ -1476,18 +1479,31 @@ function PlayerGame({
             )}
 
             {game.phase === "evidence" && (
-              <div className="rounded-[1.75rem] border border-cyan-300/15 bg-cyan-300/[.05] p-6 text-center">
+              <div className={`${data.playMode === "auto" ? "order-first " : ""}rounded-[1.75rem] border border-cyan-300/15 bg-cyan-300/[.05] p-6 text-center`}>
                 <span className="text-4xl">{game.mission.modifier === "anonymous" ? "🕶️" : "💬"}</span>
                 <h2 className="mt-3 text-2xl font-black">
-                  {game.mission.modifier === "anonymous" ? "Nie wiesz, czyja jest która odpowiedź" : "Patrz na wspólny ekran"}
+                  {game.mission.modifier === "anonymous"
+                    ? "Nie wiesz, czyja jest która odpowiedź"
+                    : data.playMode === "auto"
+                      ? "Porównajcie odpowiedzi"
+                      : "Patrz na wspólny ekran"}
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-zinc-400">
                   {game.mission.modifier === "anonymous"
                     ? "Najpierw oceniajcie tylko treść. Autorzy zostaną ujawnieni dopiero w chwili rozpoczęcia głosowania."
-                    : game.mission.modifier === "hot_seat"
+                    : data.playMode === "auto"
+                      ? game.mission.modifier === "hot_seat"
+                        ? "Broń swojej odpowiedzi i pytaj innych. Za chwilę jedna osoba trafi na gorące krzesło."
+                        : "Broń swojej odpowiedzi i pytaj innych. Kto odpowiada zbyt ogólnie?"
+                      : game.mission.modifier === "hot_seat"
                       ? "Prowadzący pokazuje odpowiedzi i prowadzi dyskusję. Za chwilę jedna osoba trafi na gorące krzesło."
                       : "Prowadzący pokazuje wszystkie odpowiedzi. Broń swojej i zadawaj pytania innym."}
                 </p>
+                {data.playMode === "auto" && (
+                  <div className="mt-5 text-left">
+                    <AnswerCards game={game} />
+                  </div>
+                )}
               </div>
             )}
 
@@ -1577,6 +1593,11 @@ export default function GameClient({ code }: { code: string }) {
 
   usePoll(load, 1300);
 
+  const phaseRef = useRef("");
+  useEffect(() => {
+    phaseRef.current = data?.game.phase ?? "";
+  }, [data]);
+
   async function send(body: Record<string, unknown>) {
     setBusy(true);
     setError("");
@@ -1604,7 +1625,7 @@ export default function GameClient({ code }: { code: string }) {
   const handlers = useMemo(() => ({
     advance: () => void send({ action: "advance" }),
     extend: () => void send({ action: "extend_timer", seconds: 60 }),
-    skip: (playerId: string) => void send({ action: "skip_player", playerId }),
+    skip: (playerId: string) => void send({ action: "skip_player", playerId, expectedPhase: phaseRef.current }),
     answer: (answer: string) => void send({ action: "answer", answer }),
     vote: (targetPlayerId: string, voteType: "suspicion" | "final") =>
       void send({ action: "vote", targetPlayerId, voteType }),
@@ -1614,17 +1635,45 @@ export default function GameClient({ code }: { code: string }) {
 
   // Tryb bez prowadzącego: telefon twórcy pokoju przełącza fazy za Grasia
   // (po czasie fazy albo gdy wszyscy odpowiedzą/zagłosują). Raz na fazę.
-  const autoKey = data && data.role === "player" && data.controls && data.playMode === "auto"
+  const standInDelay = useStandInDelay();
+  const autoLeader = Boolean(data && data.role === "player" && data.controls);
+  const autoKey = data && data.role === "player" && data.playMode === "auto"
     ? `${data.game.missionIndex}:${data.game.phase}:${data.game.phaseStartedAt}`
     : null;
   const autoAt = autoKey && data?.game ? autoAdvanceAt(data.game) : null;
-  const autoBucket = autoAt ? Math.round(autoAt / 5000) : null;
+  // Gdy etap czeka na wszystkich, autoAt rośnie z każdym odświeżeniem. Zastępca musi
+  // liczyć od chwili, gdy komplet jest gotowy, inaczej jego licznik nigdy nie dobiegnie końca.
+  const autoBucket = !autoAt
+    ? null
+    : !autoLeader && data && AUTO_FLOW[data.game.phase]?.waitAll
+      ? "komplet"
+      : Math.round(autoAt / 5000);
   useEffect(() => {
     if (!autoKey || !autoAt) return;
-    const timer = window.setTimeout(() => void send({ action: "advance" }), Math.max(0, autoAt - Date.now()));
+    const wait = Math.max(0, autoAt - Date.now());
+    if (!autoLeader) {
+      // Telefon twórcy pokoju milczy: po chwili zastępuje go inny telefon.
+      const expectedPhase = data?.game.phase ?? "";
+      const step = () =>
+        void fetch(`/api/gra/pod-przykrywka/${code}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "advance", expectedPhase }),
+        }).catch(() => undefined);
+      let repeat: number | undefined;
+      const first = window.setTimeout(() => {
+        step();
+        repeat = window.setInterval(step, standInDelay);
+      }, wait + standInDelay);
+      return () => {
+        window.clearTimeout(first);
+        window.clearInterval(repeat);
+      };
+    }
+    const timer = window.setTimeout(() => void send({ action: "advance" }), wait);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoKey, autoBucket]);
+  }, [autoKey, autoBucket, autoLeader]);
 
   if (!data) {
     return (

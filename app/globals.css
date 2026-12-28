@@ -5501,3 +5501,8 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--line); }
   .zc-twinkle, .zc-flicker, .zc-drift, .zc-drift-slow, .zc-drift-fast, .zc-spin, .zc-rise, .zc-float, .zc-sway,
   .zc-aurora, .zc-shoot, .zc-pulse, .zc-fly, .zc-grid, .zc-shimmer { animation: none; }
 }
+
+/* Miejsce na przycisk „?” (co teraz) na dole ekranu gry w telefonie. */
+@media (max-width: 900px) {
+  .gra-z-pomoca main { padding-bottom: 5.5rem !important; }
+}

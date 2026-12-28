@@ -241,6 +241,12 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       const state = await getTmState(code, playerToken, hostToken);
+      // Oba telefony wysyłają „dalej” prawie w tej samej chwili. Gdy pierwszy już
+      // przeszedł do następnego pytania, drugie zgłoszenie po cichu pomijamy.
+      const fromIndex = Number.isInteger(body.questionIndex) ? Number(body.questionIndex) : null;
+      if (state && fromIndex !== null && (state.finished || state.question_index !== fromIndex)) {
+        return NextResponse.json({ ok: true, questionIndex: state.question_index });
+      }
       if (!state || state.finished) {
         return NextResponse.json({ error: "Gra nie jest aktywna." }, { status: 400 });
       }

@@ -454,7 +454,7 @@ export default function GameClient({ code }: { code: string }) {
 
     const timer = data?.canAdvance
       ? window.setTimeout(() => {
-          void send({ action: "next" });
+          void send({ action: "next", questionIndex: game?.questionIndex });
         }, 6000)
       : null;
 
@@ -737,7 +737,7 @@ export default function GameClient({ code }: { code: string }) {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void send({ action: "next" })}
+                        onClick={() => void send({ action: "next", questionIndex: game?.questionIndex })}
                         className="mt-2 w-full rounded-2xl border border-pink-300/18 bg-pink-300/[.06] px-6 py-3.5 text-xs font-black text-pink-100 transition hover:bg-pink-300/[.1] disabled:opacity-50"
                       >
                         {game.questionIndex + 1 >= game.questionCount

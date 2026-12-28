@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   advanceAktaNocyPhase,
+  autoStepAsPlayer,
   closeAktaNocyGame,
+  getAktaNocyAccusedAsPlayer,
   getAktaNocyAccusationPlayer,
   getAktaNocyAccusationProgress,
   getAktaNocyAccusationResults,
@@ -514,6 +516,25 @@ export async function GET(_request: Request, context: RouteContext) {
           })()
         : null;
 
+    // Bez prowadzącego nie ma wspólnego ekranu, więc wynik grupy trafia na telefony.
+    // Sam wynik i liczby, bez głosów poszczególnych osób.
+    const groupResult =
+      autoMode && (room.game_phase === "ujawnienie_3" || room.game_phase === "ujawnienie_4")
+        ? await getAktaNocyAccusedAsPlayer(code, playerToken)
+            .then((rows) => {
+              const culpritId =
+                cast.find((item) => item.characterName === AKTA_NOCY_SOLUTION.culpritName)?.playerId ?? null;
+              return groupVerdict(
+                rows.map((row) => ({
+                  playerId: row.player_id,
+                  suspectCorrect: Boolean(culpritId && row.suspect_player_id === culpritId),
+                })),
+                culpritId,
+              );
+            })
+            .catch(() => null)
+        : null;
+
     const autoInterrogations =
       autoMode && room.game_phase === "przesluchania_a"
         ? castRows
@@ -560,6 +581,7 @@ export async function GET(_request: Request, context: RouteContext) {
       coverupOptions: shuffleForRoom(AKTA_NOCY_COVERUP_OPTIONS, code),
       accusation,
       accusationVerdict: playerAccusationVerdict,
+      groupVerdict: groupResult,
       reveal: revealPayloadForPhase(room.game_phase, cast),
     });
   }
@@ -592,6 +614,18 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       return NextResponse.json({ ok: true });
+    }
+
+    if (
+      typeof body.expectedPhase === "string" &&
+      ["advance", "revealEvidenceA", "revealEvidenceB"].includes(action)
+    ) {
+      const playerToken = cookieStore.get(`partyplay_player_${code}`)?.value;
+      if (!playerToken) {
+        return NextResponse.json({ error: "Brak sesji gracza." }, { status: 401 });
+      }
+      const phase = await autoStepAsPlayer(code, playerToken, action, body.expectedPhase);
+      return NextResponse.json({ ok: Boolean(phase), phase });
     }
 
     if (action === "advance") {

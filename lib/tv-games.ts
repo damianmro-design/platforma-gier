@@ -20,10 +20,10 @@ export const ZH_TV_RULES: TvRules = {
 
 const CLP_RULES: TvRules = {
   steps: [
-    "Na początku każdy odpowiada na telefonie na 6 krótkich pytań. Nie pokazujcie sobie ekranów.",
+    "Na początku każdy odpowiada na telefonie na kilka krótkich pytań. Nie pokazujcie sobie ekranów.",
     "Potem dwie drużyny zgadują, które odpowiedzi są najpopularniejsze.",
     "W niektórych rundach zgadujecie, co odpowiedzieli ludzie z tego pokoju.",
-    "Gramy 7 rund i finał. Ostatnie pytanie finału liczy się potrójnie.",
+    "Gramy kilka rund i finał. Ostatnie pytanie finału liczy się potrójnie.",
   ],
   win: "Wygrywa drużyna, która ma więcej punktów na koniec finału.",
 };

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   advancePpPhase,
+  autoStepAsPlayer,
   extendPpPhaseTimer,
   getPlatformPlayer,
   isPlatformRoomHost,
@@ -110,6 +111,14 @@ export async function POST(request: Request, context: RouteContext) {
   const playerToken = cookieStore.get(`partyplay_player_${code}`)?.value ?? null;
 
   try {
+    if (action === "advance" && typeof body.expectedPhase === "string") {
+      if (!playerToken) {
+        return NextResponse.json({ error: "Ta akcja wymaga gracza." }, { status: 403 });
+      }
+      const phase = await autoStepAsPlayer(code, playerToken, action, body.expectedPhase);
+      return NextResponse.json({ ok: Boolean(phase), phase });
+    }
+
     if (action === "advance") {
       if (!hostToken) {
         return NextResponse.json({ error: "Tylko host może sterować przebiegiem gry." }, { status: 403 });
@@ -128,6 +137,11 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     if (action === "skip_player") {
+      // Bez prowadzącego osobę offline może pominąć każdy gracz.
+      if (!hostToken && playerToken && typeof body.expectedPhase === "string") {
+        await autoStepAsPlayer(code, playerToken, `skip:${String(body.playerId ?? "")}`, body.expectedPhase);
+        return NextResponse.json({ ok: true });
+      }
       if (!hostToken) {
         return NextResponse.json({ error: "Tylko host może pominąć nieaktywnego gracza." }, { status: 403 });
       }

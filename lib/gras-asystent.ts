@@ -375,7 +375,7 @@ const GENERAL: Qa[] = [
   { keys: ["glupi", "debil", "idiot", "beznadziejn", "do bani"], reply: { text: "Auć, aż mi antena opadła. Napisz jednym zdaniem, co nie działa, a spróbuję jeszcze raz.", chips: START_CHIPS, mood: "sad" } },
   {
     keys: ["co teraz", "co robic", "co mam zrob", "co mamy zrob", "co mam robic", "co mamy robic", "nie wiem co"],
-    reply: { text: "W trakcie gry kliknij „? CO TERAZ” na górze ekranu (w Aktach Nocy to sam znak zapytania). Zobaczysz, kto teraz działa, gdzie i co będzie dalej. Ja znam zasady, ale nie podglądam Waszej gry.", chips: ["Jakie są zasady?", "Gra się zacięła"] },
+    reply: { text: "W trakcie gry kliknij „?”, czyli CO TERAZ, w prawym dolnym rogu ekranu (w Aktach Nocy jest na górze). Zobaczysz, kto teraz działa, gdzie i co będzie dalej. Ja znam zasady, ale nie podglądam Waszej gry.", chips: ["Jakie są zasady?", "Gra się zacięła"] },
   },
   { keys: ["wylogowac", "wyloguj"], reply: { text: "Wylogujesz się w Moim profilu.", links: [PROFILE] } },
   { keys: ["pa.", "do widzenia", "nara.", "na razie"], reply: { text: "Trzymajcie się i niech wygra najlepszy!", mood: "happy" } },

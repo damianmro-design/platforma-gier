@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import LiveGameGuidance from "@/components/live-game-guidance";
+import { useScreenAwake } from "@/lib/use-zh-room";
 
 type RoomMetadata = {
   room?: {
@@ -56,5 +57,17 @@ export default function GameGuidanceGate() {
     };
   }, [route]);
 
-  return allowGuidance ? <LiveGameGuidance /> : null;
+  if (!route) return null;
+  return (
+    <>
+      <ScreenAwake />
+      {allowGuidance ? <LiveGameGuidance /> : null}
+    </>
+  );
+}
+
+// W trakcie gry telefon nie powinien sam gasnąć: wtedy gra staje albo ktoś wypada.
+function ScreenAwake() {
+  useScreenAwake();
+  return null;
 }

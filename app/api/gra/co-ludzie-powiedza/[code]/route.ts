@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   advanceClpPhase,
+  autoStepAsPlayer,
   getClpHostProgress,
   getClpPlayMode,
   getClpPlayerAnswers,
@@ -506,6 +507,15 @@ export async function POST(request: Request, context: RouteContext) {
       }
 
       return NextResponse.json({ ok: true });
+    }
+
+    if (typeof body.expectedPhase === "string" && (action === "advance" || action.endsWith("Next"))) {
+      const playerToken = cookieStore.get(`partyplay_player_${code}`)?.value;
+      if (!playerToken) {
+        return NextResponse.json({ error: "Brak sesji gracza." }, { status: 401 });
+      }
+      const phase = await autoStepAsPlayer(code, playerToken, action, body.expectedPhase);
+      return NextResponse.json({ ok: Boolean(phase), phase });
     }
 
     if (action === "advance") {
