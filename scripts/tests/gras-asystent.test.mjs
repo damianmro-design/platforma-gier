@@ -45,7 +45,7 @@ const CASES = [
   ["ile osób w pod przykrywką", null, /6–14/],
   ["ile trwa akta nocy", null, /75–115/],
   ["czy mogę kłamać?", "akta-nocy", /skłamać/],
-  ["czy potrzebny jest telewizor?", "va-banque", /Niepotrzebny/],
+  ["czy potrzebny jest telewizor?", "va-banque", /niepotrzebny/i],
   ["kto wygrywa", "pod-przykrywka", /Oszust/],
   ["co jak jest remis", "va-banque", /remis/i],
   ["ile kosztuje podpowiedź", "szyfr", /30 sekund/],

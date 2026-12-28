@@ -24,7 +24,7 @@ export default function GameLobbyPreparation({ slug, aktaMode, aktaCase }: Props
           rules={{
             ...rules,
             who: auto
-              ? "5–12 graczy, bez prowadzącego. Etapy zmienia system"
+              ? "5–12 graczy, bez prowadzącego. Gra sama przechodzi do kolejnych etapów"
               : "5–12 graczy i 1 prowadzący, który nie gra",
             need: auto
               ? "Telefon dla każdego gracza"

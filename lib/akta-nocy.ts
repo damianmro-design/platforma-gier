@@ -25,7 +25,7 @@ export const AKTA_NOCY_PHASES = [
   {
     no: "02",
     title: "Paczka dowodowa A",
-    copy: "Na wspólnym ekranie pojawiają się pierwsze dokumenty, zdjęcia, logi i ślady, które można zestawić z zeznaniami.",
+    copy: "Pojawiają się pierwsze dokumenty, zdjęcia, logi i ślady, które można zestawić z zeznaniami.",
   },
   {
     no: "03",

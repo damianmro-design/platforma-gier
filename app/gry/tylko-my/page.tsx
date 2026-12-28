@@ -209,29 +209,6 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
 
       <GamePlaySetup slug="tylko-my" />
 
-      <section className="relative z-10 mx-auto max-w-7xl px-5 pb-14 sm:px-8">
-        <div className="rounded-[2rem] border border-white/9 bg-white/[.025] p-6 sm:p-8">
-          <span className="text-[11px] font-black uppercase tracking-[.24em] text-cyan-200">JAK TO DZIAŁA</span>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["01", "Utwórz pokój", "Jedna osoba uruchamia grę na swoim telefonie."],
-              ["02", "Druga osoba wpisuje kod", "Może użyć kodu na stronie Tylko My albo wejść gotowym linkiem / QR."],
-              ["03", "Odpowiadajcie osobno", "Każde z Was wybiera odpowiedź na własnym ekranie."],
-              ["04", "Odkrywajcie wynik", "Po obu odpowiedziach gra sama pokazuje, czy się zgraliście."],
-            ].map(([no, title, copy]) => (
-              <div key={no} className="rounded-2xl border border-white/8 bg-black/20 p-4">
-                <span className="text-[11px] font-black tracking-[.2em] text-pink-200">{no}</span>
-                <h3 className="mt-2 text-sm font-black">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-zinc-500">{copy}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 text-xs font-bold text-zinc-500">
-            Działa dla par, przyjaciół, rodzeństwa i każdego duetu, który chce sprawdzić, jak dobrze się zna.
-          </p>
-        </div>
-      </section>
-
       <section id="zasady" className="relative z-10 border-y border-white/8 bg-white/[.018]">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
           <div className="max-w-3xl">

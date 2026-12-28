@@ -6,7 +6,7 @@ export const PAGE_RULE_COPY_SCHEMA = 1 as const;
 export const GAME_PAGE_RULES = {
   "akta-nocy": [
     ["1","Każdy ma telefon","Na nim czytasz swoją postać i sekret. Niczego nie trzeba drukować."],
-    ["2","Wybieracie tryb","W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego Apartament 214 prowadzi Graś, a Ostatni Kurs system."],
+    ["2","Wybieracie tryb","W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego gra sama prowadzi śledztwo, a w Apartamencie 214 robi to Graś."],
     ["3","Rozmawiacie naprawdę","Gra podaje dowody i pytania, ale śledztwo toczy się między Wami, na głos."],
     ["4","Oskarżacie prywatnie","Na końcu każdy wskazuje podejrzanego, motyw i kluczowy dowód. W Ostatnim Kursie dodatkowo wskazujecie sposób zniknięcia, zanim prawda zostanie ujawniona."],
   ],
@@ -24,7 +24,7 @@ export const GAME_PAGE_RULES = {
   "pod-przykrywka": [
     ["01","Tajne role","Każdy na telefonie poznaje swoją rolę. Jedna osoba jest Oszustem."],
     ["02","Tajne hasła","W każdej z 5 misji Agenci poznają tajne hasło i pytanie. Oszust zna tylko kategorię oraz to samo pytanie i musi odpowiedzieć tak, jakby znał hasło."],
-    ["03","Dowody i dyskusja","Odpowiedzi trafiają na wspólny ekran. Agenci nie mogą zdradzić hasła wprost. Szukacie osoby, której odpowiedzi są zbyt ogólne albo wyglądają na zgadywanie."],
+    ["03","Dowody i dyskusja","Odpowiedzi widać na telefonach albo na wspólnym ekranie. Agenci nie mogą zdradzić hasła wprost. Szukacie osoby, której odpowiedzi są zbyt ogólne albo wyglądają na zgadywanie."],
     ["04","Podejrzenia","Po każdej misji każdy anonimowo wskazuje osobę, która wydaje mu się najbardziej podejrzana."],
     ["05","Punkt kontrolny","Po 3 misjach najbardziej podejrzana osoba trafia na przesłuchanie i dostaje 30 sekund ostatniego słowa."],
     ["06","Obrona i finał","Po 5 misjach 2 najbardziej podejrzane osoby mają po 30 sekund obrony. Potem każdy głosuje na dowolnego gracza. Jeśli Oszust jest jednoznacznie najczęściej wskazany, grupa wygrywa."],

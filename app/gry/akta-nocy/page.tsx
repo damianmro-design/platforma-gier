@@ -58,7 +58,7 @@ export default async function AktaNocyPage() {
           </p>
 
             <div className="mt-7 flex flex-wrap gap-2 text-xs font-bold text-orange-50/70">
-              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🎤 Apartament 214: z prowadzącym", "🤖 Obie sprawy: także bez prowadzącego"].map((item) => (
+              {["👥 5–12 graczy", "⏱ 75–115 min", "🔎 dedukcja", "🎭 tajne role", "📁 różne sprawy", "🎤 z prowadzącym albo bez"].map((item) => (
                 <span key={item} className="rounded-full border border-orange-100/10 bg-black/20 px-3 py-2">
                   {item}
                 </span>
@@ -307,12 +307,17 @@ export default async function AktaNocyPage() {
             </h2>
             <p className="mt-4 text-sm leading-7 text-orange-50/50">
               Telefon pokazuje wyłącznie prywatne informacje danej postaci.
-              W trybie z prowadzącym jedna osoba steruje etapami. W trybie automatycznym
-              gracze klikają „Gotowy”, a system sam odsłania kolejne części śledztwa.
+              Z prowadzącym jedna osoba steruje etapami. Bez prowadzącego
+              gracze klikają „Gotowy”, a gra sama odsłania kolejne części śledztwa.
             </p>
           </div>
 
-          <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <details className="group mt-9 rounded-2xl border border-orange-100/10 bg-white/[.02] p-4">
+          <summary className="cursor-pointer list-none text-base font-black text-orange-50">
+            <span className="group-open:hidden">▸ Pokaż wszystkie etapy obu spraw</span><span className="hidden group-open:inline">▾ Ukryj etapy</span>
+          </summary>
+          <p className="mt-6 text-[11px] font-black uppercase tracking-[.25em] text-red-300/70">Apartament 214 · 8 etapów</p>
+          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {AKTA_NOCY_PHASES.map((phase) => (
               <article
                 key={phase.no}
@@ -322,7 +327,7 @@ export default async function AktaNocyPage() {
                   {phase.no}
                 </span>
                 <h3 className="mt-2 text-lg font-black text-orange-50">{phase.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-orange-50/45">{phase.copy}</p>
+                <p className="mt-2 text-sm leading-6 text-orange-50/65">{phase.copy}</p>
               </article>
             ))}
           </div>
@@ -333,11 +338,12 @@ export default async function AktaNocyPage() {
                 <article key={phase.no} className="rounded-2xl border border-slate-200/9 bg-[#08101a] p-5">
                   <span className="text-[11px] font-black tracking-[.28em] text-amber-300/70">{phase.no}</span>
                   <h3 className="mt-2 text-lg font-black text-slate-100">{phase.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-500">{phase.copy}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{phase.copy}</p>
                 </article>
               ))}
             </div>
           </div>
+          </details>
         </section>
 
         <section className="border-y border-orange-100/8 bg-[#0c0706]">

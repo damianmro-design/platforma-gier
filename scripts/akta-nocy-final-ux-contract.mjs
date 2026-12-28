@@ -10,9 +10,9 @@ const pageSource = await fs.readFile("app/gry/akta-nocy/page.tsx", "utf8");
 
 const expectedSetup = [
   "75–115 min, zależnie od sprawy",
-  "Obie sprawy: z prowadzącym (+1 osoba, która nie gra) albo bez prowadzącego, gdy grają wszyscy, a śledztwo prowadzi Graś lub system",
-  "Z prowadzącym: zalecany wspólny ekran. Bez prowadzącego: niepotrzebny",
-  "Każdy gracz potrzebuje własnego telefonu. Prowadzący może użyć laptopa lub TV jako wspólnego ekranu",
+  "W obu sprawach do wyboru: bez prowadzącego (grają wszyscy, a gra sama prowadzi śledztwo) albo z prowadzącym (+1 osoba, która nie gra)",
+  "Bez prowadzącego telewizor niepotrzebny. Z prowadzącym przyda się TV lub laptop jako wspólny ekran",
+  "Każdy gracz potrzebuje swojego telefonu",
   "Bez prowadzącego twórca pokoju również dołącza jako gracz. Gdy 5–12 graczy kliknie „Gotowy”, gra wystartuje automatycznie.",
 ];
 
@@ -21,7 +21,7 @@ for (const text of expectedSetup) {
 }
 
 const expectedRules = [
-  "W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego Apartament 214 prowadzi Graś, a Ostatni Kurs system.",
+  "W obu sprawach wybieracie: gra z prowadzącym albo bez. Bez prowadzącego gra sama prowadzi śledztwo, a w Apartamencie 214 robi to Graś.",
   "Na końcu każdy wskazuje podejrzanego, motyw i kluczowy dowód. W Ostatnim Kursie dodatkowo wskazujecie sposób zniknięcia, zanim prawda zostanie ujawniona.",
 ];
 
@@ -50,10 +50,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   await page.goto(`${baseURL}/gry/akta-nocy`, { waitUntil: "networkidle", timeout: 60000 });
 
-  await page.getByRole("heading", { name: "Jak gramy?", exact: true }).waitFor({ timeout: 20000 });
-  await page.getByText("75–115 min, zależnie od sprawy", { exact: true }).waitFor({ timeout: 10000 });
-  await page.getByText("Obie sprawy: z prowadzącym (+1 osoba, która nie gra) albo bez prowadzącego, gdy grają wszyscy, a śledztwo prowadzi Graś lub system", { exact: true }).waitFor({ timeout: 10000 });
-  await page.getByText("Z prowadzącym: zalecany wspólny ekran. Bez prowadzącego: niepotrzebny", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByRole("heading", { name: "Czego potrzebujecie?", exact: true }).waitFor({ timeout: 20000 });
+  await page.getByText("5–12 graczy · 75–115 min, zależnie od sprawy", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("W obu sprawach do wyboru: bez prowadzącego (grają wszyscy, a gra sama prowadzi śledztwo) albo z prowadzącym (+1 osoba, która nie gra)", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("Bez prowadzącego telewizor niepotrzebny. Z prowadzącym przyda się TV lub laptop jako wspólny ekran. Każdy gracz potrzebuje swojego telefonu", { exact: true }).waitFor({ timeout: 10000 });
 
   const cases = page.locator("#sprawy");
   await cases.getByRole("heading", { name: "Apartament 214", exact: true }).waitFor({ timeout: 10000 });
