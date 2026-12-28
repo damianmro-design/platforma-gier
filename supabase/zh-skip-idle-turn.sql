@@ -1,4 +1,4 @@
--- DO AKCEPTACJI. Baza „platforma-gier”. Nie uruchamiać na produkcji bez zgody właściciela.
+-- Zastosowane 28.12.2026 w bazie „platforma-gier” (migracja zh_skip_idle_turn) za zgodą właściciela.
 -- Zakręcone Hasło: gdy ktoś w swojej turze nic nie robi, inny gracz może oddać kolejkę dalej.
 -- Pierwszy raz po 60 s bez ruchu, a dla osoby już raz pominiętej w tej grze po 20 s. Punkty zostają.
 begin;
