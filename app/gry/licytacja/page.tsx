@@ -43,7 +43,8 @@ export default async function VaBanquePage({ searchParams }: PageProps) {
             QUIZ · LICYTACJA · RYZYKO
           </span>
           <h1 className="mt-6 text-6xl font-black leading-[.82] tracking-[-.075em] sm:text-7xl lg:text-8xl">
-            LICY<span className="block bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">TACJA</span>
+            LICY<span className="block bg-gradient-to-r from-yellow-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">TACJA</span>{" "}
+            <span className="mt-5 block text-2xl font-bold leading-tight tracking-tight text-amber-200 sm:text-3xl">quiz z licytacją na telefony</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-amber-50/65">
             <GamePageCmsIntro slug="va-banque" />

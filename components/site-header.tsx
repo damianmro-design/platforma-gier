@@ -6,7 +6,6 @@ import MobileMenu from "@/components/mobile-menu";
 const LINKS = [
   { href: "/#gry", label: "Gry" },
   { href: "/#jak-to-dziala", label: "Jak to działa" },
-  { href: "/#wybierz", label: "Znajdź grę" },
 ];
 
 // Nagłówek podstron, zgodny z nagłówkiem strony głównej. Zostaje u góry przy przewijaniu.

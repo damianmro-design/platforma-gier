@@ -53,7 +53,8 @@ export default async function SzyfrPage({ searchParams }: PageProps) {
             SZY
             <span className="bg-gradient-to-r from-teal-200 via-cyan-300 to-sky-400 bg-clip-text text-transparent">
               FR
-            </span>
+            </span>{" "}
+            <span className="mt-5 block text-2xl font-bold leading-tight tracking-tight text-teal-200 sm:text-3xl">gra kooperacyjna na telefony</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-cyan-50/65">
             <GamePageCmsIntro slug="szyfr" />

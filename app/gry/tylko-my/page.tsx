@@ -43,10 +43,11 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
           </span>
 
           <h1 className="mt-6 text-6xl font-black leading-[.82] tracking-[-.075em] sm:text-7xl lg:text-8xl">
-            TYLKO
+            TYLKO{" "}
             <span className="block bg-gradient-to-r from-pink-300 via-violet-200 to-cyan-200 bg-clip-text text-transparent">
               MY
-            </span>
+            </span>{" "}
+            <span className="mt-5 block text-2xl font-bold leading-tight tracking-tight text-pink-200 sm:text-3xl">gra dla par na dwa telefony</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-zinc-400">
