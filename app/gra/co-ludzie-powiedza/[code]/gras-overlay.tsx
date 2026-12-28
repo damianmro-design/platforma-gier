@@ -99,7 +99,8 @@ export default function ClpGrasOverlay({ code }: { code: string }) {
       await fetch(`/api/gra/co-ludzie-powiedza/${code}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        // Z nazwą etapu: spóźniona powtórka nie cofnie ani nie przeskoczy rundy.
+        body: JSON.stringify(auto ? { action, expectedPhase: phase } : { action }),
       });
     } finally {
       setBusy(false);

@@ -588,13 +588,14 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
         void fetch(`/api/gra/akta-nocy/${code}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action }),
+          // Z nazwą etapu: spóźniona powtórka nie przeskoczy następnego etapu.
+          body: JSON.stringify({ action, expectedPhase: autoPhase }),
         }).then((r) => (r.ok ? load() : undefined)).catch(() => undefined);
       }, 5000);
       return () => window.clearInterval(timer);
     }
     if (!autoDueAt) return;
-    const timer = window.setTimeout(() => void send(action), Math.max(0, autoDueAt - Date.now()));
+    const timer = window.setTimeout(() => void send(action, { expectedPhase: autoPhase }), Math.max(0, autoDueAt - Date.now()));
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPhase, autoDueAt, autoLeader]);
@@ -634,7 +635,7 @@ export default function AktaNocyGameClient({ code }: { code: string }) {
 
   const grasNext = () => {
     const step = aktaAutoStep(data.room.phase ?? "", data.cast.length);
-    if (step.action) void send(step.action);
+    if (step.action) void send(step.action, { expectedPhase: data.room.phase ?? "" });
   };
 
   return (

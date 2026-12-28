@@ -1168,7 +1168,7 @@ function PlayerGame({
           <p className="mt-5 text-[10px] font-black uppercase tracking-[.26em] text-cyan-300">KONIEC GRY</p>
           <h1 className="mt-3 text-4xl font-black tracking-[-.055em]">{won ? "WYGRYWASZ" : "TYM RAZEM NIE"}</h1>
           <p className="mt-4 text-base leading-7 text-zinc-400">
-            Oszustem był <strong className="text-white">{game.result.saboteurName}</strong>. {game.result.caught ? "Grupa go rozpracowała." : "Utrzymał przykrywkę do końca."}
+            Oszust: <strong className="text-white">{game.result.saboteurName}</strong>. {game.result.caught ? "Grupa ma rację!" : "Przykrywka wytrzymała do końca."}
           </p>
 
           {game.result.secretOrder && (
@@ -1197,6 +1197,10 @@ function PlayerGame({
             background="#ff9db0"
             challenge="A Wy go złapiecie?"
           />
+
+          <a href="/gry/pod-przykrywka" style={{ color: "#fff", fontWeight: 900 }} className="mt-3 block rounded-xl border border-white/25 bg-white/10 px-5 py-4 text-sm">
+            Zagrajcie jeszcze raz
+          </a>
 
           <div className="mt-4"><RoleCard role={me.role} /></div>
         </section>
@@ -1596,8 +1600,10 @@ export default function GameClient({ code }: { code: string }) {
   usePoll(load, 2000);
 
   const phaseRef = useRef("");
+  const autoRef = useRef(false);
   useEffect(() => {
     phaseRef.current = data?.game.phase ?? "";
+    autoRef.current = data?.role === "player" && data.playMode === "auto";
   }, [data]);
 
   async function send(body: Record<string, unknown>) {
@@ -1625,7 +1631,9 @@ export default function GameClient({ code }: { code: string }) {
   }
 
   const handlers = useMemo(() => ({
-    advance: () => void send({ action: "advance" }),
+    // Z nazwą etapu: przycisk i licznik naraz nie przeskoczą dwóch etapów.
+    advance: () =>
+      void send(autoRef.current ? { action: "advance", expectedPhase: phaseRef.current } : { action: "advance" }),
     extend: () => void send({ action: "extend_timer", seconds: 60 }),
     skip: (playerId: string) => void send({ action: "skip_player", playerId, expectedPhase: phaseRef.current }),
     answer: (answer: string) => void send({ action: "answer", answer }),
@@ -1672,7 +1680,8 @@ export default function GameClient({ code }: { code: string }) {
         window.clearInterval(repeat);
       };
     }
-    const timer = window.setTimeout(() => void send({ action: "advance" }), wait);
+    const expectedPhase = data?.game.phase ?? "";
+    const timer = window.setTimeout(() => void send({ action: "advance", expectedPhase }), wait);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoKey, autoBucket, autoLeader]);

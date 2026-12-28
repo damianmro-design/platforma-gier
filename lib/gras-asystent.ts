@@ -465,7 +465,7 @@ function gameIntents(game: GrasGame): Qa[] {
     make(["prowadzac", "kto prowadz", "bez prowadz", "mistrz gry"], `Prowadzący. ${setup.host}`),
     make(["telewizor", "tv.", "ekran", "laptop", "rzutnik", "komputer"], `Ekran. ${setup.screen}`, { chips: ["Jak grać na telewizorze?", ...gameChips(game).slice(0, 2)] }),
     make(["ile telefon", "kazdy telefon", "jeden telefon", "wlasny telefon", "wlasnego telefon", "potrzebn telefon", "potrzebuj telefon", "smartfon"], `Telefony. ${setup.phones}`),
-    make(["podgladac", "pokazac ekran", "pokazac telefon", "pokaz telefon", "pokaz ekran", "prywatn", "tajn odpowiedz"], `Czy coś jest prywatne? ${setup.privacy}`),
+    make(["podgladac", "pokazac ekran", "pokazac telefon", "pokaz telefon", "pokaz ekran", "prywatn", "tajn odpowiedz"], setup.privacy),
     make(["jak zaczac", "zaczac gre", "zaczynamy", "przygotowac", "jak uruchomic", "jak odpalic", "czego potrzeb", "co potrzeb"], `Tak zaczniecie grę ${game.name}:`, { steps: setup.steps, links: [game.page] }),
     make(["kto wygr", "jak wygr", "wygryw", "zwyciez", "kiedy koniec", "koniec gry", "cel gry", "jaki cel"], game.win),
   ];

@@ -441,6 +441,9 @@ function PlayerWinner({ player, final }: { player: Player; final: ClpFinalState 
           background="#2fc4b2"
           challenge="A Wy co na to?"
         />
+        <a href="/gry/co-wy-na-to" style={{ color: "#fff", fontWeight: 900 }} className="mt-3 block w-full rounded-xl border border-white/25 bg-white/10 px-5 py-4 text-center text-sm">
+          Zagrajcie jeszcze raz
+        </a>
         <PhoneFooter player={player} />
       </section>
     </main>

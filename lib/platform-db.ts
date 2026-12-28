@@ -2232,6 +2232,14 @@ export async function getPartyPlayPublicStats(accessToken: string, userId: strin
 
 // Gra bez prowadzącego: etap przesuwa telefon gracza, gdy twórca pokoju zniknął.
 // Baza sprawdza gracza, tryb gry i to, czy etap się w międzyczasie nie zmienił.
+export async function clpHeartbeat(code: string, playerToken: string) {
+  const { error } = await getClient().rpc("clp_heartbeat", {
+    p_code: code,
+    p_player_token: playerToken,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function autoStepAsPlayer(
   code: string,
   playerToken: string,

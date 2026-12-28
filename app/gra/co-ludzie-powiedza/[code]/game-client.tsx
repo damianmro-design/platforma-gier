@@ -798,6 +798,7 @@ function HostWarmup({
   const completeCount = data.progress.filter(
     (player) => player.answer_count >= warmupTotal,
   ).length;
+  const canSkipAbsent = data.progress.length >= 4 && completeCount >= 2;
   const allComplete =
     data.progress.length >= 4 && completeCount === data.progress.length;
 
@@ -880,8 +881,8 @@ function HostWarmup({
             ? "Wszyscy odpowiedzieli. Możemy zaczynać właściwą grę."
             : "Czekamy, aż wszyscy skończą odpowiadać na telefonach."}
         </p>
-        <button type="button" disabled={!allComplete || busy} onClick={onAdvance}>
-          {busy ? "CHWILA…" : "ZACZYNAMY GRĘ →"}
+        <button type="button" disabled={!canSkipAbsent || busy} onClick={onAdvance}>
+          {busy ? "CHWILA…" : allComplete ? "ZACZYNAMY GRĘ →" : "ZACZNIJ BEZ NIEOBECNYCH →"}
         </button>
       </section>
     </main>

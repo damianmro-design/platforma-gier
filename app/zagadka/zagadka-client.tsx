@@ -235,8 +235,9 @@ export default function ZagadkaClient() {
       <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-3 rounded-3xl border border-violet-400/20 bg-gradient-to-b from-violet-950/60 to-[#0a0718] px-3 py-7" aria-label="Hasło">
         {words.map((word, wi) => {
           const start = words.slice(0, wi).reduce((n, w) => n + w.length + 1, 0);
+          const long = word.length > 8;
           return (
-            <div key={wi} className="flex gap-1.5">
+            <div key={wi} className={`flex max-w-full ${long ? "gap-[3px] sm:gap-1.5" : "gap-1.5"}`}>
               {word.split("").map((ch, ci) => {
                 const real = revealed[start + ci];
                 const hidden = ch === "_" && !state.finished;
@@ -244,7 +245,8 @@ export default function ZagadkaClient() {
                 return (
                   <span
                     key={ci}
-                    className={`grid h-11 w-8 place-items-center rounded-lg text-xl font-black sm:h-14 sm:w-10 sm:text-2xl ${
+                    style={long ? { width: `min(2.5rem, calc((100vw - 6.5rem) / ${word.length} - 3px))` } : undefined}
+                    className={`grid h-11 ${long ? "text-base" : "w-8 text-xl sm:w-10"} place-items-center rounded-lg font-black sm:h-14 sm:text-2xl ${
                       hidden
                         ? "bg-white/90 text-transparent shadow-[inset_0_-4px_0_rgba(0,0,0,.15)]"
                         : missed

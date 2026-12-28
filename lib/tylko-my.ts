@@ -31,7 +31,7 @@ const ROUND_1_POOL: TmQuestion[] = [
     options: [
       option("serial", "Coś dobrego do jedzenia i serial"),
       option("city", "Spontaniczne wyjście na miasto"),
-      option("game", "Gra albo mały domowy challenge"),
+      option("game", "Gra albo małe domowe wyzwanie"),
       option("walk", "Spacer i długa rozmowa"),
     ],
     points: 1,
@@ -327,7 +327,7 @@ const ROUND_2_A_POOL: TmQuestion[] = [
     options: [
       option("write", "Od razu piszę"),
       option("run", "Próbuję nadrobić i nic nie mówię"),
-      option("estimate", "Podaję dokładne ETA"),
+      option("estimate", "Podaję dokładną godzinę"),
       option("normal", "10 minut to jeszcze nie spóźnienie"),
     ],
     points: 2,
@@ -602,7 +602,7 @@ const ROUND_4_POOL: TmQuestion[] = [
     options: [
       option("90s", "Hit z lat 90./2000"),
       option("cinema", "Wielka muzyka filmowa"),
-      option("dance", "Taneczny banger"),
+      option("dance", "Taneczny hit"),
       option("chill", "Spokojny chill"),
     ],
     points: 3,
@@ -617,7 +617,7 @@ const ROUND_4_POOL: TmQuestion[] = [
     options: [
       option("road", "Nocny road trip"),
       option("karaoke", "Karaoke"),
-      option("cook", "Kulinarny challenge"),
+      option("cook", "Kulinarne wyzwanie"),
       option("sunrise", "Spacer aż do wschodu słońca"),
     ],
     points: 3,
