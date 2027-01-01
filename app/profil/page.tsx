@@ -57,6 +57,7 @@ const HASH_TO_TAB: Record<string, ProfileTab> = {
   "profil-publiczny": "wyglad",
   kolekcja: "kolekcja",
   zetony: "kolekcja",
+  polecenie: "kolekcja",
 };
 
 type Profile = {

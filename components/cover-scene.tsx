@@ -273,6 +273,47 @@ function Legend() {
   );
 }
 
+const CREW = [
+  { x: 120, y: 74, scale: 0.42, body: "#f59e0b", delay: "0s" },
+  { x: 222, y: 58, scale: 0.48, body: "#0ea5e9", delay: ".7s" },
+  { x: 482, y: 58, scale: 0.48, body: "#ec4899", delay: "1.1s" },
+  { x: 592, y: 74, scale: 0.42, body: "#22c55e", delay: ".4s" },
+  { x: 336, y: 34, scale: 0.58, body: "#7c3aed", delay: ".2s" },
+];
+
+function Crew() {
+  return (
+    <svg {...SVG_PROPS}>
+      <defs>
+        <radialGradient id="zc-crew" cx=".5" cy="1.1" r=".95"><stop offset="0" stopColor="#f472b6" /><stop offset=".5" stopColor="#6d28d9" /><stop offset="1" stopColor="#1e0b45" /></radialGradient>
+      </defs>
+      <rect width="800" height="200" fill="url(#zc-crew)" />
+      <path d="M0 8 Q200 58 400 14 T800 8" fill="none" stroke="#1e0b45" strokeWidth="3" />
+      {[[60, 22], [140, 33], [225, 36], [310, 29], [490, 2], [575, -1], [660, 1], [740, 6]].map(([x, y], i) => (
+        <circle key={x} cx={x} cy={y + 10} r="7" fill={["#fde047", "#22d3ee", "#fb7185", "#86efac"][i % 4]} className="zc-twinkle" style={{ animationDelay: `${i * 0.35}s` }} />
+      ))}
+      <g>
+        {Array.from({ length: 16 }, (_, i) => (
+          <rect key={i} x={(i * 53 + 18) % 800} y={200} width="7" height="11" rx="2" fill={["#fde047", "#22d3ee", "#fb7185", "#fff"][i % 4]} className="zc-rise" style={{ animationDelay: `${(i % 8) * 0.5}s` }} />
+        ))}
+      </g>
+      {CREW.map(({ x, y, scale, body, delay }) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
+          <g className="zc-float" style={{ animationDelay: delay }}>
+            <path d="M34 150 L2 92 M196 150 L228 92" stroke={body} strokeWidth="22" strokeLinecap="round" />
+            <path d="M30 140 C30 70 70 40 115 40 C160 40 200 70 200 140 C200 200 165 228 115 228 C65 228 30 200 30 140 Z" fill={body} stroke="#1e0b45" strokeWidth="6" />
+            <path d="M52 120 C56 80 82 58 115 56" stroke="#fff" strokeWidth="8" fill="none" strokeLinecap="round" opacity=".45" />
+            <path d="M66 132 Q85 108 104 132 M126 132 Q145 108 164 132" stroke="#fff" strokeWidth="10" fill="none" strokeLinecap="round" />
+            <path d="M90 172 Q115 206 140 172 Z" fill="#141029" />
+            <path d="M84 48 L118 -14 L146 48 Q115 32 84 48 Z" fill="#fde047" stroke="#1e0b45" strokeWidth="5" strokeLinejoin="round" />
+            <circle cx="118" cy="-14" r="10" fill="#fff" />
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 const SCENES: Record<string, () => ReactElement> = {
   "cover-neon": NeonSign,
   "cover-ocean": OceanWaves,
@@ -283,6 +324,7 @@ const SCENES: Record<string, () => ReactElement> = {
   "cover-wheel": Wheel,
   "cover-cosmos": Cosmos,
   "cover-legend": Legend,
+  "cover-crew": Crew,
 };
 
 export function hasCoverScene(id: string | null | undefined) {

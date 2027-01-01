@@ -6,13 +6,14 @@ import { useCallback, useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import CoverScene, { hasCoverScene } from "@/components/cover-scene";
 import GiftArt from "@/components/gift-art";
-import { coverStyle, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
+import { REFERRAL_COVER, coverStyle, shopErrorMessage, type ShopItem, type ShopState } from "@/lib/zagraj-shop";
 import { TOKEN_RULES } from "@/components/token-wallet";
 
 const card = "rounded-[28px] border border-white/[.08] bg-[#0d0f1e]";
 
 export default function ShopPage() {
   const [state, setState] = useState<ShopState | null>(null);
+  const [invited, setInvited] = useState(0);
   const [status, setStatus] = useState<"loading" | "guest" | "ready" | "error">("loading");
   const [tab, setTab] = useState<"cover" | "gift">("cover");
   const [busy, setBusy] = useState<string | null>(null);
@@ -25,7 +26,8 @@ export default function ShopPage() {
       const { data } = await client.auth.getUser();
       if (!data.user || data.user.is_anonymous) return setStatus("guest");
       setMyId(data.user.id);
-      const { data: shop, error } = await client.rpc("zagraj_shop_state");
+      const [{ data: shop, error }, referral] = await Promise.all([client.rpc("zagraj_shop_state"), client.rpc("zagraj_my_referral")]);
+      setInvited(Number(referral.data?.rewarded ?? 0));
       if (error || !shop) throw error ?? new Error("shop");
       setState(shop as ShopState);
       setStatus("ready");
@@ -135,6 +137,13 @@ export default function ShopPage() {
                       locked={!item.owned} />
                   ))}
                 </div>
+                <h2 className="mt-8 text-sm font-black uppercase tracking-[0.16em] text-zinc-400">Za zaproszenie</h2>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <CoverCard name={REFERRAL_COVER.name} coverId={REFERRAL_COVER.id} active={state.cover === REFERRAL_COVER.id} busy={Boolean(busy)}
+                    note={invited > 0 ? "Odblokowana. Dzięki za zaproszenie!" : "🔒 gdy osoba z Twojego linku skończy pierwszą grę"}
+                    action={invited > 0 && state.cover !== REFERRAL_COVER.id ? { text: "Ustaw na profilu", onClick: () => void setCover(REFERRAL_COVER.id) } : null}
+                    locked={invited === 0} link={invited === 0 ? { text: "Zaproś znajomych", href: "/profil#polecenie" } : undefined} />
+                </div>
                 <h2 className="mt-8 text-sm font-black uppercase tracking-[0.16em] text-zinc-400">Za żetony</h2>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.filter((item) => !item.unlockLevel).map((item) => {
@@ -180,7 +189,8 @@ export default function ShopPage() {
   );
 }
 
-function CoverCard({ name, coverId, note, active, action, busy, locked = false }: {
+function CoverCard({ name, coverId, note, active, action, busy, locked = false, link }: {
+  link?: { text: string; href: string };
   name: string; coverId: string | null; note: string; active: boolean; busy: boolean; locked?: boolean;
   action: { text: string; onClick: () => void; primary?: boolean; disabled?: boolean } | null;
 }) {
@@ -200,6 +210,7 @@ function CoverCard({ name, coverId, note, active, action, busy, locked = false }
             {action.text}
           </button>
         )}
+        {link && <Link href={link.href} className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white hover:bg-violet-500">{link.text}</Link>}
       </div>
     </article>
   );

@@ -16,8 +16,12 @@ export const COVER_STYLES: Record<string, string> = {
   "cover-aurora": "linear-gradient(180deg,#020617,#0b1e3a)",
   "cover-wheel": "radial-gradient(circle at 75% 50%,#43157a,#120a25 70%)",
   "cover-cosmos": "radial-gradient(circle at 35% 45%,#7c3aed,#2a0f5c 50%,#050318)",
+  "cover-crew": "radial-gradient(circle at 50% 110%,#f472b6,#6d28d9 55%,#1e0b45)",
   "cover-legend": "radial-gradient(circle at 30% 20%,#fef08a 0,transparent 35%),linear-gradient(120deg,#b45309,#facc15 35%,#7c3aed 75%,#1e1b4b)",
 };
+
+/** Okładka tylko za zaproszenie. Baza nadaje ją po pierwszej skutecznej zaproszonej osobie. */
+export const REFERRAL_COVER = { id: "cover-crew", name: "Ekipa Grasia" } as const;
 
 export function coverStyle(id: string | null | undefined) {
   return (id && COVER_STYLES[id]) || DEFAULT_COVER;

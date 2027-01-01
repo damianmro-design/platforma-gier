@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
 import { cleanReferral } from "@/lib/polecenie";
+import CoverScene from "@/components/cover-scene";
+import { REFERRAL_COVER, coverStyle } from "@/lib/zagraj-shop";
 
 type Referral = { code: string; joined: number; rewarded: number };
 
@@ -45,6 +47,14 @@ export default function PoleceniePanel() {
         <button type="button" onClick={() => void share()} className="min-h-12 flex-none rounded-xl bg-violet-600 px-6 text-sm font-black hover:bg-violet-500">
           {copied ? "Skopiowano link" : "Wyślij link"}
         </button>
+      </div>
+      <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
+        <div className="relative h-28" style={{ background: coverStyle(REFERRAL_COVER.id) }}><CoverScene id={REFERRAL_COVER.id} /></div>
+        <p className="p-4 text-sm leading-6 text-zinc-200">
+          {referral.rewarded > 0
+            ? <>Okładka „{REFERRAL_COVER.name}” jest Twoja. <a href="/sklep" className="font-black text-violet-300">Ustaw ją w sklepie</a></>
+            : <>Za pierwszą taką osobę dostaniesz też okładkę „{REFERRAL_COVER.name}”. Nie da się jej kupić.</>}
+        </p>
       </div>
       <p className="mt-3 text-sm text-zinc-300">Konta z Twojego linku: {referral.joined}. Po pierwszej grze: {referral.rewarded}.</p>
     </section>
