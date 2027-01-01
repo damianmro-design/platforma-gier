@@ -196,6 +196,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [savedName, setSavedName] = useState("");
   const [avatar, setAvatar] = useState("avatar-01");
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [grasNotice, setGrasNotice] = useState(false);
@@ -269,12 +270,13 @@ export default function ProfilePage() {
         Array.isArray(profileData) ? profileData[0] : profileData
       ) as Profile | undefined;
 
-      setDisplayName(
+      const loadedName =
         row?.display_name?.trim() ||
-          String(userData.user.user_metadata?.full_name ?? "").trim() ||
-          userData.user.email?.split("@")[0] ||
-          "Gracz",
-      );
+        String(userData.user.user_metadata?.full_name ?? "").trim() ||
+        userData.user.email?.split("@")[0] ||
+        "Gracz";
+      setDisplayName(loadedName);
+      setSavedName(loadedName);
       setAvatar(normalizePartyPlayAvatar(row?.avatar));
 
       const career = (
@@ -367,9 +369,28 @@ export default function ProfilePage() {
       return;
     }
 
+    setSavedName(clean);
     setMessage("Profil zaGRAj został zapisany.");
     setGrasNotice(false);
     setSaving(false);
+  }
+
+  /** „Ustaw jako mój awatar” w kreatorze zapisuje od razu; zwraca treść błędu albo null. */
+  async function saveGras(next: string): Promise<string | null> {
+    if (!isPartyPlayAvatarUnlocked(next, currentLevel)) return "Któryś z elementów nie jest jeszcze odblokowany.";
+    try {
+      // Nazwa z ostatniego zapisu: niezapisana zmiana w polu „Nazwa gracza” zostaje w formularzu.
+      const { error: saveError } = await createPartyPlayAuthClient().rpc("save_my_partyplay_profile", { p_display_name: savedName, p_avatar: next });
+      if (saveError) return saveError.message.includes("NAME_NOT_ALLOWED") ? NAME_NOT_ALLOWED : "Nie udało się zapisać Grasia. Spróbuj jeszcze raz.";
+    } catch {
+      return "Nie udało się zapisać Grasia. Sprawdź internet i spróbuj jeszcze raz.";
+    }
+    setAvatar(next);
+    setCreatorOpen(false);
+    setMessage("");
+    setError("");
+    setGrasNotice(true);
+    return null;
   }
 
   async function openPolowanieProfile() {
@@ -600,18 +621,12 @@ export default function ProfilePage() {
                 initial={decodeGras(avatar)}
                 level={currentLevel}
                 onClose={() => setCreatorOpen(false)}
-                onApply={(config) => {
-                  setAvatar(encodeGras(config));
-                  setCreatorOpen(false);
-                  setMessage("");
-                  setError("");
-                  setGrasNotice(true);
-                }}
+                onApply={(config) => saveGras(encodeGras(config))}
               />
             )}
             {grasNotice && (
-              <div className="mt-3 rounded-xl border border-cyan-300/25 bg-cyan-400/10 p-3 text-xs font-bold text-cyan-100">
-                Graś gotowy! Kliknij „Zapisz profil” poniżej, żeby go ustawić.
+              <div role="status" className="mt-3 rounded-xl border border-cyan-300/25 bg-cyan-400/10 p-3 text-xs font-bold text-cyan-100">
+                Gotowe! Graś jest już Twoim awatarem.
               </div>
             )}
             <p className="mt-5 text-[11px] font-black uppercase tracking-[.16em] text-zinc-500">albo klasyczny awatar</p>
