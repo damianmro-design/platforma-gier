@@ -154,7 +154,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
 
           <div className="compact-room-code">
             <small>KOD POKOJU</small>
-            <strong>{room.code}</strong>
+            <strong className="kod-pokoju">{room.code}</strong>
           </div>
         </header>
 

@@ -6,6 +6,8 @@ import GameHomeLink from "./game-home-link";
 import GrasHelp from "@/components/gras-help";
 import TestModeSwitcher from "./test-mode-switcher";
 import RoomErrorNotice from "@/components/room-error-notice";
+import WejscieZWyniku from "@/components/wejscie-z-wyniku";
+import { HIDE_CODE_SCRIPT } from "@/lib/hide-room-code";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -45,10 +47,12 @@ export default function RootLayout({
       <head>
         {/* Starsze telewizory: brak globalThis i komunikat zamiast pustego ekranu. Reszta braków: scripts/legacy-browsers.mjs. */}
         <script dangerouslySetInnerHTML={{ __html: TV_FALLBACK_SCRIPT }} />
+        {/* Ukryty kod pokoju nie może mignąć na transmisji, zanim strona się załaduje. */}
+        <script dangerouslySetInnerHTML={{ __html: HIDE_CODE_SCRIPT }} />
       </head>
       <body className={geist.variable}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><GrasHelp /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <Analytics /> : null}</>}</body>
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" ? <><div role="status" style={{background:"#facc15",color:"#171717",padding:"8px 16px",textAlign:"center",fontWeight:700}}>zaGADAj DEMO · wyłącznie konta testowe</div>{children}</> : <>{children}<GameHomeLink /><GrasHelp /><TestModeSwitcher /><RoomErrorNotice />{process.env.VERCEL ? <><Analytics /><WejscieZWyniku /></> : null}</>}</body>
     </html>
   );
 }

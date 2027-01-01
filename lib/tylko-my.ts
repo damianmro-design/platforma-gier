@@ -1,3 +1,5 @@
+import { VALENTINE_POOLS, type TmPackKey } from "./tylko-my-packs.ts";
+
 export type TmSeat = "A" | "B";
 export type TmQuestionType = "sync" | "predict" | "who" | "final";
 
@@ -764,11 +766,16 @@ function pickDeterministic<T>(items: T[], count: number, seedText: string) {
 export const TYLKO_MY_QUESTION_COUNT = 20;
 export const TYLKO_MY_MAX_SCORE = 34;
 
-export function getTylkoMySequence(roomCode: string) {
+const CLASSIC_POOLS = {
+  round1: ROUND_1_POOL, round2A: ROUND_2_A_POOL, round2B: ROUND_2_B_POOL, round3: ROUND_3_POOL, round4: ROUND_4_POOL,
+};
+
+export function getTylkoMySequence(roomCode: string, pack: TmPackKey = "klasyczna") {
   const code = roomCode.trim().toUpperCase() || "TYLKOMY";
-  const round1 = pickDeterministic(ROUND_1_POOL, 5, `${code}:r1`);
-  const round2A = pickDeterministic(ROUND_2_A_POOL, 3, `${code}:r2a`);
-  const round2B = pickDeterministic(ROUND_2_B_POOL, 3, `${code}:r2b`);
+  const pools = pack === "walentynki" ? VALENTINE_POOLS : CLASSIC_POOLS;
+  const round1 = pickDeterministic(pools.round1, 5, `${code}:r1`);
+  const round2A = pickDeterministic(pools.round2A, 3, `${code}:r2a`);
+  const round2B = pickDeterministic(pools.round2B, 3, `${code}:r2b`);
   const round2 = [
     round2A[0],
     round2B[0],
@@ -777,14 +784,14 @@ export function getTylkoMySequence(roomCode: string) {
     round2A[2],
     round2B[2],
   ];
-  const round3 = pickDeterministic(ROUND_3_POOL, 5, `${code}:r3`);
-  const round4 = pickDeterministic(ROUND_4_POOL, 4, `${code}:r4`);
+  const round3 = pickDeterministic(pools.round3, 5, `${code}:r3`);
+  const round4 = pickDeterministic(pools.round4, 4, `${code}:r4`);
 
   return [...round1, ...round2, ...round3, ...round4];
 }
 
-export function getTylkoMyQuestionForRoom(roomCode: string, index: number) {
-  return getTylkoMySequence(roomCode)[index] ?? null;
+export function getTylkoMyQuestionForRoom(roomCode: string, index: number, pack: TmPackKey = "klasyczna") {
+  return getTylkoMySequence(roomCode, pack)[index] ?? null;
 }
 
 export function getTylkoMyFinalCopy(score: number) {

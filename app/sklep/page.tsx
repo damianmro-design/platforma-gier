@@ -86,7 +86,7 @@ export default function ShopPage() {
 
         <section className={card + " mt-6 p-5"}>
           <h2 className="text-xs font-black uppercase tracking-[0.18em] text-zinc-400">Jak zdobywać żetony</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
             {TOKEN_RULES.map((rule) => (
               <div key={rule.text} className="rounded-2xl bg-white/[.04] p-3">
                 <strong className="block text-xl font-black text-amber-200">+{rule.amount}</strong>

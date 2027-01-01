@@ -1,4 +1,6 @@
 "use client";
+
+import WyslijWynik from "@/components/wyslij-wynik";
 import { announceGameState } from "@/lib/game-state-event";
 import { GrasCommentator } from "@/components/gras-commentator";
 
@@ -266,7 +268,7 @@ export default function GameClient({ code }: { code: string }) {
           <div className="flex shrink-0 items-center gap-2">
             <div className="rounded-xl border border-amber-200/10 bg-amber-200/[.05] px-2.5 py-1.5 text-right">
               <span className="block text-[7px] font-black uppercase tracking-[.16em] text-amber-200/45">KOD</span>
-              <strong className="block text-xs tracking-[.14em] text-amber-100">{code}</strong>
+              <strong className="kod-pokoju block text-xs tracking-[.14em] text-amber-100">{code}</strong>
             </div>
             {viewer && (
               <div className="hidden rounded-xl border border-amber-200/10 bg-black/20 px-2.5 py-1.5 text-right sm:block">
@@ -1210,6 +1212,8 @@ function Finished({
   const ranking = [...game.players].sort((a, b) => b.points - a.points);
   const topScore = ranking[0]?.points ?? 0;
   const winners = ranking.filter((player) => player.points === topScore);
+  const me = game.viewer ? ranking.find((player) => player.id === game.viewer?.id) : undefined;
+  const myPlace = me ? 1 + ranking.filter((player) => player.points > me.points).length : 0;
 
   return (
     <div>
@@ -1241,6 +1245,22 @@ function Finished({
           </div>
         ))}
       </div>
+
+      {me && (
+        <div className="text-center">
+          <WyslijWynik
+            game="va-banque"
+            gameTitle="Licytacja"
+            label={`${myPlace}. miejsce`}
+            score={String(me.points)}
+            headline={myPlace === 1 ? "Ryzyko się opłaciło." : "Następnym razem licytuję wyżej."}
+            text={`Kończę Licytację z ${me.points} pkt na ${myPlace}. miejscu. Kto zaryzykuje więcej?`}
+            path="/gry/licytacja"
+            background="#fbbf24"
+            challenge="A Ty ile postawisz?"
+          />
+        </div>
+      )}
 
       <div className="mt-7 grid gap-2 sm:grid-cols-2">
         {canRematch ? (

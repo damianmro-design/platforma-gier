@@ -7,6 +7,8 @@ import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
 import { cleanRoomCode } from "@/lib/room-code.mjs";
 import { TV_GAMES } from "@/lib/tv-games";
+import { setZhRoomPhrases } from "@/lib/room-extras-db";
+import { MAX_PHRASES, parseCustomPhrases } from "@/lib/wlasne-hasla";
 import { ROOM_COOKIE_OPTIONS, hostCookie, tvCookie } from "@/lib/tv-room";
 
 export async function startTvGame(formData: FormData) {
@@ -46,11 +48,21 @@ export async function openTvCode(formData: FormData) {
   redirect(room.game_slug === "zakrecone-haslo" ? `/ekran/zakrecone-haslo/${code}` : `/ekran/gra/${code}`);
 }
 
+// Pokój Zakręconego Hasła. Formularz „Własne hasła” dokłada do niego hasła ekipy, zwykłe przyciski nie wysyłają nic.
+async function createWordGameRoom(formData: FormData) {
+  const values = formData.getAll("haslo").slice(0, MAX_PHRASES);
+  const custom = values.length ? parseCustomPhrases(formData.get("temat"), values) : null;
+  if (custom && "error" in custom) throw new Error(custom.error);
+  const room = await createPlatformRoomServer("zakrecone-haslo");
+  if (custom) await setZhRoomPhrases(room.code, room.host_token, custom);
+  return room;
+}
+
 // Prowadzący zaczyna na telefonie, a telewizor dołącza kodem.
-export async function startOnePhoneGame() {
+export async function startOnePhoneGame(formData: FormData) {
   let room;
   try {
-    room = await createPlatformRoomServer("zakrecone-haslo");
+    room = await createWordGameRoom(formData);
   } catch {
     redirect("/gry/zakrecone-haslo?roomError=create-failed");
   }
@@ -59,10 +71,10 @@ export async function startOnePhoneGame() {
 }
 
 // Jeden komputer (np. laptop podłączony do telewizora): plansza i sterowanie na tym samym ekranie.
-export async function startComputerGame() {
+export async function startComputerGame(formData: FormData) {
   let room;
   try {
-    room = await createPlatformRoomServer("zakrecone-haslo");
+    room = await createWordGameRoom(formData);
   } catch {
     redirect("/gry/zakrecone-haslo?roomError=create-failed");
   }

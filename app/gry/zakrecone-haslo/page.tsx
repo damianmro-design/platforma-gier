@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createRoom } from "../../room-actions";
 import { startComputerGame, startOnePhoneGame } from "../../tv/actions";
+import WlasneHasla from "@/components/wlasne-hasla";
 import TestGameButton from "@/components/test-game-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -77,6 +78,7 @@ export default async function ZakreconeHasloPage() {
               Jak gramy?
             </a>
           </div>
+          <WlasneHasla />
           <TestGameButton gameSlug="zakrecone-haslo" className="mt-4" />
         </div>
 

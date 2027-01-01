@@ -101,7 +101,7 @@ function Shell({
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-right">
               <small className="block text-[7px] font-black uppercase tracking-[.15em] text-zinc-500">KOD POKOJU</small>
-              <b className="block text-lg font-black tracking-[.13em] text-cyan-200">{room.code}</b>
+              <b className="kod-pokoju block text-lg font-black tracking-[.13em] text-cyan-200">{room.code}</b>
             </div>
           </div>
         </header>

@@ -1,3 +1,4 @@
+import { TM_PACKS } from "@/lib/tylko-my-packs";
 import GamePageCmsSections from "@/components/game-page-cms-sections";
 import GamePlaySetup from "@/components/game-play-setup";
 import GamePageCmsIntro from "@/components/game-page-cms-intro";
@@ -81,6 +82,18 @@ export default async function TylkoMyPage({ searchParams }: TylkoMyPageProps) {
               <p className="mt-1 text-xs leading-5 text-zinc-500">
                 Dostaniesz kod, który druga osoba wpisze na swoim telefonie.
               </p>
+              <fieldset className="mt-4 grid gap-2">
+                <legend className="mb-2 text-sm font-black text-pink-100">Jakie pytania?</legend>
+                {TM_PACKS.map((pack) => (
+                  <label key={pack.key} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-white/12 bg-black/25 px-3 py-2 has-[:checked]:border-pink-300 has-[:checked]:bg-pink-300/15">
+                    <input type="radio" name="tmPack" value={pack.key} defaultChecked={pack.key === "klasyczna"} className="h-5 w-5 flex-none accent-pink-400" />
+                    <span>
+                      <strong className="block text-sm font-black">{pack.emoji} {pack.label}</strong>
+                      <span className="block text-xs leading-5 text-zinc-300">{pack.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
               <button
                 type="submit"
                 className="mt-4 w-full rounded-xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-cyan-400 px-5 py-3.5 text-sm font-black shadow-[0_18px_55px_rgba(236,72,153,.18)] transition hover:brightness-110"

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PartyPlayAvatar } from "@/components/partyplay-avatar";
 import { useScreenAwake } from "@/lib/use-zh-room";
 import type { TvRules } from "@/lib/tv-games";
+import HideCodeToggle from "@/components/hide-code-toggle";
 import { QrCode, RulesToRead, Stage, type Qr } from "./stage";
 import styles from "./tv.module.css";
 
@@ -61,12 +62,13 @@ export default function TvLobby({ code, title, join, pairing, gameHref, minPlaye
             <strong className={styles.brand}>{title}</strong>
             <span className={styles.headerButtons}>
               {pairing && <a className={styles.small} href="/tv/kod">Mam kod gry</a>}
+              <HideCodeToggle className={styles.small} />
               <a className={styles.small} href="/tv">Inna gra</a>
             </span>
           </header>
           {!join && (
             <section className={styles.waiting}>
-              <p className={styles.kicker}>Telewizor połączony z grą {code}</p>
+              <p className={styles.kicker}>Telewizor połączony z grą <span className="kod-pokoju">{code}</span></p>
               <h1 className={styles.pairingTitle}>{players.length ? "Zaraz zaczynamy" : "Prowadzący wpisuje imiona na telefonie"}</h1>
               <p className={styles.note}>{players.length ? "Gra ruszy, gdy wszyscy klikną „Gotowy”." : "Pozostali odkładają telefony i patrzą tutaj. Gra pojawi się sama."}</p>
             </section>
@@ -75,14 +77,14 @@ export default function TvLobby({ code, title, join, pairing, gameHref, minPlaye
             {pairing && (
               <div className={styles.lobbyCard}>
                 <h1>1. Prowadzący</h1>
-                <QrCode qr={pairing} className={styles.qrLobby} label="Kod QR dla prowadzącego" />
+                <QrCode qr={pairing} className={`kod-pokoju ${styles.qrLobby}`} label="Kod QR dla prowadzącego" />
                 <p>Jedna osoba skanuje ten kod i steruje grą z telefonu.</p>
               </div>
             )}
             {join && <div className={styles.lobbyCard}>
               <h1>2. Gracze</h1>
-              <QrCode qr={join} className={styles.qrLobby} label="Kod QR dla graczy" />
-              <p>Każdy gracz skanuje ten kod i klika „Gotowy”. Kod gry: <b className={styles.code}>{code}</b></p>
+              <QrCode qr={join} className={`kod-pokoju ${styles.qrLobby}`} label="Kod QR dla graczy" />
+              <p>Każdy gracz skanuje ten kod i klika „Gotowy”. Kod gry: <b className={`kod-pokoju ${styles.code}`}>{code}</b></p>
             </div>}
           </section>
           <section className={styles.joined} aria-live="polite">

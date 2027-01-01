@@ -1,5 +1,6 @@
 "use client";
 
+import HideCodeToggle from "@/components/hide-code-toggle";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Gras } from "@/components/gras";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -483,7 +484,7 @@ export default function LobbyClient({ code }: { code: string }) {
             <h2>Nie dołączasz jako gracz</h2>
             <p>
               Ten telefon lub ekran steruje grą. Gracze dołączają ze swoich telefonów kodem
-              {" "}<strong>{data.room.code}</strong> albo kodem QR. Chcesz też grać? Załóż nowy pokój
+              {" "}<strong className="kod-pokoju">{data.room.code}</strong> albo kodem QR. Chcesz też grać? Załóż nowy pokój
               w trybie bez prowadzącego.
             </p>
           </section>
@@ -647,14 +648,14 @@ export default function LobbyClient({ code }: { code: string }) {
                   <img
                     src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(inviteUrl)}`}
                     alt="Kod QR do pokoju"
-                    className="h-36 w-36 rounded-2xl border border-white/10 bg-white p-2"
+                    className="kod-pokoju h-36 w-36 rounded-2xl border border-white/10 bg-white p-2"
                   />
                 )}
                 <div className="min-w-0">
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
                     <small className="block text-[8px] font-black uppercase tracking-[.16em] text-zinc-500">KOD POKOJU</small>
-                    <strong className="mt-1 block text-3xl font-black tracking-[.18em] text-violet-200">{code}</strong>
-                    <p className="mt-2 break-all text-[10px] text-zinc-500">{inviteUrl}</p>
+                    <strong className="kod-pokoju mt-1 block text-3xl font-black tracking-[.18em] text-violet-200">{code}</strong>
+                    <p className="kod-pokoju mt-2 break-all text-[10px] text-zinc-500">{inviteUrl}</p>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => void copyInvite()} className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-xs font-black text-zinc-300">
@@ -663,6 +664,10 @@ export default function LobbyClient({ code }: { code: string }) {
                     <button type="button" onClick={() => void shareInvite()} className="rounded-xl border border-violet-300/20 bg-violet-300/[.07] px-3 py-3 text-xs font-black text-violet-200">
                       Wyślij znajomym
                     </button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <HideCodeToggle className="min-h-11 rounded-xl border border-white/10 bg-white/[.04] px-4 text-xs font-black text-zinc-300" />
+                    <span className="text-xs leading-5 text-zinc-400">Na transmisję. Kod widać też w pasku adresu, więc włącz pełny ekran.</span>
                   </div>
                 </div>
               </div>

@@ -1,4 +1,6 @@
 "use client";
+
+import WyslijWynik from "@/components/wyslij-wynik";
 import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
@@ -441,7 +443,7 @@ function GameHeader({ room, game }: { room: RoomInfo; game: ZhGameState }) {
           </span>
           <div className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-right">
             <small className="block text-[7px] font-black uppercase tracking-[.15em] text-zinc-500">KOD</small>
-            <b className="block text-lg font-black tracking-[.13em] text-violet-200">{room.code}</b>
+            <b className="kod-pokoju block text-lg font-black tracking-[.13em] text-violet-200">{room.code}</b>
           </div>
         </div>
       </div>
@@ -835,6 +837,19 @@ function PlayerGame({
             Twoje miejsce: <b className="text-white">{myPlace || "—"}</b> · {scoreFor(me ?? ranking[0])} pkt
           </p>
           <div className="mt-6 text-left"><ScoreList game={game} /></div>
+          {me && (
+            <WyslijWynik
+              game="zakrecone-haslo"
+              gameTitle="Zakręcone Hasło"
+              label={`${myPlace}. miejsce`}
+              score={String(scoreFor(me))}
+              headline={amIWinner ? "Hasła nie mają tajemnic." : "Koło jeszcze się odwróci."}
+              text={`Mam ${scoreFor(me)} pkt i ${myPlace}. miejsce w Zakręconym Haśle. Kto mnie przebije?`}
+              path="/gry/zakrecone-haslo"
+              background="#c4b5fd"
+              challenge="A Ty ile zdobędziesz?"
+            />
+          )}
         </section>
       </main>
     );
@@ -888,7 +903,7 @@ function PlayerGame({
               <h1 className="mt-1 text-xl font-black tracking-[-.04em]">{game.category}</h1>
             </div>
             <span className="rounded-lg border border-white/8 bg-white/[.03] px-2.5 py-2 text-[8px] font-black text-zinc-500">
-              KOD {data.room.code}
+              KOD <span className="kod-pokoju">{data.room.code}</span>
             </span>
           </div>
 

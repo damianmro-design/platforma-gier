@@ -14,4 +14,5 @@ export const GAME_LINKS = [
 export const TOPIC_LINKS = [
   { href: "/gry-dla-dwojga", label: "Gry dla dwojga" },
   { href: "/gry-imprezowe-na-telefon", label: "Gry imprezowe na telefon" },
+  { href: "/gry-typu-jackbox-po-polsku", label: "Gry typu Jackbox po polsku" },
 ] as const;

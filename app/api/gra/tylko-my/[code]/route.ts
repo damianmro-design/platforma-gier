@@ -17,6 +17,9 @@ import {
   type TmQuestion,
 } from "@/lib/tylko-my";
 
+import { getTmRoomPack } from "@/lib/room-extras-db";
+import type { TmPackKey } from "@/lib/tylko-my-packs";
+
 type RouteContext = {
   params: Promise<{ code: string }>;
 };
@@ -52,8 +55,8 @@ function resultFor(question: TmQuestion | null, state: TmDbState) {
   };
 }
 
-function serializeState(code: string, state: TmDbState) {
-  const question = getTylkoMyQuestionForRoom(code, state.question_index);
+function serializeState(code: string, state: TmDbState, pack: TmPackKey) {
+  const question = getTylkoMyQuestionForRoom(code, state.question_index, pack);
   const options = optionsFor(question, state);
   const result = resultFor(question, state);
   const subject =
@@ -156,7 +159,7 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Gra nie została zainicjalizowana." }, { status: 500 });
   }
 
-  const game = serializeState(code, state);
+  const game = serializeState(code, state, await getTmRoomPack(code));
 
   if (playerToken) {
     const player = await getPlatformPlayer(code, playerToken);
@@ -210,7 +213,7 @@ export async function POST(request: Request, context: RouteContext) {
         return NextResponse.json({ error: "Gra nie jest aktywna." }, { status: 400 });
       }
 
-      const question = getTylkoMyQuestionForRoom(code, state.question_index);
+      const question = getTylkoMyQuestionForRoom(code, state.question_index, await getTmRoomPack(code));
       if (!question) {
         return NextResponse.json({ error: "Nie znaleziono pytania." }, { status: 400 });
       }
@@ -251,7 +254,7 @@ export async function POST(request: Request, context: RouteContext) {
         return NextResponse.json({ error: "Gra nie jest aktywna." }, { status: 400 });
       }
 
-      const question = getTylkoMyQuestionForRoom(code, state.question_index);
+      const question = getTylkoMyQuestionForRoom(code, state.question_index, await getTmRoomPack(code));
       const result = resultFor(question, state);
 
       if (!question || !result) {
