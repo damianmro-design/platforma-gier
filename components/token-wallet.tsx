@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { claimReferral } from "@/lib/polecenie";
 import { getPartyPlayGameMeta } from "@/lib/partyplay-games";
 
 type TokenEntry = { kind: string; amount: number; label: string | null; day: string | null; at: string };
@@ -14,7 +13,6 @@ export const TOKEN_RULES = [
   { amount: 30, text: "więcej za wygraną" },
   { amount: 50, text: "za nową odznakę" },
   { amount: 100, text: "za nowy poziom" },
-  { amount: 100, text: "za zaproszoną osobę" },
 ];
 
 function entryText(entry: TokenEntry) {
@@ -66,11 +64,9 @@ export default function TokenWallet() {
     let active = true;
     void (async () => {
       try {
-        const supabase = createPartyPlayAuthClient();
-        const { data } = await supabase.auth.getSession();
+        const { data } = await createPartyPlayAuthClient().auth.getSession();
         const token = data.session?.access_token;
-        if (!data.session || !token) throw new Error("guest");
-        await claimReferral(supabase, data.session.user);
+        if (!token) throw new Error("guest");
         const response = await fetch("/api/account/tokens", { method: "POST", cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
         if (!response.ok) throw new Error("tokens");
         const next = (await response.json()) as TokenState;
@@ -109,7 +105,7 @@ export default function TokenWallet() {
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {TOKEN_RULES.map((rule) => (
           <div key={rule.text} className="rounded-2xl border border-white/8 bg-black/15 p-3">
             <strong className="block text-xl font-black text-amber-200">+{rule.amount}</strong>

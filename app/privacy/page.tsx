@@ -55,7 +55,6 @@ export default function PrivacyPage() {
             role, eliminacje, sekrety lub inne dane wykorzystywane przez mechanikę gry;
           </li>
           <li>własne hasła wpisane do jednego pokoju gry, usuwane po jego wygaśnięciu;</li>
-          <li>informacja, z czyjego zaproszenia powstało konto, jeżeli użyto linku polecającego;</li>
           <li>dane techniczne o sesji, przeglądarce, błędach i bezpieczeństwie połączenia.</li>
         </ul>
         <p>

@@ -189,11 +189,6 @@ export default function TermsPage() {
           wartości pieniężnej. Za gry i wygrane obowiązuje dzienny limit żetonów.
         </p>
         <p>
-          Za polecenie serwisu żetony dostają dwie osoby: polecająca i ta, która założy nowe
-          konto z jej linku i ukończy pierwszą grę. Osoba polecająca dostaje je najwyżej za
-          10 osób w ciągu 30 dni. Zakładanie kont tylko dla żetonów jest niedozwolone.
-        </p>
-        <p>
           Za żetony można kupić okładkę profilu albo wysłać innemu graczowi prezent.
           Prezent widać na profilu obdarowanej osoby razem z nazwą nadawcy. Obdarowana
           osoba może ukryć prezent. Wydanych żetonów nie zwracamy, chyba że zakup nie

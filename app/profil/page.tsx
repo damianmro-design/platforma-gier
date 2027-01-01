@@ -9,7 +9,6 @@ import { isTextClean, NAME_NOT_ALLOWED } from "@/lib/name-filter.mjs";
 import FramedAvatar from "@/components/framed-avatar";
 import ProfileFramePicker from "@/components/profile-frame-picker";
 import PublicProfileEditor from "@/components/public-profile-editor";
-import PoleceniePanel from "@/components/polecenie-panel";
 import TokenWallet from "@/components/token-wallet";
 import { getReactionRewards } from "@/lib/zagraj-reaction-rewards";
 import { FormEvent, useEffect, useState } from "react";
@@ -705,7 +704,6 @@ export default function ProfilePage() {
 
         {tab === "kolekcja" && (<>
         <TokenWallet />
-        <PoleceniePanel />
           {platformStats?.progression && (
             <section className="mt-5 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-6 sm:p-8" aria-label="Kolekcja reakcji">
               <h2 className="text-lg font-black">Moja kolekcja · Reakcje</h2>

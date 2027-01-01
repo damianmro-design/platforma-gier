@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
-import { cleanReferral, readReferral, saveReferral } from "@/lib/polecenie";
 
 export default function RegistrationPage() {
   const router = useRouter();
@@ -15,15 +14,6 @@ export default function RegistrationPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [referral, setReferral] = useState("");
-
-  useEffect(() => {
-    const fromLink = cleanReferral(new URLSearchParams(window.location.search).get("polecenie"));
-    if (fromLink) saveReferral(fromLink);
-    // Adres i pamięć przeglądarki znamy dopiero po załadowaniu strony.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setReferral(fromLink || readReferral());
-  }, []);
 
   async function register(event: FormEvent) {
     event.preventDefault();
@@ -51,7 +41,6 @@ export default function RegistrationPage() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: referral ? { data: { referral } } : undefined,
     });
 
     if (signUpError) {
@@ -96,12 +85,6 @@ export default function RegistrationPage() {
           <p className="mt-3 text-sm leading-6 text-zinc-500">
             Jedno konto będzie działało w Polowaniu na Milionera i grach zaGRAj.
           </p>
-
-          {referral && (
-            <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3 text-sm font-bold leading-6 text-amber-100">
-              Masz zaproszenie od znajomej osoby. Załóż konto i zagraj pierwszą grę, a oboje dostaniecie po 100 żetonów.
-            </p>
-          )}
 
           <form onSubmit={register} className="mt-6 space-y-3">
             <div>
