@@ -10,8 +10,12 @@ import {
   isPartUnlocked,
   unlockLabel,
   type GrasConfig,
+  type GrasHairColorKey,
   type GrasPart,
 } from "@/lib/gras-avatar";
+
+/** Każda z tych zakładek ma własny kolor. */
+const COLOR_KEYS: Partial<Record<string, GrasHairColorKey>> = { hair: "hairc", beard: "beardc", brows: "browc" };
 
 function Art({ config, uid, view = "-14 -34 284 284", className = "" }: { config: GrasConfig; uid: string; view?: string; className?: string }) {
   return (
@@ -43,6 +47,7 @@ export default function GrasCreator({
   const [cat, setCat] = useState<(typeof GRAS_CATEGORIES)[number]["key"]>("color");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const colorKey = COLOR_KEYS[cat];
   const current = useMemo(() => GRAS_CATEGORIES.find((c) => c.key === cat)!, [cat]);
 
   useEffect(() => {
@@ -71,6 +76,7 @@ export default function GrasCreator({
       next[c.key] = open[Math.floor(Math.random() * open.length)].id;
     }
     next.hairc = GRAS_HAIR_COLORS[Math.floor(Math.random() * GRAS_HAIR_COLORS.length)].id;
+    next.beardc = next.browc = next.hairc;
     setConfig(next);
   }
 
@@ -109,11 +115,11 @@ export default function GrasCreator({
               ))}
             </div>
 
-            {(cat === "hair" || cat === "beard" || cat === "brows") && (
+            {colorKey && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs font-bold text-zinc-400">Kolor:</span>
                 {GRAS_HAIR_COLORS.map((h) => (
-                  <button key={h.id} type="button" title={h.name} aria-label={h.name} aria-pressed={config.hairc === h.id} onClick={() => setConfig({ ...config, hairc: h.id })} className={`h-8 w-8 rounded-full border-2 ${config.hairc === h.id ? "border-white" : "border-white/15"}`} style={{ background: h.hex }} />
+                  <button key={h.id} type="button" title={h.name} aria-label={h.name} aria-pressed={config[colorKey] === h.id} onClick={() => setConfig({ ...config, [colorKey]: h.id })} className={`h-8 w-8 rounded-full border-2 ${config[colorKey] === h.id ? "border-white" : "border-white/15"}`} style={{ background: h.hex }} />
                 ))}
               </div>
             )}
