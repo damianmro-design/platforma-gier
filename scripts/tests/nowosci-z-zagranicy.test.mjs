@@ -5,6 +5,7 @@ import { MAX_PHRASES, parseCustomPhrases, PHRASE_MAX, TOPIC_MAX } from "../../li
 import { ZH_ALPHABET } from "../../lib/zakrecone-haslo.ts";
 import { getTylkoMySequence, TYLKO_MY_MAX_SCORE, TYLKO_MY_QUESTION_COUNT } from "../../lib/tylko-my.ts";
 import { cleanTmPack, TM_PACKS, VALENTINE_POOLS } from "../../lib/tylko-my-packs.ts";
+import { cleanReferral } from "../../lib/polecenie.ts";
 import { HIDE_CODE_ATTRIBUTE } from "../../lib/hide-room-code.ts";
 
 test("własne hasła: porządkuje zapis i pomija puste pola", () => {
@@ -39,6 +40,11 @@ test("klucze paczek zgadzają się z bazą", () => {
   const sql = readFileSync("supabase/tylko-my-paczki.sql", "utf8");
   for (const { key } of TM_PACKS) assert.ok(sql.includes(`'${key}'`), key);
   assert.equal(cleanTmPack("cokolwiek"), "klasyczna");
+});
+
+test("kod polecenia: tylko poprawny format", () => {
+  assert.equal(cleanReferral(" abcd2345 "), "ABCD2345");
+  for (const value of [null, "", "ABCD234", "ABCD2340", "<script>"]) assert.equal(cleanReferral(value), "");
 });
 
 test("ukrywanie kodu działa w poczekalni i na telewizorze", () => {
