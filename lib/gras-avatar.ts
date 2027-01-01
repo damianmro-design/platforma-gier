@@ -6,7 +6,12 @@ export type GrasPart = { id: string; name: string; unlock?: Unlock };
 export type GrasConfig = {
   color: string; hair: string; hairc: string; eyes: string; mouth: string; beard: string;
   face: string; earrings: string; hat: string; glasses: string; outfit: string; item: string; bg: string; brows: string;
+  beardc: string; browc: string;
 };
+
+/** Pola z kolorem włosów, zarostu i brwi (wartości z GRAS_HAIR_COLORS). */
+export type GrasHairColorKey = "hairc" | "beardc" | "browc";
+const HAIR_COLOR_KEYS: readonly string[] = ["hairc", "beardc", "browc"];
 
 const lvl = (level: number): Unlock => ({ kind: "level", level });
 const shop = (price: number): Unlock => ({ kind: "shop", price });
@@ -151,13 +156,13 @@ export const GRAS_CATEGORIES = [
   { key: "outfit", name: "Strój", parts: GRAS_OUTFITS },
   { key: "item", name: "W ręce", parts: GRAS_ITEMS },
   { key: "bg", name: "Tło", parts: GRAS_BGS },
-] as const satisfies readonly { key: Exclude<keyof GrasConfig, "hairc">; name: string; parts: readonly GrasPart[] }[];
+] as const satisfies readonly { key: Exclude<keyof GrasConfig, GrasHairColorKey>; name: string; parts: readonly GrasPart[] }[];
 
-const ORDER: (keyof GrasConfig)[] = ["color", "hair", "hairc", "eyes", "mouth", "beard", "face", "earrings", "hat", "glasses", "outfit", "item", "bg", "brows"]; // nowe kategorie tylko na końcu, inaczej zapisane Grasie się pomieszają
+const ORDER: (keyof GrasConfig)[] = ["color", "hair", "hairc", "eyes", "mouth", "beard", "face", "earrings", "hat", "glasses", "outfit", "item", "bg", "brows", "beardc", "browc"]; // nowe kategorie tylko na końcu, inaczej zapisane Grasie się pomieszają
 
 export const DEFAULT_GRAS: GrasConfig = {
   color: "violet", hair: "none", hairc: "6b3a1f", eyes: "classic", mouth: "smile", beard: "none", face: "none",
-  earrings: "none", hat: "antenna", glasses: "none", outfit: "bow", item: "mic", bg: "party", brows: "none",
+  earrings: "none", hat: "antenna", glasses: "none", outfit: "bow", item: "mic", bg: "party", brows: "none", beardc: "6b3a1f", browc: "6b3a1f",
 };
 
 export function isGrasAvatar(id: string | null | undefined): id is string {
@@ -175,13 +180,16 @@ export function decodeGras(id: string | null | undefined): GrasConfig | null {
   ORDER.forEach((k, i) => {
     const v = parts[i];
     if (!v) return;
-    if (k === "hairc") {
-      if (GRAS_HAIR_COLORS.some((h) => h.id === v)) out.hairc = v;
+    if (HAIR_COLOR_KEYS.includes(k)) {
+      if (GRAS_HAIR_COLORS.some((h) => h.id === v)) out[k] = v;
       return;
     }
     const cat = GRAS_CATEGORIES.find((x) => x.key === k);
     if (cat && (cat.parts as readonly GrasPart[]).some((p) => p.id === v)) out[k] = v;
   });
+  // Starsze zapisy miały jeden kolor: zarost i brwi zostają w kolorze włosów.
+  if (!parts[ORDER.indexOf("beardc")]) out.beardc = out.hairc;
+  if (!parts[ORDER.indexOf("browc")]) out.browc = out.hairc;
   return out;
 }
 
@@ -542,7 +550,9 @@ const pick = <T extends GrasPart>(list: readonly T[], id: string) => list.find((
 export function grasAvatarSvg(c: GrasConfig, opts: { uid: string; mood?: Mood; background?: boolean } = { uid: "g" }) {
   const col = pick(GRAS_COLORS, c.color);
   const bg = pick(GRAS_BGS, c.bg);
-  const hairCol = "#" + (GRAS_HAIR_COLORS.find((h) => h.id === c.hairc)?.id ?? "6b3a1f");
+  const hex = (id: string) => GRAS_HAIR_COLORS.find((h) => h.id === id)?.hex ?? "#6b3a1f";
+  const hairCol = hex(c.hairc);
+  const beardCol = hex(c.beardc);
   const mood = opts.mood ?? "idle";
   const gx = `gx-${opts.uid}`;
   const body = col.c === "url(#GX)" ? `url(#${gx})` : col.c;
@@ -568,14 +578,14 @@ export function grasAvatarSvg(c: GrasConfig, opts: { uid: string; mood?: Mood; b
     face(c.face),
     eyes(c.eyes, mood, flat),
     ownMouth ? "" : mouth(c.mouth, mood),
-    longBeard ? "" : beard(c.beard, hairCol),
-    mood === "sad" ? "" : brows(c.brows, hairCol),
+    longBeard ? "" : beard(c.beard, beardCol),
+    mood === "sad" ? "" : brows(c.brows, hex(c.browc)),
     hatOn(hairPart(c.hair, hairCol, "front")),
     earrings(c.earrings),
     `<path d="M200 150 C222 140 226 116 214 104" stroke="${body}" stroke-width="16" fill="none" stroke-linecap="round"/>`,
     glasses(c.glasses),
     outfit(c.outfit, `bc-${opts.uid}`),
-    longBeard ? beard(c.beard, hairCol) : "",
+    longBeard ? beard(c.beard, beardCol) : "",
     c.hat !== "antenna" ? hat(c.hat, col.l, col.t) : "",
     item(c.item),
   ].join("");

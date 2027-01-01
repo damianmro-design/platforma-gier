@@ -23,7 +23,16 @@ test("Graś zapisany przed dodaniem brwi odczytuje się bez zmian", () => {
   const old = "gras:mint.long.e8b949.lashes.lips.none.freckles.hoops.bowhead.none.scarf.dice.sea";
   const config = gras.decodeGras(old);
   assert.equal(config.brows, "none");
-  assert.equal(gras.encodeGras(config), old + ".none");
+  assert.equal(gras.encodeGras(config), old + ".none.e8b949.e8b949");
+  // Zapis z brwiami, ale jeszcze z jednym kolorem.
+  assert.equal(gras.encodeGras(gras.decodeGras(old + ".thick")), old + ".thick.e8b949.e8b949");
+});
+
+test("zmiana koloru włosów nie rusza zarostu ani brwi", () => {
+  const svg = (hairc) => gras.grasAvatarSvg({ ...gras.DEFAULT_GRAS, hair: "none", beard: "walrus", brows: "thick", hairc, beardc: "dc2626", browc: "22c55e" }, { uid: "t" });
+  assert.equal(svg("1f1726"), svg("38bdf8"));
+  assert.match(svg("1f1726"), /#dc2626/);
+  assert.match(svg("1f1726"), /#22c55e/);
 });
 
 test("każdy element ma rysunek inny niż brak elementu", () => {
