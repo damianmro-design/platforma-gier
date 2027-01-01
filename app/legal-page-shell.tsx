@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ReactNode } from "react";
+import SiteHeader from "@/components/site-header";
 import LegalFooter from "./legal-footer";
 
 export default function LegalPageShell({
@@ -14,20 +14,12 @@ export default function LegalPageShell({
   children: ReactNode;
 }) {
   return (
+    <>
+    <SiteHeader />
     <main className="min-h-screen bg-[#050713] px-5 py-10 text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(124,58,237,.18),transparent_30%),radial-gradient(circle_at_80%_20%,rgba(14,165,233,.10),transparent_28%)]" />
       <div className="relative z-10 mx-auto max-w-4xl">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="text-[10px] font-black uppercase tracking-[0.18em] text-zinc-500 transition hover:text-violet-300"
-          >
-            ← zaGRAj
-          </Link>
-          <img src="/zagraj-logo.webp" alt="zaGRAj" className="h-7 w-auto" />
-        </div>
-
-        <header className="mt-10 rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-7 shadow-2xl backdrop-blur-xl sm:p-10">
+        <header className="rounded-[2rem] border border-white/10 bg-[#0a0d1c]/92 p-7 shadow-2xl backdrop-blur-xl sm:p-10">
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-violet-300">
             {eyebrow}
           </p>
@@ -43,6 +35,7 @@ export default function LegalPageShell({
         <LegalFooter />
       </div>
     </main>
+    </>
   );
 }
 

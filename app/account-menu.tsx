@@ -2,7 +2,8 @@
 
 // preview retry
 
-import { BellIcon, ChatIcon, TrophyIcon, UserIcon } from "@/components/nav-icons";
+import NotificationBell from "@/components/notification-bell";
+import { ChatIcon, TrophyIcon, UserIcon } from "@/components/nav-icons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -31,7 +32,11 @@ export default function AccountMenu() {
         if (active && current === seq) setUnread(error ? 0 : Math.max(0, Number(data) || 0));
       } catch { if (active && current === seq) {setUnread(0);setNotifications(0);setRewardUnread(0);} }
     };
-    const { data: listener } = client.auth.onAuthStateChange(() => { seq++; setUnread(0); setNotifications(0);setRewardUnread(0); });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      // To samo konto (np. pierwsze odczytanie sesji): nie przerywamy trwającego pobierania liczników.
+      if (session?.user?.id === identity) return;
+      seq++; setUnread(0); setNotifications(0);setRewardUnread(0);
+    });
     void refresh();
     const timer = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 30000);
     const focus = () => { if (document.visibilityState === "visible") void refresh(); };
@@ -80,7 +85,7 @@ export default function AccountMenu() {
     return (
       <div className="flex flex-nowrap items-center gap-1.5 sm:flex-wrap sm:gap-2">
         <Link href="/wiadomosci" aria-label="zaGADAj, wiadomości" className="relative whitespace-nowrap rounded-xl border border-violet-300/25 bg-violet-400/10 px-2.5 py-2 text-xs font-black text-violet-100 transition hover:bg-violet-400/15 sm:px-4 sm:py-2.5"><ChatIcon /><span className="hidden sm:inline"> zaGADAj</span> {unread > 0 && <span aria-label={unread + " nieprzeczytanych wiadomości"} className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-fuchsia-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-[#050713] sm:static sm:ml-1 sm:inline-grid sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs sm:ring-0">{unread > 99 ? "99+" : unread}</span>}</Link>
-        <Link href="/powiadomienia" aria-label={"Powiadomienia, nieprzeczytane: "+totalNotifications} className="relative whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-xs font-black text-white sm:px-3 sm:py-2.5"><BellIcon /> {totalNotifications>0&&<span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-fuchsia-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-[#050713] sm:static sm:ml-1 sm:inline-grid sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs sm:ring-0">{totalNotifications>99?"99+":totalNotifications}</span>}</Link>
+        <NotificationBell key={identity} user={identity!} count={totalNotifications} />
         <Link
           href="/ranking"
           aria-label="Ranking"

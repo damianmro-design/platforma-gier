@@ -2,6 +2,7 @@
 
 import BadgeArt from "@/components/badge-art";
 import Link from "next/link";
+import SiteHeader from "@/components/site-header";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
@@ -92,6 +93,8 @@ export default function PartyPlayBadgesPage() {
     filter === "all" || filter === "polowanie-na-milionera";
 
   return (
+    <>
+    <SiteHeader />
     <main className="min-h-screen bg-[#050713] px-5 py-10 text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(124,58,237,.18),transparent_30%),radial-gradient(circle_at_80%_20%,rgba(236,72,153,.10),transparent_28%)]" />
 
@@ -330,5 +333,6 @@ export default function PartyPlayBadgesPage() {
         )}
       </section>
     </main>
+    </>
   );
 }

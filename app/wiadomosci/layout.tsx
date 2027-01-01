@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPartyPlayAuthClient } from "@/lib/partyplay-auth";
+import SiteHeader from "@/components/site-header";
 import ChatSidebar from "./sidebar";
 
 /**
@@ -56,7 +57,10 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <main className="h-[100dvh] bg-zinc-950 text-white md:p-4">
+    <div className="flex h-[100dvh] flex-col bg-zinc-950 text-white">
+      {/* Na telefonie w otwartej rozmowie belka jest schowana, żeby zostało miejsce na wiadomości i klawiaturę. */}
+      {!demo && <div className={(inChat ? "hidden md:block" : "") + " relative z-40 shrink-0"}><SiteHeader /></div>}
+      <main className="min-h-0 flex-1 md:p-4">
       <div key={gras ? "gras" : userId} className="mx-auto flex h-full max-w-6xl overflow-hidden bg-zinc-900 md:rounded-3xl md:border md:border-white/10">
         {signedIn && <aside key={userId} className={(inChat ? "hidden md:flex" : "flex") + " w-full flex-col border-white/10 md:w-[340px] md:shrink-0 md:border-r"}>
           <ChatSidebar />
@@ -65,6 +69,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
           {children}
         </section>
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

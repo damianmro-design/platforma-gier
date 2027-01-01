@@ -101,7 +101,7 @@ export default function ChatSidebar() {
       <header className="flex items-center gap-2 px-4 pb-2 pt-4">
         <Link href="/" aria-label="Wróć do gier" className="grid h-9 w-9 place-items-center rounded-full text-lg text-zinc-300 hover:bg-white/10">←</Link>
         <h1 className="flex-1 text-2xl font-black tracking-tight">Czaty</h1>
-        <Link href="/powiadomienia" aria-label="Powiadomienia" title="Powiadomienia" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/15">🔔</Link>
+        {process.env.NEXT_PUBLIC_ZAGADAJ_DEMO === "1" && <Link href="/powiadomienia" aria-label="Powiadomienia" title="Powiadomienia" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/15">🔔</Link>}
         <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Ustawienia czatu" title="Ustawienia czatu" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/15">⚙️</button>
         <button type="button" onClick={() => { setTab("all"); searchBox.current?.focus(); }} aria-label="Nowa wiadomość" title="Nowa wiadomość" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/15">✏️</button>
       </header>

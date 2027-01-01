@@ -35,11 +35,14 @@ export default function GrasCreator({
 }: {
   initial: GrasConfig | null;
   level: number;
-  onApply: (config: GrasConfig) => void;
+  /** Zapisuje Grasia; zwraca treść błędu albo null, gdy się udało. */
+  onApply: (config: GrasConfig) => Promise<string | null>;
   onClose: () => void;
 }) {
   const [config, setConfig] = useState<GrasConfig>(initial ?? DEFAULT_GRAS);
   const [cat, setCat] = useState<(typeof GRAS_CATEGORIES)[number]["key"]>("color");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const current = useMemo(() => GRAS_CATEGORIES.find((c) => c.key === cat)!, [cat]);
 
   useEffect(() => {
@@ -51,6 +54,15 @@ export default function GrasCreator({
       document.body.style.overflow = "";
     };
   }, [onClose]);
+
+  async function apply() {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    const failed = await onApply(config);
+    setSaving(false);
+    if (failed) setError(failed);
+  }
 
   function randomize() {
     const next = { ...config };
@@ -83,13 +95,13 @@ export default function GrasCreator({
               <Art config={config} uid="creator-main" />
             </div>
             <div className="mt-3 flex items-center justify-center gap-3 text-xs font-bold text-zinc-400">
-              <span className="inline-block h-11 w-11 overflow-hidden rounded-full"><Art config={config} uid="creator-small" view="20 22 190 190" /></span>
+              <span className="inline-block h-11 w-11 shrink-0 overflow-hidden rounded-full"><Art config={config} uid="creator-small" view="20 22 190 190" /></span>
               Tak zobaczą Cię inni w rankingu i zaGADAj
             </div>
           </div>
 
           <div className="flex min-h-0 min-w-0 flex-col p-4">
-            <div className="flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none]">
+            <div className="flex shrink-0 gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
               {GRAS_CATEGORIES.map((c) => (
                 <button key={c.key} type="button" onClick={() => setCat(c.key)} aria-pressed={cat === c.key} className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-black ${cat === c.key ? "bg-violet-600 text-white" : "border border-white/10 bg-white/[.04] text-zinc-300"}`}>
                   {c.name}
@@ -97,7 +109,7 @@ export default function GrasCreator({
               ))}
             </div>
 
-            {(cat === "hair" || cat === "beard") && (
+            {(cat === "hair" || cat === "beard" || cat === "brows") && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs font-bold text-zinc-400">Kolor:</span>
                 {GRAS_HAIR_COLORS.map((h) => (
@@ -119,7 +131,7 @@ export default function GrasCreator({
                     className={`rounded-2xl border-2 p-1.5 text-center ${on ? "border-violet-400 bg-violet-500/15" : "border-white/8 bg-[#0d1024]"} ${open ? "" : "cursor-not-allowed"}`}
                   >
                     <span className={`block overflow-hidden rounded-xl ${open ? "" : "opacity-40 grayscale"}`}>
-                      <Art config={{ ...config, [cat]: p.id }} uid={`opt-${cat}-${p.id}`} view={cat === "item" || cat === "hat" ? "-14 -34 284 284" : "20 22 190 190"} />
+                      <Art config={{ ...config, [cat]: p.id }} uid={`opt-${cat}-${p.id}`} view={cat === "item" || cat === "hat" || cat === "bg" ? "-14 -34 284 284" : "20 22 190 190"} />
                     </span>
                     <span className="mt-1 block truncate text-xs font-black">{p.name}</span>
                     <span className={`block truncate text-[10px] font-bold ${open ? "text-emerald-300" : p.unlock?.kind === "special" ? "text-pink-300" : p.unlock?.kind === "shop" ? "text-amber-300" : "text-indigo-300"}`}>
@@ -133,8 +145,9 @@ export default function GrasCreator({
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/8 px-5 py-3">
+          {error && <p role="alert" className="mr-auto text-sm font-bold text-red-300">{error}</p>}
           <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm font-black text-zinc-400">Anuluj</button>
-          <button type="button" onClick={() => onApply(config)} className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-5 py-2.5 text-sm font-black">Ustaw jako mój awatar</button>
+          <button type="button" disabled={saving} onClick={() => void apply()} className="disabled:opacity-60 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-5 py-2.5 text-sm font-black">{saving ? "Zapisuję…" : "Ustaw jako mój awatar"}</button>
         </div>
       </div>
     </div>,
