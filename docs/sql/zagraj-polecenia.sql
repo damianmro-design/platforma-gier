@@ -2,6 +2,8 @@
 -- Baza kont (ggxfccvrswbnxfuavnht). Uruchamiać dopiero po zgodzie właściciela, PRZED publikacją strony.
 -- Nagroda 100 żetonów dla obu osób, gdy zaproszona ma nowe, potwierdzone konto i ukończy pierwszą grę.
 begin;
+-- Nie ustawiaj się w kolejce przed graczami: gdy tabela jest zajęta, przerwij i spróbuj później.
+set local lock_timeout = '1s';
 
 create table if not exists public.zagraj_referral_codes(
   user_id uuid primary key references auth.users(id) on delete cascade,

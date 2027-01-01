@@ -3,6 +3,8 @@
 -- Zgodne wstecz: pokój bez własnych haseł gra jak dotąd. Losowanie rund się nie zmienia,
 -- własne hasło tylko zastępuje wylosowane w danej rundzie, więc brakujące rundy są z banku.
 begin;
+-- Nie ustawiaj się w kolejce przed graczami: gdy tabela jest zajęta, przerwij i spróbuj później.
+set local lock_timeout = '1s';
 
 create table if not exists app_private.zh_room_phrases(
   room_id uuid not null references app_private.platform_rooms(id) on delete cascade,

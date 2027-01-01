@@ -2,6 +2,8 @@
 -- Baza pokoi (glcjetxskjnlbeegirln). Uruchamiać dopiero po zgodzie właściciela, PRZED publikacją strony.
 -- Zgodne wstecz: pokój bez wpisu gra paczkę klasyczną.
 begin;
+-- Nie ustawiaj się w kolejce przed graczami: gdy tabela jest zajęta, przerwij i spróbuj później.
+set local lock_timeout = '1s';
 
 create table if not exists app_private.tm_room_config(
   room_id uuid primary key references app_private.platform_rooms(id) on delete cascade,
