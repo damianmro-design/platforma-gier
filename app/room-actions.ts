@@ -13,6 +13,8 @@ import {
 } from "@/lib/platform-db";
 import { createPlatformRoomServer } from "@/lib/platform-room-create";
 import { cleanClpMode, cleanClpPack } from "@/lib/co-wy-na-to-packs";
+import { setTmRoomPack } from "@/lib/room-extras-db";
+import { cleanTmPack } from "@/lib/tylko-my-packs";
 import { gamePagePath } from "@/lib/game-paths";
 
 const ALLOWED_GAMES = new Set(["co-ludzie-powiedza", "zakrecone-haslo", "pod-przykrywka", "akta-nocy", "tylko-my", "va-banque", "szyfr"]);
@@ -41,6 +43,11 @@ export async function createRoom(formData: FormData) {
         const auto = await configureClpPlayMode(room.code, room.host_token, "auto");
         if (!auto) throw new Error("Nie udało się ustawić gry bez prowadzącego.");
       }
+    }
+
+    if (gameSlug === "tylko-my") {
+      const pack = cleanTmPack(formData.get("tmPack"));
+      if (pack !== "klasyczna") await setTmRoomPack(room.code, room.host_token, pack);
     }
 
     if (gameSlug === "pod-przykrywka") {

@@ -515,7 +515,7 @@ function HostRound1({
         <Scoreboard round={round} />
         <div className="clp-r1-code">
           <small>KOD</small>
-          <b>{data.room.code}</b>
+          <b className="kod-pokoju">{data.room.code}</b>
         </div>
       </header>
 
@@ -811,7 +811,7 @@ function HostWarmup({
         </div>
         <div>
           <small>KOD</small>
-          <b>{data.room.code}</b>
+          <b className="kod-pokoju">{data.room.code}</b>
         </div>
       </header>
 

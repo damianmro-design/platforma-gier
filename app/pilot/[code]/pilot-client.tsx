@@ -1,5 +1,6 @@
 "use client";
 
+import WyslijWynik from "@/components/wyslij-wynik";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useScreenAwake, useZhRoom } from "@/lib/use-zh-room";
 import { ZH_ALPHABET, ZH_VOWELS, type ZhGameState } from "@/lib/zakrecone-haslo";
@@ -248,11 +249,25 @@ function Game({ game, spinning, spinner, busy, error, send, embedded = false }: 
   const winner = game.players.find((player) => player.id === game.roundWinnerId);
 
   if (game.mode === "game_over") {
+    const topScore = Math.max(0, ...game.players.map((player) => player.totalScore + player.roundScore));
     return (
       <Shell>
         <p className="font-bold text-[#ffd23f]">Koniec gry</p>
         <h1 className="mt-1 text-4xl font-black leading-none tracking-tighter">Wyniki</h1>
         <div className="mt-6"><Scores game={game} /></div>
+        {game.players.length > 0 && (
+          <WyslijWynik
+            game="zakrecone-haslo"
+            gameTitle="Zakręcone Hasło"
+            label="Najlepszy wynik w ekipie"
+            score={String(topScore)}
+            headline="Koło zakręcone, hasła odgadnięte."
+            text={`Nasz najlepszy wynik w Zakręconym Haśle to ${topScore} pkt. Przebijecie?`}
+            path="/gry/zakrecone-haslo"
+            background="#c4b5fd"
+            challenge="A Wy ile zdobędziecie?"
+          />
+        )}
         <p className="mt-8 rounded-2xl bg-[#2f1a66] p-5 text-lg font-bold leading-7">{embedded
           ? "Gracie jeszcze raz? Kliknij „Zagraj jeszcze raz” na planszy obok. Imiona będą już wpisane."
           : "Gracie jeszcze raz? Zeskanuj nowy kod QR z telewizora. Imiona będą już wpisane. Nie ma kodu? Kliknij na telewizorze „Nowa gra”."}</p>

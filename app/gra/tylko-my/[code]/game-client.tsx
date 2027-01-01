@@ -554,7 +554,7 @@ export default function GameClient({ code }: { code: string }) {
               <small className="block text-[7px] font-black uppercase tracking-[.16em] text-zinc-600">
                 KOD
               </small>
-              <strong className="text-sm font-black tracking-[.16em] text-cyan-100">{code}</strong>
+              <strong className="kod-pokoju text-sm font-black tracking-[.16em] text-cyan-100">{code}</strong>
             </div>
           </div>
         </div>

@@ -48,7 +48,7 @@ test("all seven API routes stay separate from marketing CMS", () => {
   }
   assert.ok(existsSync("app/api/gra/akta-nocy-ostatni-kurs/[code]/route.ts"));
   assert.match(read("app/api/gra/tylko-my/[code]/route.ts"), /getTylkoMyQuestionForRoom/);
-  assert.match(read("lib/tylko-my.ts"), /getTylkoMySequence\(roomCode: string\)/);
+  assert.match(read("lib/tylko-my.ts"), /getTylkoMySequence\(roomCode: string/);
   assert.match(read("lib/tylko-my.ts"), /TYLKO_MY_QUESTION_COUNT = 20/);
   assert.match(read("lib/tylko-my.ts"), /TYLKO_MY_MAX_SCORE = 34/);
   assert.match(read("app/api/gra/akta-nocy/[code]/route.ts"), /AKTA_NOCY_SOLUTION/);

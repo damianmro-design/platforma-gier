@@ -38,7 +38,7 @@ export function HostFinal({
         <header className="clp-final-topbar">
           <div><span>CO WY NA TO?</span><strong>FINAŁ</strong></div>
           <FinalScore final={final} />
-          <div className="clp-final-code"><small>KOD</small><b>{code}</b></div>
+          <div className="clp-final-code"><small>KOD</small><b className="kod-pokoju">{code}</b></div>
         </header>
 
         <section className="clp-final-main">
@@ -68,7 +68,7 @@ export function HostFinal({
       <header className="clp-final-topbar">
         <div><span>CO WY NA TO?</span><strong>FINAŁ</strong></div>
         <FinalScore final={final} />
-        <div className="clp-final-code"><small>KOD</small><b>{code}</b></div>
+        <div className="clp-final-code"><small>KOD</small><b className="kod-pokoju">{code}</b></div>
       </header>
 
       <section className="clp-final-main">
@@ -415,7 +415,7 @@ function FinalWinner({ code, final }: { code: string; final: ClpFinalState }) {
             </p>
           </div>
         )}
-        <p>Kod gry: {code}</p>
+        <p>Kod gry: <span className="kod-pokoju">{code}</span></p>
       </section>
     </main>
   );

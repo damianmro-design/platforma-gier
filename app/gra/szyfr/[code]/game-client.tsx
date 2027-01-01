@@ -1,4 +1,6 @@
 "use client";
+
+import WyslijWynik from "@/components/wyslij-wynik";
 import { announceGameState } from "@/lib/game-state-event";
 import { usePoll } from "@/lib/use-poll";
 import { GrasCommentator } from "@/components/gras-commentator";
@@ -293,6 +295,18 @@ export default function GameClient({ code }: { code: string }) {
               <Stat label="PODPOWIEDZI" value={String(game.hintsUsed)} />
               <Stat label="WYNIK" value={success ? String(game.score ?? 0) : "—"} />
             </div>
+
+            <WyslijWynik
+              game="szyfr"
+              gameTitle="Szyfr"
+              label={success ? "Złamaliśmy kod w" : "Zegar był szybszy"}
+              score={success && game.mainStartedAt ? resultTime(game.elapsedSeconds) : success ? "TAK!" : "00:00"}
+              headline={success ? "Transmisja odszyfrowana." : "Dane zostały usunięte."}
+              text={success ? "Złamaliśmy Szyfr przed czasem. A Wy dacie radę?" : "Szyfr nas pokonał. A Wy zdążycie przed końcem czasu?"}
+              path="/gry/szyfr"
+              background="#5eead4"
+              challenge="A Wy zdążycie?"
+            />
 
             <div className="mt-7">
               <p className="mb-3 text-xs font-bold text-cyan-50/45">
@@ -629,7 +643,7 @@ function Header({
           </button>
           <div className="rounded-xl border border-cyan-200/9 bg-cyan-200/[.04] px-2.5 py-1.5 text-right">
             <span className="block text-[7px] font-black uppercase tracking-[.14em] text-cyan-100/35">KOD</span>
-            <strong className="block text-xs tracking-[.12em] text-cyan-100">{code}</strong>
+            <strong className="kod-pokoju block text-xs tracking-[.12em] text-cyan-100">{code}</strong>
           </div>
         </div>
       </div>

@@ -53,7 +53,7 @@ export function HostRound5({
         </div>
         <div className="clp-r5-code">
           <small>KOD</small>
-          <b>{code}</b>
+          <b className="kod-pokoju">{code}</b>
         </div>
       </header>
 

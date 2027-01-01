@@ -1,5 +1,6 @@
 "use client";
 
+import WyslijWynik from "@/components/wyslij-wynik";
 import {
   useCallback,
   useEffect,
@@ -595,6 +596,18 @@ export function GroupVerdict({
         Sprawcę wskazało {verdict.correct} z {verdict.detectives}. Do zwycięstwa grupa
         potrzebuje więcej niż połowy głosów. Głosu sprawcy nie liczymy.
       </p>
+      {/* Bez nazwiska sprawcy: znajomi mogą jeszcze zagrać tę samą sprawę. */}
+      <WyslijWynik
+        game="akta-nocy"
+        gameTitle="Akta Nocy"
+        label="Trafne oskarżenia"
+        score={`${verdict.correct}/${verdict.detectives}`}
+        headline={verdict.groupWins ? "Sprawa rozwiązana." : "Sprawca się wywinął."}
+        text={verdict.groupWins ? "Rozwiązaliśmy sprawę w Aktach Nocy. A Wy znajdziecie sprawcę?" : "W Aktach Nocy sprawca nas ograł. A Wy go znajdziecie?"}
+        path="/gry/akta-nocy"
+        background="#fb923c"
+        challenge="A Wy go znajdziecie?"
+      />
     </section>
   );
 }

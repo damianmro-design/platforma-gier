@@ -75,7 +75,8 @@ export default function WyslijWynik(props: Props) {
   const file = useRef<File | null>(null);
 
   async function send() {
-    const url = `${window.location.origin}${props.path}`;
+    // „od=wynik” pozwala policzyć wejścia z wysłanego wyniku (components/wejscie-z-wyniku.tsx).
+    const url = `${window.location.origin}${props.path}?od=wynik`;
     setBusy(true);
     setStatus("");
     try {

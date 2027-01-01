@@ -678,7 +678,7 @@ function ClosedView({ code }: { code: string }) {
       <div className="relative mx-auto flex min-h-screen max-w-3xl items-center px-5 py-10">
         <section className="w-full rounded-[2rem] border border-orange-200/12 bg-[#120907]/95 p-7 text-center shadow-[0_30px_100px_rgba(0,0,0,.6)] sm:p-10">
           <span className="text-[11px] font-black uppercase tracking-[.3em] text-red-300">
-            SPRAWA {code} · ZAMKNIĘTA
+            SPRAWA <span className="kod-pokoju">{code}</span> · ZAMKNIĘTA
           </span>
           <h1 className="mt-4 font-serif text-5xl font-black tracking-[-.04em]">
             Akta zostały zamknięte.
@@ -2958,7 +2958,7 @@ function TopBar({ code, label, host = false }: { code: string; label: string; ho
         <small className="block text-[11px] font-black uppercase tracking-[.2em] text-orange-100/62">
           KOD POKOJU
         </small>
-        <b className="text-lg tracking-[.18em]">{code}</b>
+        <b className="kod-pokoju text-lg tracking-[.18em]">{code}</b>
       </div>
       <button
         type="button"

@@ -38,7 +38,7 @@ export function HostRound7({
           <small>:</small>
           <div><strong>{round.scoreB}</strong><span>B</span></div>
         </div>
-        <div className="clp-r7-code"><small>KOD</small><b>{code}</b></div>
+        <div className="clp-r7-code"><small>KOD</small><b className="kod-pokoju">{code}</b></div>
       </header>
 
       <section className="clp-r7-main">
