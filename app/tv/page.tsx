@@ -22,7 +22,7 @@ export default async function TvHomePage({ searchParams }: { searchParams: Promi
         {TV_GAMES.filter((game) => !game.aktaCase).map((game, index) => (
           <GameTile key={game.key} game={game} first={index === 0} order={index ? 2 : 0} />
         ))}
-        <div className={styles.tileBox} style={{ order: 3 }}>
+        <div className={styles.tileBox} style={{ WebkitOrder: "3", order: 3 }}>
           <a href="/tv/akta" className={styles.tile}>
             <span className={styles.tileArt} style={{ backgroundImage: "url(/tv/akta-nocy.webp)" }} />
             <strong>Akta Nocy</strong>
@@ -32,7 +32,7 @@ export default async function TvHomePage({ searchParams }: { searchParams: Promi
         </div>
         {/* Na początku gry z jednym telefonem, bo najłatwiej zacząć je całą rodziną. */}
         {TV_LINKS.map((game, index) => (
-          <div key={game.href} className={styles.tileBox} style={{ order: index ? 4 : 1 }}>
+          <div key={game.href} className={styles.tileBox} style={{ WebkitOrder: index ? "4" : "1", order: index ? 4 : 1 }}>
             <a href={game.href} className={styles.tile}>
               <span className={styles.tileArt} style={{ backgroundImage: `url(${game.art})` }} />
               <strong>{game.title}</strong>
@@ -41,7 +41,7 @@ export default async function TvHomePage({ searchParams }: { searchParams: Promi
             </a>
           </div>
         ))}
-        <div className={styles.tileBox} style={{ order: 5 }}>
+        <div className={styles.tileBox} style={{ WebkitOrder: "5", order: 5 }}>
           <a href="/tv/kod" className={styles.tile}>
             <span className={`${styles.tileArt} ${styles.codeArt}`} aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></span>
             <strong>Mam kod gry</strong>
