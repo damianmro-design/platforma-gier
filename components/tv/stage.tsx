@@ -95,6 +95,7 @@ export function Stage({ children, rightInset = 0 }: { children: ReactNode; right
         className={styles.stage}
         data-tv-stage
         style={{
+          WebkitTransform: `translate(-50%, -50%) scale(${scale})`, // telewizory sprzed 2017 r.
           transform: `translate(-50%, -50%) scale(${scale})`,
           visibility: scale ? "visible" : "hidden",
         }}

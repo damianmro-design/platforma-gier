@@ -8,7 +8,7 @@
 
 .header { display: flex; align-items: center; height: 64px; }
 .brand { font-size: 36px; font-weight: 900; color: #ffd23f; }
-.round { margin-left: 36px; font-size: 32px; font-weight: 700; color: #d9ccff; }
+.round { margin-left: 36px; white-space: nowrap; font-size: 32px; font-weight: 700; color: #d9ccff; }
 .headerButtons { margin-left: auto; }
 .small { margin-left: 16px; padding: 12px 24px; border: 2px solid #5b3fa8; border-radius: 14px; background: transparent; color: #d9ccff; font-size: 24px; font-weight: 700; }
 

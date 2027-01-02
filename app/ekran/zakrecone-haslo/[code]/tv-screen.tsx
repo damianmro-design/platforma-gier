@@ -106,7 +106,7 @@ function Wheel({ event, center }: { event: ZhLastEvent; center: string }) {
 
   return (
     <div className={styles.wheel}>
-      <svg className={styles.wheelDisc} viewBox="0 0 600 600" style={{ transform: `rotate(${rotation}deg)` }} aria-hidden="true">
+      <svg className={styles.wheelDisc} viewBox="0 0 600 600" style={{ WebkitTransform: `rotate(${rotation}deg)`, transform: `rotate(${rotation}deg)` }} aria-hidden="true">
         <circle cx="300" cy="300" r="298" fill="#ffd23f" />
         {ZH_WHEEL_SEGMENTS.map((label, index) => (
           <g key={index}>

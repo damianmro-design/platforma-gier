@@ -18,12 +18,19 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "core-js-bundle": "^3.52.0",
+    "fast-text-encoding": "^1.0.6",
+    "lightningcss": "^1.33.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "web-streams-polyfill": "^4.5.1",
+    "whatwg-fetch": "^3.6.20"
   },
   "engines": {
     "node": "22.x"
