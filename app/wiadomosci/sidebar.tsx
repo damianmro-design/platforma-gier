@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import FramedAvatar from "@/components/framed-avatar";
 import GrasAvatar from "@/components/gras-avatar";
 import { getInbox, searchPlayers, type InboxItem, type ChatPlayer } from "@/lib/zagadaj-client";
 import PlayerPreview from "./player-preview";
-import Friends from "./friends";
+import Friends, { type Relation } from "./friends";
 import ChatSettings, { type ContactMode } from "./settings";
 
 export const INBOX_CHANGED = "zagadaj-inbox-changed";
@@ -29,6 +29,8 @@ export default function ChatSidebar() {
   const activeId = pathname.startsWith("/wiadomosci/") ? decodeURIComponent(pathname.slice("/wiadomosci/".length)) : "";
   const [items, setItems] = useState<InboxItem[]>([]);
   const [tab, setTab] = useState<Tab>("all");
+  const [friendsView, setFriendsView] = useState<{ tab: Relation; n: number }>({ tab: "friend", n: 0 });
+  const friendsParam = useSearchParams().get("znajomi");
   const [query, setQuery] = useState("");
   const [players, setPlayers] = useState<ChatPlayer[]>([]);
   const [searching, setSearching] = useState(false);
@@ -42,6 +44,16 @@ export default function ChatSidebar() {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   useEffect(() => { setQuery((new URLSearchParams(window.location.search).get("q") ?? "").slice(0, 80)); }, []);
+
+  // Powiadomienia o znajomych prowadzą prosto do właściwej zakładki. Parametr znika z adresu,
+  // żeby kolejne kliknięcie zadziałało także wtedy, gdy czat jest już otwarty.
+  useEffect(() => {
+    if (!friendsParam) return;
+    setQuery("");
+    setTab("friends");
+    setFriendsView(v => ({ tab: friendsParam === "otrzymane" ? "incoming" : "friend", n: v.n + 1 }));
+    window.history.replaceState(null, "", "/wiadomosci");
+  }, [friendsParam]);
 
   useEffect(() => {
     let active = true;
@@ -151,7 +163,7 @@ export default function ChatSidebar() {
             : players.length === 0 ? <p className="px-3 py-4 text-sm text-zinc-400">Nie znaleziono graczy. Widoczni są tylko gracze, którzy pozwolili się znaleźć.</p>
             : <ul className="space-y-2 px-2 pt-1">{players.map(p => <li key={p.user_id}><PlayerPreview player={p} /></li>)}</ul>
         ) : tab === "friends" ? (
-          <Friends />
+          <Friends key={friendsView.n} initial={friendsView.tab} />
         ) : loading ? (
           <p className="px-3 py-4 text-sm text-zinc-400">Ładowanie rozmów…</p>
         ) : visible.length === 0 ? (
