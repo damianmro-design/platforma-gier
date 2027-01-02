@@ -1,8 +1,10 @@
 // Telewizory Samsung z lat 2015-2018 mają silnik starszy niż zapis, w którym budujemy stronę: najstarsze
-// nie znają funkcji strzałkowych, klas ani fetch, a te z 2017 r. (Chrome 47) między innymi Proxy. Dla każdego pliku strony powstaje więc obok kopia
-// z końcówką .tv.js / .tv.css. Pobierają ją tylko te telewizory (lib/tv-fallback.ts), reszta urządzeń nigdy.
-import { readFileSync, writeFileSync } from "node:fs";
+// nie znają funkcji strzałkowych, klas ani fetch, a te z 2017 r. (Chrome 47) między innymi Proxy. Dla każdego pliku strony powstaje więc kopia
+// w _next/static/tv. Vercel odrzuca publikację, gdy w static/immutable leży plik spoza listy Next, stąd osobny folder.
+// Pobierają ją tylko te telewizory (lib/tv-fallback.ts), reszta urządzeń nigdy.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { transformSync } from "@babel/core";
 import { transform as transformCss } from "lightningcss";
 
@@ -40,8 +42,8 @@ probe.src="data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+Ja
 w.addEventListener("submit",function(e){if(e.target.querySelector('input[name^="$ACTION"]'))e.stopImmediatePropagation()},true);
 // Pliki doładowywane w trakcie gry też muszą być w starym zapisie.
 ["appendChild","insertBefore"].forEach(function(m){var f=Node.prototype[m];Node.prototype[m]=function(n){
-if(n&&n.tagName==="SCRIPT"&&n.src&&!/\.tv\.js/.test(n.src)&&/\/_next\/static\/.*\.js/.test(n.src))n.src=n.src.replace(/\.js/,".tv.js");
-if(n&&n.tagName==="LINK"&&n.rel==="stylesheet"&&!/\.tv\.css/.test(n.href)&&/\/_next\/static\/.*\.css/.test(n.href))n.href=n.href.replace(/\.css/,".tv.css");
+if(n&&n.tagName==="SCRIPT"&&n.src&&/\/_next\/static\/(?!tv\/).*\.js/.test(n.src))n.src=n.src.replace(/\/static\/.*\//,"/static/tv/");
+if(n&&n.tagName==="LINK"&&n.rel==="stylesheet"&&/\/_next\/static\/(?!tv\/).*\.css/.test(n.href))n.href=n.href.replace(/\/static\/.*\//,"/static/tv/");
 return f.apply(this,arguments)}});
 })(window,document);
 `;
@@ -54,19 +56,23 @@ function libraries() {
     .join("\n;");
 }
 
-export const isOldTvCopy = (file) => /\.tv\.(js|css)$/.test(file);
+// Nazwy plików zawierają skrót treści, więc w jednym folderze się nie powtórzą.
+function save(staticDir, name, code) {
+  mkdirSync(path.join(staticDir, "tv"), { recursive: true });
+  writeFileSync(path.join(staticDir, "tv", name), code);
+}
 
 // url: adres oryginału. Aplikacja rozpoznaje po nim, który plik właśnie się załadował.
-export function writeOldTvScript(target, code, { url, runtime, polyfills }) {
+export function writeOldTvScript(staticDir, code, { url, runtime, polyfills }) {
   const own = code.replace(/\bglobalThis\.TURBOPACK\b/g, "globalThis.TURBOPACK_TV").replaceAll("document.currentScript", `({getAttribute:function(){return ${JSON.stringify(url)}}})`);
   const es5 = transformSync(own, {
     configFile: false, babelrc: false, compact: true, comments: false, sourceType: "script",
     presets: [[require.resolve("@babel/preset-env"), { forceAllTransforms: true, modules: false }]],
   }).code;
-  writeFileSync(target.replace(/\.js$/, ".tv.js"), (runtime ? `${libraries()}\n;${GLUE}${polyfills}` : "") + es5);
+  save(staticDir, path.posix.basename(url), (runtime ? `${libraries()}\n;${GLUE}${polyfills}` : "") + es5);
 }
 
-export function writeOldTvStyles(target) {
+export function writeOldTvStyles(staticDir, target, url) {
   const { code: raw } = transformCss({
     filename: target, code: readFileSync(target), minify: true, errorRecovery: true,
     targets: { safari: SAFARI_8 },
@@ -75,5 +81,8 @@ export function writeOldTvStyles(target) {
   const code = String(raw).replace(/transition[a-z-]*:[^;}]*-webkit-transform[^;}]*/g, (rule) =>
     rule.replace(/,transform(?=[ ,]|$)(?:\([^)]*\)|[^,(])*/g, ""));
   // Bez zmiennych CSS krój z globals.css przepada, więc podajemy go wprost.
-  writeFileSync(target.replace(/\.css$/, ".tv.css"), `${code}body{font-family:Arial,sans-serif}`);
+  // Kopia leży w innym folderze, więc względne adresy czcionek i obrazków zamieniamy na pełne.
+  const moved = code.replace(/url\((["']?)(?!["']?(?:data:|https?:|\/|#))([^)"']+)/g, (_, quote, file) =>
+    `url(${quote}${path.posix.join(path.posix.dirname(url), file)}`);
+  save(staticDir, path.posix.basename(url), `${moved}body{font-family:Arial,sans-serif}`);
 }
