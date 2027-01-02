@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { OLD_TV_SOURCE, isOldTvCopy, writeOldTvScript, writeOldTvStyles } from "./old-tv.mjs";
+import { OLD_TV_SOURCE, writeOldTvScript, writeOldTvStyles } from "./old-tv.mjs";
 
 const MARK = "/*starsze-telewizory*/";
 const SHIM = `${MARK}typeof globalThis==="undefined"&&(self.globalThis=self);`;
@@ -42,16 +42,16 @@ export function addLegacySupport(distDir) {
   let runtimes = 0;
   for (const file of readdirSync(dir, { recursive: true })) {
     const target = path.join(dir, String(file));
-    if (isOldTvCopy(target)) continue;
-    if (/\.css$/.test(target)) { writeOldTvStyles(target); continue; }
+    const url = `/_next/static/${String(file).split(path.sep).join("/")}`;
+    if (url.startsWith("/_next/static/tv/")) continue;
+    if (/\.css$/.test(target)) { writeOldTvStyles(dir, target, url); continue; }
     if (!/(^|[\\/])chunks[\\/].*\.js$/.test(String(file))) continue;
     const code = readFileSync(target, "utf8");
     if (code.startsWith(MARK)) continue;
     const runtime = path.basename(target).startsWith("turbopack-");
     if (runtime) runtimes += 1;
     writeFileSync(target, SHIM + (runtime ? POLYFILLS : "") + code);
-    const url = `/_next/static/${String(file).split(path.sep).join("/")}`;
-    writeOldTvScript(target, SHIM + code, { url, runtime, polyfills: POLYFILLS });
+    writeOldTvScript(dir, SHIM + code, { url, runtime, polyfills: POLYFILLS });
   }
   if (!runtimes) throw new Error("Nie znaleziono pliku startowego turbopack-*.js: starsze telewizory zobaczą pusty ekran.");
 }
